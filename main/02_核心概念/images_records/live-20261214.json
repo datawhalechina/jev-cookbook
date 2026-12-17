@@ -1,0 +1,1113 @@
+{
+  "status": "live_executed_output_reviewed",
+  "notebook": "02_核心概念\\06_图像输入.ipynb",
+  "markdown_cells": 39,
+  "code_cells": 27,
+  "max_code_lines": 27,
+  "kind": "jev_images_execution_audit",
+  "run_mode": "live",
+  "finished_at_utc": "2026-12-14T06:28:09.631577+00:00",
+  "requested_model": "jev-1.14.0",
+  "sdk_version": "0.7.5",
+  "manifest_version": "2026-10-17-v1",
+  "manifest_sha256": "a7ea7012ec99a9daffe2e05d2a13102ce500199a9da01936824fdd715ffd3cdc",
+  "real_calls": 15,
+  "offline_calls": 0,
+  "real_probe_calls": 2,
+  "results": {
+    "photos": [
+      {
+        "素材": "cafe_selfie",
+        "P(人脸)": 0.99,
+        "人脸标签": true,
+        "人脸命中": true,
+        "构图选择": "person_photo",
+        "构图标签": "person_photo",
+        "构图命中": true,
+        "confidence": 1.0
+      },
+      {
+        "素材": "overtime_night",
+        "P(人脸)": 0.99,
+        "人脸标签": true,
+        "人脸命中": true,
+        "构图选择": "person_photo",
+        "构图标签": "person_photo",
+        "构图命中": true,
+        "confidence": 1.0
+      },
+      {
+        "素材": "brunch_table",
+        "P(人脸)": 0.01,
+        "人脸标签": false,
+        "人脸命中": true,
+        "构图选择": "food_table",
+        "构图标签": "food_table",
+        "构图命中": true,
+        "confidence": 1.0
+      },
+      {
+        "素材": "sunset_chairs",
+        "P(人脸)": 0.01,
+        "人脸标签": false,
+        "人脸命中": true,
+        "构图选择": "outdoor_scene",
+        "构图标签": "outdoor_scene",
+        "构图命中": true,
+        "confidence": 1.0
+      }
+    ],
+    "reference": [
+      {
+        "样本": "reference_same",
+        "P(相同)": 0.99,
+        "已知关系": true,
+        "命中": true
+      },
+      {
+        "样本": "reference_different",
+        "P(相同)": 0.01,
+        "已知关系": false,
+        "命中": true
+      }
+    ],
+    "stickers": [
+      {
+        "样本": "sticker_known",
+        "选择": "bear_hug",
+        "源图标签": "bear_hug",
+        "命中": true,
+        "confidence": 0.98
+      },
+      {
+        "样本": "sticker_none",
+        "选择": "none",
+        "源图标签": "none",
+        "命中": true,
+        "confidence": 1.0
+      }
+    ],
+    "brightness": [
+      {
+        "亮度变体": "dim",
+        "P(人脸)": 0.99
+      },
+      {
+        "亮度变体": "original",
+        "P(人脸)": 0.99
+      },
+      {
+        "亮度变体": "bright",
+        "P(人脸)": 0.99
+      }
+    ],
+    "frames": [
+      {
+        "序列": "ended_closed",
+        "最新应关闭": true,
+        "P(关闭)": 0.98,
+        "最新状态命中": true,
+        "开合期望值": 0.05,
+        "confidence": 0.91
+      },
+      {
+        "序列": "ended_open",
+        "最新应关闭": false,
+        "P(关闭)": 0.01,
+        "最新状态命中": true,
+        "开合期望值": 1.6,
+        "confidence": 0.4
+      }
+    ],
+    "token_placement": [
+      {
+        "放置": "state 共享",
+        "input_tokens": 3376,
+        "人脸概率": 0.99,
+        "构图选择": "person_photo"
+      },
+      {
+        "放置": "instructions 重复",
+        "input_tokens": 6331,
+        "人脸概率": 0.98,
+        "构图选择": "person_photo"
+      }
+    ]
+  },
+  "calls": [
+    {
+      "label": "cafe_selfie",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:27:48.482272+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "cafe_selfie",
+            "size": [
+              788,
+              1400
+            ],
+            "sha256": "d44836d75641e1e37d0615f9fbd82fc72453af2662715e39939ec9c0c84345ea"
+          }
+        }
+      },
+      "questions": {
+        "face": {
+          "type": "noul",
+          "instructions": "照片 photo 中是否有清楚可见的人脸？"
+        },
+        "composition": {
+          "type": "choice",
+          "instructions": "照片 photo 的画面主体属于哪一类？",
+          "criteria": {
+            "person_photo": "主体是人物，人脸清楚可见。",
+            "food_table": "主体是食物或餐桌，没有清楚可见的人脸。",
+            "outdoor_scene": "主体是户外景观，没有清楚可见的人脸或作为主体的食物。",
+            "other": "不属于上述类型，或画面无法确定。"
+          }
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3376,
+          "output_tokens": 67
+        },
+        "answers": {
+          "face": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "composition": {
+            "type": "choice",
+            "choice": "person_photo",
+            "confidence": 1.0,
+            "probabilities": {
+              "person_photo": 1.0,
+              "food_table": 0.0,
+              "outdoor_scene": 0.0,
+              "other": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "overtime_night",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:27:50.306575+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "overtime_night",
+            "size": [
+              788,
+              1400
+            ],
+            "sha256": "54afba59cc1b5283dad026fcd66f6d6f097acb7eaf25f07c0e487177c85e22f0"
+          }
+        }
+      },
+      "questions": {
+        "face": {
+          "type": "noul",
+          "instructions": "照片 photo 中是否有清楚可见的人脸？"
+        },
+        "composition": {
+          "type": "choice",
+          "instructions": "照片 photo 的画面主体属于哪一类？",
+          "criteria": {
+            "person_photo": "主体是人物，人脸清楚可见。",
+            "food_table": "主体是食物或餐桌，没有清楚可见的人脸。",
+            "outdoor_scene": "主体是户外景观，没有清楚可见的人脸或作为主体的食物。",
+            "other": "不属于上述类型，或画面无法确定。"
+          }
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3376,
+          "output_tokens": 67
+        },
+        "answers": {
+          "face": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "composition": {
+            "type": "choice",
+            "choice": "person_photo",
+            "confidence": 1.0,
+            "probabilities": {
+              "person_photo": 1.0,
+              "food_table": 0.0,
+              "outdoor_scene": 0.0,
+              "other": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "brunch_table",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:27:51.876403+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "brunch_table",
+            "size": [
+              788,
+              1400
+            ],
+            "sha256": "5d44b9f9b20b81ab3151aa45d6dfd916abbf080d15ba9189fc63f00b577e16e5"
+          }
+        }
+      },
+      "questions": {
+        "face": {
+          "type": "noul",
+          "instructions": "照片 photo 中是否有清楚可见的人脸？"
+        },
+        "composition": {
+          "type": "choice",
+          "instructions": "照片 photo 的画面主体属于哪一类？",
+          "criteria": {
+            "person_photo": "主体是人物，人脸清楚可见。",
+            "food_table": "主体是食物或餐桌，没有清楚可见的人脸。",
+            "outdoor_scene": "主体是户外景观，没有清楚可见的人脸或作为主体的食物。",
+            "other": "不属于上述类型，或画面无法确定。"
+          }
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3376,
+          "output_tokens": 67
+        },
+        "answers": {
+          "face": {
+            "type": "noul",
+            "noul": 0.01
+          },
+          "composition": {
+            "type": "choice",
+            "choice": "food_table",
+            "confidence": 1.0,
+            "probabilities": {
+              "person_photo": 0.0,
+              "food_table": 1.0,
+              "outdoor_scene": 0.0,
+              "other": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "sunset_chairs",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:27:53.750012+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "sunset_chairs",
+            "size": [
+              788,
+              1400
+            ],
+            "sha256": "04b83052d55906f242ba3348bfd72ac79884b73205fe457440e79f26e8a87bb1"
+          }
+        }
+      },
+      "questions": {
+        "face": {
+          "type": "noul",
+          "instructions": "照片 photo 中是否有清楚可见的人脸？"
+        },
+        "composition": {
+          "type": "choice",
+          "instructions": "照片 photo 的画面主体属于哪一类？",
+          "criteria": {
+            "person_photo": "主体是人物，人脸清楚可见。",
+            "food_table": "主体是食物或餐桌，没有清楚可见的人脸。",
+            "outdoor_scene": "主体是户外景观，没有清楚可见的人脸或作为主体的食物。",
+            "other": "不属于上述类型，或画面无法确定。"
+          }
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3373,
+          "output_tokens": 69
+        },
+        "answers": {
+          "face": {
+            "type": "noul",
+            "noul": 0.01
+          },
+          "composition": {
+            "type": "choice",
+            "choice": "outdoor_scene",
+            "confidence": 1.0,
+            "probabilities": {
+              "person_photo": 0.0,
+              "food_table": 0.0,
+              "outdoor_scene": 1.0,
+              "other": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "reference_same",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:27:55.319479+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "reference_same",
+            "size": [
+              489,
+              464
+            ],
+            "sha256": "20a3d00f2e35cef0c5059c8b6fbb589cf23b138156a733ae63665b9574db86b7"
+          }
+        }
+      },
+      "questions": {
+        "same": {
+          "type": "noul",
+          "instructions": {
+            "task": "待比较图片 photo 中的图案与 reference 的图案相同吗？允许边框或缩放变化。",
+            "reference": {
+              "image": {
+                "name": "reference_hug",
+                "size": [
+                  489,
+                  464
+                ],
+                "sha256": "20a3d00f2e35cef0c5059c8b6fbb589cf23b138156a733ae63665b9574db86b7"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1611,
+          "output_tokens": 20
+        },
+        "answers": {
+          "same": {
+            "type": "noul",
+            "noul": 0.99
+          }
+        }
+      }
+    },
+    {
+      "label": "reference_different",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:27:56.142542+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "reference_different",
+            "size": [
+              642,
+              441
+            ],
+            "sha256": "47624b0022112b2d1cde225c6c0d1fe92f52a27d5dba8fa1b07488177c856096"
+          }
+        }
+      },
+      "questions": {
+        "same": {
+          "type": "noul",
+          "instructions": {
+            "task": "待比较图片 photo 中的图案与 reference 的图案相同吗？允许边框或缩放变化。",
+            "reference": {
+              "image": {
+                "name": "reference_hug",
+                "size": [
+                  489,
+                  464
+                ],
+                "sha256": "20a3d00f2e35cef0c5059c8b6fbb589cf23b138156a733ae63665b9574db86b7"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1732,
+          "output_tokens": 20
+        },
+        "answers": {
+          "same": {
+            "type": "noul",
+            "noul": 0.01
+          }
+        }
+      }
+    },
+    {
+      "label": "sticker_known",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:27:57.214527+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "sticker_known",
+            "size": [
+              640,
+              520
+            ],
+            "sha256": "748a24a8cb421e137e444e26f12251b2a6ce9159691ffe49ed01b1a6df181a95"
+          }
+        }
+      },
+      "questions": {
+        "match": {
+          "type": "choice",
+          "instructions": "图片 photo 中的图案最匹配哪个候选图片？比较图案与文字，不匹配则选 none。",
+          "criteria": {
+            "rua_you": {
+              "image": {
+                "name": "option_rua_you",
+                "size": [
+                  489,
+                  464
+                ],
+                "sha256": "20a3d00f2e35cef0c5059c8b6fbb589cf23b138156a733ae63665b9574db86b7"
+              }
+            },
+            "fake_cry": {
+              "image": {
+                "name": "option_fake_cry",
+                "size": [
+                  444,
+                  474
+                ],
+                "sha256": "095129d800f79a11febf3732e5f776c8baeb4e64991007c4b38d11900ca99154"
+              }
+            },
+            "angry_pout": {
+              "image": {
+                "name": "option_angry_pout",
+                "size": [
+                  476,
+                  484
+                ],
+                "sha256": "ffd62b03910802334e1539d4c57a2fedcc308f94ff11f9759b439d57ee316a94"
+              }
+            },
+            "bear_hug": {
+              "image": {
+                "name": "option_bear_hug",
+                "size": [
+                  575,
+                  435
+                ],
+                "sha256": "6b36271283037a3f7d865a15fc374049bbae1d227c53a1fe3729ddb8e781493a"
+              }
+            },
+            "ride_bear": {
+              "image": {
+                "name": "option_ride_bear",
+                "size": [
+                  642,
+                  441
+                ],
+                "sha256": "47624b0022112b2d1cde225c6c0d1fe92f52a27d5dba8fa1b07488177c856096"
+              }
+            },
+            "none": "与所有候选图片都不匹配。"
+          }
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4662,
+          "output_tokens": 72
+        },
+        "answers": {
+          "match": {
+            "type": "choice",
+            "choice": "bear_hug",
+            "confidence": 0.98,
+            "probabilities": {
+              "rua_you": 0.0,
+              "fake_cry": 0.0,
+              "angry_pout": 0.0,
+              "bear_hug": 0.98,
+              "ride_bear": 0.0,
+              "none": 0.02
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "sticker_none",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:27:58.498247+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "sticker_none",
+            "size": [
+              400,
+              400
+            ],
+            "sha256": "163647df3fa2fde39ac6c9b09eb21bdeacfe03a11a169450b234357d5868543a"
+          }
+        }
+      },
+      "questions": {
+        "match": {
+          "type": "choice",
+          "instructions": "图片 photo 中的图案最匹配哪个候选图片？比较图案与文字，不匹配则选 none。",
+          "criteria": {
+            "rua_you": {
+              "image": {
+                "name": "option_rua_you",
+                "size": [
+                  489,
+                  464
+                ],
+                "sha256": "20a3d00f2e35cef0c5059c8b6fbb589cf23b138156a733ae63665b9574db86b7"
+              }
+            },
+            "fake_cry": {
+              "image": {
+                "name": "option_fake_cry",
+                "size": [
+                  444,
+                  474
+                ],
+                "sha256": "095129d800f79a11febf3732e5f776c8baeb4e64991007c4b38d11900ca99154"
+              }
+            },
+            "angry_pout": {
+              "image": {
+                "name": "option_angry_pout",
+                "size": [
+                  476,
+                  484
+                ],
+                "sha256": "ffd62b03910802334e1539d4c57a2fedcc308f94ff11f9759b439d57ee316a94"
+              }
+            },
+            "bear_hug": {
+              "image": {
+                "name": "option_bear_hug",
+                "size": [
+                  575,
+                  435
+                ],
+                "sha256": "6b36271283037a3f7d865a15fc374049bbae1d227c53a1fe3729ddb8e781493a"
+              }
+            },
+            "ride_bear": {
+              "image": {
+                "name": "option_ride_bear",
+                "size": [
+                  642,
+                  441
+                ],
+                "sha256": "47624b0022112b2d1cde225c6c0d1fe92f52a27d5dba8fa1b07488177c856096"
+              }
+            },
+            "none": "与所有候选图片都不匹配。"
+          }
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4234,
+          "output_tokens": 70
+        },
+        "answers": {
+          "match": {
+            "type": "choice",
+            "choice": "none",
+            "confidence": 1.0,
+            "probabilities": {
+              "rua_you": 0.0,
+              "fake_cry": 0.0,
+              "angry_pout": 0.0,
+              "bear_hug": 0.0,
+              "ride_bear": 0.0,
+              "none": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "light_dim",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:27:59.763593+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "light_dim",
+            "size": [
+              768,
+              1024
+            ],
+            "sha256": "700720b7e1e547cfb022943e5ca464c621d18aefb858a1aa8b2af383b12d4160"
+          }
+        }
+      },
+      "questions": {
+        "face": {
+          "type": "noul",
+          "instructions": "照片 photo 中是否有清楚可见的人脸？"
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2394,
+          "output_tokens": 20
+        },
+        "answers": {
+          "face": {
+            "type": "noul",
+            "noul": 0.99
+          }
+        }
+      }
+    },
+    {
+      "label": "light_original",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:28:00.968728+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "light_original",
+            "size": [
+              768,
+              1024
+            ],
+            "sha256": "5d121e3d47a7f60e2c6ffaa3b3a4c42ad187e6aa20e157016eb3d3afabb904c3"
+          }
+        }
+      },
+      "questions": {
+        "face": {
+          "type": "noul",
+          "instructions": "照片 photo 中是否有清楚可见的人脸？"
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2389,
+          "output_tokens": 20
+        },
+        "answers": {
+          "face": {
+            "type": "noul",
+            "noul": 0.99
+          }
+        }
+      }
+    },
+    {
+      "label": "light_bright",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:28:03.258341+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "light_bright",
+            "size": [
+              768,
+              1024
+            ],
+            "sha256": "b8468113689800c5504543536be93b353b31b4ec59143e64a5caf837c05016f0"
+          }
+        }
+      },
+      "questions": {
+        "face": {
+          "type": "noul",
+          "instructions": "照片 photo 中是否有清楚可见的人脸？"
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2392,
+          "output_tokens": 20
+        },
+        "answers": {
+          "face": {
+            "type": "noul",
+            "noul": 0.99
+          }
+        }
+      }
+    },
+    {
+      "label": "ended_closed",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:28:04.669658+00:00",
+      "state": {
+        "frames": [
+          {
+            "seconds_ago": 2,
+            "frame": {
+              "image": {
+                "name": "ended_closed_0",
+                "size": [
+                  520,
+                  640
+                ],
+                "sha256": "2623b64ace80c8b365feeebdf6b8b28d30234f11a8f704a08c46647b13b5a43d"
+              }
+            }
+          },
+          {
+            "seconds_ago": 1,
+            "frame": {
+              "image": {
+                "name": "ended_closed_1",
+                "size": [
+                  520,
+                  640
+                ],
+                "sha256": "2015cc6cba2d7ed2a07e0e84a791b740d2bdb66e2148f836f0eb76312efe3487"
+              }
+            }
+          },
+          {
+            "seconds_ago": 0,
+            "frame": {
+              "image": {
+                "name": "ended_closed_2",
+                "size": [
+                  520,
+                  640
+                ],
+                "sha256": "2623b64ace80c8b365feeebdf6b8b28d30234f11a8f704a08c46647b13b5a43d"
+              }
+            }
+          }
+        ]
+      },
+      "questions": {
+        "closed": {
+          "type": "noul",
+          "instructions": "frames[2].frame 中最新一帧的门是完全关闭的吗？"
+        },
+        "openness": {
+          "type": "score",
+          "instructions": "只判断 frames[2].frame 中最新一帧门的开合程度。",
+          "criteria": [
+            "门完全关闭，门板遮住门洞。",
+            "门部分打开，仍有门板遮住部分门洞。",
+            "门完全打开，门洞基本敞开。"
+          ]
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3161,
+          "output_tokens": 35
+        },
+        "answers": {
+          "closed": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "openness": {
+            "type": "score",
+            "score": 0.05,
+            "confidence": 0.91,
+            "legend": {
+              "0": "门完全关闭，门板遮住门洞。",
+              "1": "门部分打开，仍有门板遮住部分门洞。",
+              "2": "门完全打开，门洞基本敞开。"
+            },
+            "probabilities": {
+              "0": 0.96,
+              "1": 0.02,
+              "2": 0.02
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "ended_open",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:28:05.172907+00:00",
+      "state": {
+        "frames": [
+          {
+            "seconds_ago": 2,
+            "frame": {
+              "image": {
+                "name": "ended_open_0",
+                "size": [
+                  520,
+                  640
+                ],
+                "sha256": "2623b64ace80c8b365feeebdf6b8b28d30234f11a8f704a08c46647b13b5a43d"
+              }
+            }
+          },
+          {
+            "seconds_ago": 1,
+            "frame": {
+              "image": {
+                "name": "ended_open_1",
+                "size": [
+                  520,
+                  640
+                ],
+                "sha256": "2623b64ace80c8b365feeebdf6b8b28d30234f11a8f704a08c46647b13b5a43d"
+              }
+            }
+          },
+          {
+            "seconds_ago": 0,
+            "frame": {
+              "image": {
+                "name": "ended_open_2",
+                "size": [
+                  520,
+                  640
+                ],
+                "sha256": "2015cc6cba2d7ed2a07e0e84a791b740d2bdb66e2148f836f0eb76312efe3487"
+              }
+            }
+          }
+        ]
+      },
+      "questions": {
+        "closed": {
+          "type": "noul",
+          "instructions": "frames[2].frame 中最新一帧的门是完全关闭的吗？"
+        },
+        "openness": {
+          "type": "score",
+          "instructions": "只判断 frames[2].frame 中最新一帧门的开合程度。",
+          "criteria": [
+            "门完全关闭，门板遮住门洞。",
+            "门部分打开，仍有门板遮住部分门洞。",
+            "门完全打开，门洞基本敞开。"
+          ]
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3162,
+          "output_tokens": 35
+        },
+        "answers": {
+          "closed": {
+            "type": "noul",
+            "noul": 0.01
+          },
+          "openness": {
+            "type": "score",
+            "score": 1.6,
+            "confidence": 0.4,
+            "legend": {
+              "0": "门完全关闭，门板遮住门洞。",
+              "1": "门部分打开，仍有门板遮住部分门洞。",
+              "2": "门完全打开，门洞基本敞开。"
+            },
+            "probabilities": {
+              "0": 0.01,
+              "1": 0.38,
+              "2": 0.61
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "cost_shared",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:28:05.476256+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "cafe_selfie",
+            "size": [
+              788,
+              1400
+            ],
+            "sha256": "d44836d75641e1e37d0615f9fbd82fc72453af2662715e39939ec9c0c84345ea"
+          }
+        }
+      },
+      "questions": {
+        "face": {
+          "type": "noul",
+          "instructions": "照片 photo 中是否有清楚可见的人脸？"
+        },
+        "composition": {
+          "type": "choice",
+          "instructions": "照片 photo 的画面主体属于哪一类？",
+          "criteria": {
+            "person_photo": "主体是人物，人脸清楚可见。",
+            "food_table": "主体是食物或餐桌，没有清楚可见的人脸。",
+            "outdoor_scene": "主体是户外景观，没有清楚可见的人脸或作为主体的食物。",
+            "other": "不属于上述类型，或画面无法确定。"
+          }
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3376,
+          "output_tokens": 67
+        },
+        "answers": {
+          "face": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "composition": {
+            "type": "choice",
+            "choice": "person_photo",
+            "confidence": 1.0,
+            "probabilities": {
+              "person_photo": 1.0,
+              "food_table": 0.0,
+              "outdoor_scene": 0.0,
+              "other": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "cost_duplicate",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:28:06.846595+00:00",
+      "state": {},
+      "questions": {
+        "face": {
+          "type": "noul",
+          "instructions": {
+            "task": "照片 photo 中是否有清楚可见的人脸？",
+            "photo": {
+              "image": {
+                "name": "cafe_selfie",
+                "size": [
+                  788,
+                  1400
+                ],
+                "sha256": "d44836d75641e1e37d0615f9fbd82fc72453af2662715e39939ec9c0c84345ea"
+              }
+            }
+          }
+        },
+        "composition": {
+          "type": "choice",
+          "instructions": {
+            "task": "照片 photo 的画面主体属于哪一类？",
+            "photo": {
+              "image": {
+                "name": "cafe_selfie",
+                "size": [
+                  788,
+                  1400
+                ],
+                "sha256": "d44836d75641e1e37d0615f9fbd82fc72453af2662715e39939ec9c0c84345ea"
+              }
+            }
+          },
+          "criteria": {
+            "person_photo": "主体是人物，人脸清楚可见。",
+            "food_table": "主体是食物或餐桌，没有清楚可见的人脸。",
+            "outdoor_scene": "主体是户外景观，没有清楚可见的人脸或作为主体的食物。",
+            "other": "不属于上述类型，或画面无法确定。"
+          }
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 6331,
+          "output_tokens": 67
+        },
+        "answers": {
+          "face": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "composition": {
+            "type": "choice",
+            "choice": "person_photo",
+            "confidence": 1.0,
+            "probabilities": {
+              "person_photo": 1.0,
+              "food_table": 0.0,
+              "outdoor_scene": 0.0,
+              "other": 0.0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "probes": [
+    {
+      "label": "missing_header",
+      "source": "live",
+      "status": 400,
+      "expected_rejection": true,
+      "message": "POST https://api.typesafe.ai/v1/systemone: 400 Images are experimental. Send the header TypeSafe-Danger-Zone-Images: true to use them. (request_id=req_01a2733cb4de7539b8896bfe4abebac4)"
+    },
+    {
+      "label": "minimum_width",
+      "source": "live",
+      "status": 400,
+      "expected_rejection": true,
+      "message": "POST https://api.typesafe.ai/v1/systemone: 400 Invalid image dimensions. (request_id=req_01a2733cb8537ea7a968c43125f1f3da)"
+    }
+  ],
+  "output_review": {
+    "reviewed_at_utc": "2026-12-14T06:28:52.034729+00:00",
+    "method": "本次代码助手逐格核对输出与图片；非独立标注者复核。",
+    "checks": [
+      "state 无 about 文字泄漏",
+      "instructions 参考图正负例",
+      "criteria 已知图案及 none 出口",
+      "亮度读数无差异，撤回情绪解释",
+      "相同帧集合顺序对照",
+      "Score 从 0 编码并核对期望值",
+      "同图共享与重复放置用量",
+      "仅接受对应 HTTP 400",
+      "预览图的 key 与配字和素材清单、表格一致"
+    ],
+    "remaining_gaps": [
+      "生成素材小样本，不代表线上分布",
+      "没有图片选项相对文字的效果对照",
+      "没有跨图亮度或情绪因果实验",
+      "没有稳定性、通用 token 公式或校准证据"
+    ]
+  }
+}

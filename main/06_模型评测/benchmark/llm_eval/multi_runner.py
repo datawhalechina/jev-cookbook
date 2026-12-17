@@ -36,6 +36,11 @@ def _slug(name: str) -> str:
 
 
 def _already_done(out_dir: str, task_ids: set[str]) -> bool:
+    """True when every task has a row that is a result.
+
+    An "unattempted" row is a placeholder an earlier stop left behind, not a
+    result: those tasks are still to be sent.
+    """
     p = Path(out_dir) / "results.jsonl"
     if not p.exists():
         return False
@@ -44,7 +49,9 @@ def _already_done(out_dir: str, task_ids: set[str]) -> bool:
         for ln in f:
             ln = ln.strip()
             if ln:
-                done.add(json.loads(ln).get("task_id"))
+                row = json.loads(ln)
+                if row.get("status") != "unattempted":
+                    done.add(row.get("task_id"))
     return task_ids.issubset(done)
 
 
@@ -133,7 +140,9 @@ def run_multi(cfg: MultiRunConfig) -> dict:
                     for ln in f:
                         ln = ln.strip()
                         if ln:
-                            already_done_ids.add(json.loads(ln).get("task_id"))
+                            row = json.loads(ln)
+                            if row.get("status") != "unattempted":
+                                already_done_ids.add(row.get("task_id"))
             except Exception:
                 pass
         pending_ids = [t.id for t in tasks if t.id not in already_done_ids]

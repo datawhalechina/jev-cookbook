@@ -15,7 +15,13 @@ import json
 import re
 from typing import Any
 
-from .base import AdapterError, DecisionResult, build_decision_prompt, http_post_json
+from .base import (
+    AdapterError,
+    DecisionResult,
+    build_decision_prompt,
+    byte_envelope,
+    http_post_json,
+)
 
 
 CHAT_COMPLETIONS = "/chat/completions"
@@ -91,8 +97,7 @@ class OpenAICompatAdapter:
             h["Authorization"] = f"Bearer {self.key}"
         return h
 
-    def call(self, task) -> dict:
-        """Returns a dict shaped like DecisionResult.to_public(), without raw body."""
+    def _body(self, task) -> dict[str, Any]:
         prompt = build_decision_prompt(task)
         body: dict[str, Any] = {
             "model": self.model,
@@ -116,6 +121,31 @@ class OpenAICompatAdapter:
                 body.pop(k, None)
             else:
                 body[k] = v
+        return body
+
+    def worst_case_tokens(self, task) -> tuple[int, int | None]:
+        """(input, output) token bounds for the request `call` sends.
+
+        Input: message bytes plus per-message framing. Output: the request's
+        own cap when it sets one, otherwise `None` and the runner's
+        `max_output_tokens` stands.
+        """
+        body = self._body(task)
+        messages = body.get("messages") or []
+        content_bytes = sum(
+            len(m["content"].encode("utf-8"))
+            for m in messages
+            if isinstance(m, dict) and isinstance(m.get("content"), str)
+        )
+        max_tokens = body.get("max_tokens")
+        return (
+            byte_envelope(content_bytes) + 64 * len(messages),
+            max_tokens if isinstance(max_tokens, int) and not isinstance(max_tokens, bool) else None,
+        )
+
+    def call(self, task) -> dict:
+        """Returns a dict shaped like DecisionResult.to_public(), without raw body."""
+        body = self._body(task)
 
         url = self.base_url + CHAT_COMPLETIONS
         try:

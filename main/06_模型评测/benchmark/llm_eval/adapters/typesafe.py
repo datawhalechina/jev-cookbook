@@ -6,7 +6,9 @@ the supplied label set (or an expected value for score questions).
 
 This adapter maps the JevBench task shape (instructions + labels +
 criteria) into SystemOne questions, and converts SystemOne answers back
-into the {label: prob} dict that JevBench's scorer expects.
+into the {label: prob} dict that JevBench's scorer expects. The rubric the
+task was authored with is sent unchanged, and the probability distribution
+the server returns is passed through unchanged.
 
 Endpoint: https://api.typesafe.ai/v1
 Models:   jev-latest, jev-preview   (discover via GET /v1/models)
@@ -20,7 +22,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from .base import AdapterError
+from .base import AdapterError, byte_envelope
 
 
 SYSTEMONE = "/v1/systemone"
@@ -35,26 +37,56 @@ def _qtype_from_task(task) -> str:
     )
 
 
+def _score_rubric(task) -> tuple[list, str]:
+    """Return the ordered level list to send for a score task and where it came from."""
+    levels = [str(x) for x in task.labels]
+    criteria = task.criteria
+    if isinstance(criteria, (list, tuple)) and len(criteria) != len(levels):
+        # A rubric whose length disagrees with the labels would come back as a
+        # distribution over the wrong number of levels; refuse to send it.
+        raise AdapterError(
+            f"score task {task.id!r}: {len(criteria)} rubric levels for labels {levels}"
+        )
+    if (
+        isinstance(criteria, (list, tuple))
+        and levels == [str(i) for i in range(len(levels))]
+    ):
+        return [str(c) for c in criteria], "task"
+    return levels, "labels"
+
+
 def _build_request(task, model: str) -> dict[str, Any]:
-    """Wrap a JevBench task as a single-question SystemOne request."""
+    """Wrap a JevBench task as a single-question SystemOne request.
+
+    The task bank's own `criteria` are sent as written, so the model is judged
+    against the rubric the labels were authored with:
+      choice → {label: description}
+      score  → ordered list of level descriptions, one per level from zero
+      noul   → {"true": ..., "false": ...} descriptions of the two outcomes
+    """
     q: dict[str, Any] = {
         "type": _qtype_from_task(task),
         "instructions": task.instructions,
     }
+    criteria = task.criteria
     if task.question_type == "choice":
-        # ChoiceQuestion expects `criteria` = {name: description}.
-        # JevBench `task.criteria` already maps label → description; if absent,
-        # use the label itself as its own description.
-        criteria = dict(task.criteria) if task.criteria else {}
+        # ChoiceQuestion expects `criteria` = {name: description}. A label the
+        # bank left undescribed keeps its own name as the description.
+        described = dict(criteria) if isinstance(criteria, dict) else {}
         for lab in task.labels:
-            lab = str(lab)
-            criteria.setdefault(lab, lab)
-        q["criteria"] = criteria
+            described.setdefault(str(lab), str(lab))
+        q["criteria"] = described
     elif task.question_type == "score":
-        # ScoreQuestion expects `criteria` = ordered list of level descriptions.
-        # JevBench score tasks usually have no descriptions; use labels.
-        q["criteria"] = [str(x) for x in task.labels]
-    # For noul: SystemOne defaults to {yes, no}; nothing extra needed.
+        q["criteria"], _ = _score_rubric(task)
+    elif task.question_type == "noul":
+        # System One defaults to {yes, no}; the bank's descriptions of what
+        # "true" and "false" mean here are the same kind of rubric as above.
+        if isinstance(criteria, dict) and any(
+            criteria.get(k) is not None for k in ("true", "false")
+        ):
+            q["criteria"] = {
+                k: criteria[k] for k in ("true", "false") if criteria.get(k) is not None
+            }
     return {
         "model": model,
         "state": task.state,
@@ -65,45 +97,32 @@ def _build_request(task, model: str) -> dict[str, Any]:
 def _answer_to_probs(answer: dict, labels: list[str]) -> dict[str, float]:
     """Convert one SystemOne answer to a {label: prob} dict.
 
-    noul  → {"yes": noul, "no": 1-noul} (label set must be ['yes','no'])
-    choice→ uses answer.probabilities when available (full distribution),
-            else falls back to {top: 1.0, others: 0.0}
-    score → builds a triangular distribution around the expected value
-            and renormalizes (SystemOne only gives the weighted mean).
+    noul            → {"yes": noul, "no": 1-noul} (label set must be ['yes','no'])
+    choice / score  → the server's own `probabilities`, keyed by label
+
+    A missing, incomplete or non-numeric distribution returns {} so the scorer
+    records the answer as invalid. No distribution is rebuilt from `choice` or
+    `score`: a synthesized shape would feed invented numbers into Brier and ECE.
     """
     qtype = answer.get("type")
     if qtype == "noul":
-        p_yes = float(answer.get("noul", 0.5))
-        return {"yes": p_yes, "no": 1.0 - p_yes}
-    if qtype == "choice":
-        # Prefer the full distribution when SystemOne returns it.
-        probs = answer.get("probabilities")
-        if isinstance(probs, dict) and probs:
-            # Map every JevBench label into the returned probs (default 0).
-            return {str(lab): float(probs.get(str(lab), 0.0)) for lab in labels}
-        top = answer.get("choice")
-        return {str(lab): (1.0 if lab == top else 0.0) for lab in labels}
-    if qtype == "score":
-        try:
-            ev = float(answer.get("score", 0.0))
-        except (TypeError, ValueError):
-            ev = 0.0
-        try:
-            levels = [int(x) for x in labels]
-        except (TypeError, ValueError):
-            levels = []
-        if not levels:
+        value = answer.get("noul")
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
             return {}
-        lo, hi = min(levels), max(levels)
-        # Triangular kernel centered on round(ev); span = (hi-lo)/2, min 1.0.
-        span = max(1.0, (hi - lo) / 2.0)
-        out = {}
-        for lvl in levels:
-            d = abs(lvl - ev) / span
-            out[str(lvl)] = max(0.0, 1.0 - d)
-        s = sum(out.values()) or 1.0
-        return {k: v / s for k, v in out.items()}
-    return {str(lab): 1.0 / len(labels) for lab in labels} if labels else {}
+        p_yes = float(value)
+        return {"yes": p_yes, "no": 1.0 - p_yes}
+    if qtype in ("choice", "score"):
+        probs = answer.get("probabilities")
+        if not isinstance(probs, dict):
+            return {}
+        probs = {str(k): v for k, v in probs.items()}
+        if set(probs) != set(labels):
+            return {}
+        try:
+            return {lab: float(probs[lab]) for lab in labels}
+        except (TypeError, ValueError):
+            return {}
+    return {}
 
 
 class TypesafeAdapter:
@@ -169,6 +188,17 @@ class TypesafeAdapter:
         except json.JSONDecodeError:
             raise AdapterError(f"non-JSON response: {payload[:200]}") from None
 
+    def worst_case_tokens(self, task) -> tuple[int, None]:
+        """Input token bound for the request `call` sends, sized from the request.
+
+        A fixed guess is wrong in both directions: the public bank's short
+        tasks bill under 400 tokens, its long policy texts over 4000. Output
+        is left to the runner's `max_output_tokens`; an answer is a few dozen
+        tokens.
+        """
+        body = _build_request(task, self.model)
+        return byte_envelope(len(json.dumps(body, ensure_ascii=False).encode("utf-8"))), None
+
     def call(self, task) -> dict:
         body = _build_request(task, self.model)
         status, parsed, latency = self._post(self.base_url + SYSTEMONE, body)
@@ -176,7 +206,16 @@ class TypesafeAdapter:
         if "q" not in answers:
             raise AdapterError(f"no 'q' answer in response: {parsed!r:.300}")
         answer = answers["q"]
-        probs = _answer_to_probs(answer, [str(x) for x in task.labels])
+        labels = [str(x) for x in task.labels]
+        probs = _answer_to_probs(answer, labels)
+        notes = []
+        if task.question_type == "score" and _score_rubric(task)[1] == "labels":
+            notes.append("score task has no rubric; level names were sent as criteria")
+        if not probs:
+            notes.append(
+                f"{answer.get('type', task.question_type)} answer carries no usable "
+                "distribution; recorded as invalid, nothing synthesized"
+            )
         usage = parsed.get("usage", {}) or {}
         norm_usage = {
             "prompt_tokens": int(usage.get("input_tokens", 0) or 0),
@@ -186,7 +225,7 @@ class TypesafeAdapter:
                 + int(usage.get("output_tokens", 0) or 0)
             ),
         }
-        return {
+        result = {
             "probs": probs,
             "source": "native",
             "model": parsed.get("model", self.model),
@@ -196,6 +235,9 @@ class TypesafeAdapter:
             "latency_s": latency,
             "status": status,
         }
+        if notes:
+            result["adapter_note"] = "; ".join(notes)
+        return result
 
 
 # Defaults — used by the runner when no explicit value is given.

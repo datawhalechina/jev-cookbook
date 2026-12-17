@@ -89,7 +89,7 @@ def execute(mode):
             notebook.cells[0].source, count=1)
         notebook.cells[0].source = (
             "# 离线预览：人工答案，不是 Jev 实测\n\n" + notebook.cells[0].source)
-        destination = validation / "06_图像输入.offline.ipynb"
+        destination = ROOT / "offline/02_核心概念/06_图像输入.ipynb"
         notebook.metadata["jev_cookbook"]["live_validation"] = "offline_verified_live_pending"
     serialized = nbformat.writes(notebook)
     report = json.dumps({"status": "offline_verified_live_pending" if mode == "offline"
@@ -98,8 +98,8 @@ def execute(mode):
                          **dimensions, **audit}, ensure_ascii=False, indent=2)
     assert_no_key(serialized, key)
     assert_no_key(report, key)
-    destination.write_text(serialized, encoding="utf-8")
-    (validation / f"{mode}.json").write_text(report + "\n", encoding="utf-8")
+    destination.write_text(serialized, encoding="utf-8", newline="\n")
+    (validation / f"{mode}.json").write_text(report + "\n", encoding="utf-8", newline="\n")
     return destination, audit
 
 

@@ -1,12 +1,12 @@
 {
   "status": "live_executed_output_reviewed",
-  "notebook": "02_核心概念/06_图像输入.ipynb",
-  "markdown_cells": 38,
-  "code_cells": 26,
+  "notebook": "02_核心概念\\06_图像输入.ipynb",
+  "markdown_cells": 39,
+  "code_cells": 27,
   "max_code_lines": 27,
   "kind": "jev_images_execution_audit",
   "run_mode": "live",
-  "finished_at_utc": "2026-10-17T05:37:52.335748+00:00",
+  "finished_at_utc": "2026-12-14T06:28:09.631577+00:00",
   "requested_model": "jev-1.14.0",
   "sdk_version": "0.7.5",
   "manifest_version": "2026-10-17-v1",
@@ -107,16 +107,16 @@
         "最新应关闭": true,
         "P(关闭)": 0.98,
         "最新状态命中": true,
-        "开合期望值": 0.04,
-        "confidence": 0.95
+        "开合期望值": 0.05,
+        "confidence": 0.91
       },
       {
         "序列": "ended_open",
         "最新应关闭": false,
         "P(关闭)": 0.01,
         "最新状态命中": true,
-        "开合期望值": 1.65,
-        "confidence": 0.47
+        "开合期望值": 1.6,
+        "confidence": 0.4
       }
     ],
     "token_placement": [
@@ -138,7 +138,7 @@
     {
       "label": "cafe_selfie",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:42.064951+00:00",
+      "started_at_utc": "2026-12-14T06:27:48.482272+00:00",
       "state": {
         "photo": {
           "image": {
@@ -195,7 +195,7 @@
     {
       "label": "overtime_night",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:44.173499+00:00",
+      "started_at_utc": "2026-12-14T06:27:50.306575+00:00",
       "state": {
         "photo": {
           "image": {
@@ -252,7 +252,7 @@
     {
       "label": "brunch_table",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:44.671635+00:00",
+      "started_at_utc": "2026-12-14T06:27:51.876403+00:00",
       "state": {
         "photo": {
           "image": {
@@ -309,7 +309,7 @@
     {
       "label": "sunset_chairs",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:45.243907+00:00",
+      "started_at_utc": "2026-12-14T06:27:53.750012+00:00",
       "state": {
         "photo": {
           "image": {
@@ -341,7 +341,7 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 3376,
+          "input_tokens": 3373,
           "output_tokens": 69
         },
         "answers": {
@@ -366,7 +366,7 @@
     {
       "label": "reference_same",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:45.756574+00:00",
+      "started_at_utc": "2026-12-14T06:27:55.319479+00:00",
       "state": {
         "photo": {
           "image": {
@@ -400,7 +400,7 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 1608,
+          "input_tokens": 1611,
           "output_tokens": 20
         },
         "answers": {
@@ -414,7 +414,7 @@
     {
       "label": "reference_different",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:46.138093+00:00",
+      "started_at_utc": "2026-12-14T06:27:56.142542+00:00",
       "state": {
         "photo": {
           "image": {
@@ -448,7 +448,7 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 1733,
+          "input_tokens": 1732,
           "output_tokens": 20
         },
         "answers": {
@@ -462,7 +462,7 @@
     {
       "label": "sticker_known",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:46.590264+00:00",
+      "started_at_utc": "2026-12-14T06:27:57.214527+00:00",
       "state": {
         "photo": {
           "image": {
@@ -537,7 +537,7 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 4656,
+          "input_tokens": 4662,
           "output_tokens": 72
         },
         "answers": {
@@ -560,7 +560,7 @@
     {
       "label": "sticker_none",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:47.357909+00:00",
+      "started_at_utc": "2026-12-14T06:27:58.498247+00:00",
       "state": {
         "photo": {
           "image": {
@@ -635,7 +635,7 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 4230,
+          "input_tokens": 4234,
           "output_tokens": 70
         },
         "answers": {
@@ -658,7 +658,7 @@
     {
       "label": "light_dim",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:48.050037+00:00",
+      "started_at_utc": "2026-12-14T06:27:59.763593+00:00",
       "state": {
         "photo": {
           "image": {
@@ -668,42 +668,6 @@
               1024
             ],
             "sha256": "700720b7e1e547cfb022943e5ca464c621d18aefb858a1aa8b2af383b12d4160"
-          }
-        }
-      },
-      "questions": {
-        "face": {
-          "type": "noul",
-          "instructions": "照片 photo 中是否有清楚可见的人脸？"
-        }
-      },
-      "response": {
-        "model": "jev-1.14.0",
-        "usage": {
-          "input_tokens": 2393,
-          "output_tokens": 20
-        },
-        "answers": {
-          "face": {
-            "type": "noul",
-            "noul": 0.99
-          }
-        }
-      }
-    },
-    {
-      "label": "light_original",
-      "source": "live",
-      "started_at_utc": "2026-10-17T05:37:49.147793+00:00",
-      "state": {
-        "photo": {
-          "image": {
-            "name": "light_original",
-            "size": [
-              768,
-              1024
-            ],
-            "sha256": "5d121e3d47a7f60e2c6ffaa3b3a4c42ad187e6aa20e157016eb3d3afabb904c3"
           }
         }
       },
@@ -728,9 +692,45 @@
       }
     },
     {
+      "label": "light_original",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:28:00.968728+00:00",
+      "state": {
+        "photo": {
+          "image": {
+            "name": "light_original",
+            "size": [
+              768,
+              1024
+            ],
+            "sha256": "5d121e3d47a7f60e2c6ffaa3b3a4c42ad187e6aa20e157016eb3d3afabb904c3"
+          }
+        }
+      },
+      "questions": {
+        "face": {
+          "type": "noul",
+          "instructions": "照片 photo 中是否有清楚可见的人脸？"
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2389,
+          "output_tokens": 20
+        },
+        "answers": {
+          "face": {
+            "type": "noul",
+            "noul": 0.99
+          }
+        }
+      }
+    },
+    {
       "label": "light_bright",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:49.531625+00:00",
+      "started_at_utc": "2026-12-14T06:28:03.258341+00:00",
       "state": {
         "photo": {
           "image": {
@@ -752,7 +752,7 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 2395,
+          "input_tokens": 2392,
           "output_tokens": 20
         },
         "answers": {
@@ -766,7 +766,7 @@
     {
       "label": "ended_closed",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:49.922437+00:00",
+      "started_at_utc": "2026-12-14T06:28:04.669658+00:00",
       "state": {
         "frames": [
           {
@@ -828,7 +828,7 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 3171,
+          "input_tokens": 3161,
           "output_tokens": 35
         },
         "answers": {
@@ -838,17 +838,17 @@
           },
           "openness": {
             "type": "score",
-            "score": 0.04,
-            "confidence": 0.95,
+            "score": 0.05,
+            "confidence": 0.91,
             "legend": {
               "0": "门完全关闭，门板遮住门洞。",
               "1": "门部分打开，仍有门板遮住部分门洞。",
               "2": "门完全打开，门洞基本敞开。"
             },
             "probabilities": {
-              "0": 0.98,
-              "1": 0.01,
-              "2": 0.01
+              "0": 0.96,
+              "1": 0.02,
+              "2": 0.02
             }
           }
         }
@@ -857,7 +857,7 @@
     {
       "label": "ended_open",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:50.226376+00:00",
+      "started_at_utc": "2026-12-14T06:28:05.172907+00:00",
       "state": {
         "frames": [
           {
@@ -919,7 +919,7 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 3157,
+          "input_tokens": 3162,
           "output_tokens": 35
         },
         "answers": {
@@ -929,8 +929,8 @@
           },
           "openness": {
             "type": "score",
-            "score": 1.65,
-            "confidence": 0.47,
+            "score": 1.6,
+            "confidence": 0.4,
             "legend": {
               "0": "门完全关闭，门板遮住门洞。",
               "1": "门部分打开，仍有门板遮住部分门洞。",
@@ -938,8 +938,8 @@
             },
             "probabilities": {
               "0": 0.01,
-              "1": 0.33,
-              "2": 0.66
+              "1": 0.38,
+              "2": 0.61
             }
           }
         }
@@ -948,7 +948,7 @@
     {
       "label": "cost_shared",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:50.529459+00:00",
+      "started_at_utc": "2026-12-14T06:28:05.476256+00:00",
       "state": {
         "photo": {
           "image": {
@@ -1005,7 +1005,7 @@
     {
       "label": "cost_duplicate",
       "source": "live",
-      "started_at_utc": "2026-10-17T05:37:51.055284+00:00",
+      "started_at_utc": "2026-12-14T06:28:06.846595+00:00",
       "state": {},
       "questions": {
         "face": {
@@ -1079,18 +1079,18 @@
       "source": "live",
       "status": 400,
       "expected_rejection": true,
-      "message": "POST https://api.typesafe.ai/v1/systemone: 400 Images are experimental. Send the header TypeSafe-Danger-Zone-Images: true to use them. (request_id=req_01a1485dd7c8707eb30c8498c85d4594)"
+      "message": "POST https://api.typesafe.ai/v1/systemone: 400 Images are experimental. Send the header TypeSafe-Danger-Zone-Images: true to use them. (request_id=req_01a2733cb4de7539b8896bfe4abebac4)"
     },
     {
       "label": "minimum_width",
       "source": "live",
       "status": 400,
       "expected_rejection": true,
-      "message": "POST https://api.typesafe.ai/v1/systemone: 400 Invalid image dimensions. (request_id=req_01a1485dd967784696b30d3666f30f88)"
+      "message": "POST https://api.typesafe.ai/v1/systemone: 400 Invalid image dimensions. (request_id=req_01a2733cb8537ea7a968c43125f1f3da)"
     }
   ],
   "output_review": {
-    "reviewed_at_utc": "2026-10-17T05:39:59.231561+00:00",
+    "reviewed_at_utc": "2026-12-14T06:28:52.034729+00:00",
     "method": "本次代码助手逐格核对输出与图片；非独立标注者复核。",
     "checks": [
       "state 无 about 文字泄漏",
@@ -1100,7 +1100,8 @@
       "相同帧集合顺序对照",
       "Score 从 0 编码并核对期望值",
       "同图共享与重复放置用量",
-      "仅接受对应 HTTP 400"
+      "仅接受对应 HTTP 400",
+      "预览图的 key 与配字和素材清单、表格一致"
     ],
     "remaining_gaps": [
       "生成素材小样本，不代表线上分布",

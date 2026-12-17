@@ -1,12 +1,12 @@
 {
   "status": "live_executed_output_reviewed",
-  "notebook": "02_核心概念/07_box定位.ipynb",
-  "markdown_cells": 36,
-  "code_cells": 25,
-  "max_code_lines": 26,
+  "notebook": "02_核心概念\\07_box定位.ipynb",
+  "markdown_cells": 38,
+  "code_cells": 27,
+  "max_code_lines": 30,
   "kind": "jev_box_execution_audit",
   "run_mode": "live",
-  "finished_at_utc": "2026-10-17T04:42:46.365993+00:00",
+  "finished_at_utc": "2026-12-14T06:22:59.176033+00:00",
   "requested_model": "jev-1.14.0",
   "sdk_version": "0.7.5",
   "annotation_version": "2026-10-17-v1",
@@ -32,17 +32,17 @@
       },
       {
         "样本": "translated",
-        "IoU": 0.854,
-        "框覆盖率": 1.0,
-        "面积比": 1.17,
+        "IoU": 0.855,
+        "框覆盖率": 0.983,
+        "面积比": 1.13,
         "confidence": 0.85,
         "P(存在)": 0.99
       },
       {
         "样本": "small",
-        "IoU": 0.779,
+        "IoU": 0.827,
         "框覆盖率": 1.0,
-        "面积比": 1.28,
+        "面积比": 1.21,
         "confidence": 0.93,
         "P(存在)": 0.99
       },
@@ -67,33 +67,33 @@
         "样本": "absent",
         "目标存在标签": false,
         "P(存在)": 0.0,
-        "confidence": 0.5,
+        "confidence": 0.62,
         "应用动作": "skip"
       }
     ],
     "crops": [
       {
         "方案": "整体问法",
-        "组框IoU": 0.428,
-        "左框覆盖率": 0.917,
-        "右框覆盖率": 0.429,
+        "组框IoU": 0.433,
+        "左框覆盖率": 0.93,
+        "右框覆盖率": 0.434,
         "面积比": 0.43,
         "两框完整": false
       },
       {
         "方案": "分问并集",
-        "组框IoU": 0.915,
-        "左框覆盖率": 0.98,
-        "右框覆盖率": 0.917,
-        "面积比": 0.92,
+        "组框IoU": 0.929,
+        "左框覆盖率": 0.986,
+        "右框覆盖率": 0.93,
+        "面积比": 0.93,
         "两框完整": false
       },
       {
         "方案": "并集加边",
-        "组框IoU": 0.857,
+        "组框IoU": 0.846,
         "左框覆盖率": 1.0,
         "右框覆盖率": 1.0,
-        "面积比": 1.17,
+        "面积比": 1.18,
         "两框完整": true
       }
     ],
@@ -108,125 +108,8 @@
     {
       "label": "base",
       "source": "live",
-      "started_at_utc": "2026-10-17T04:42:40.987600+00:00",
+      "started_at_utc": "2026-12-14T06:22:53.435657+00:00",
       "image_sha256": "48bffc1094cf067e015799391eb6df5a1bd28074380d45e287868aff8e11556f",
-      "questions": {
-        "visible": {
-          "type": "noul",
-          "instructions": "图片 photo 中是否有蓝色矩形？"
-        },
-        "target": {
-          "type": "box",
-          "instructions": "图片 photo 中的蓝色矩形整体。"
-        }
-      },
-      "response": {
-        "model": "jev-1.14.0",
-        "usage": {
-          "input_tokens": 1615,
-          "output_tokens": 36
-        },
-        "answers": {
-          "visible": {
-            "type": "noul",
-            "noul": 0.99
-          },
-          "target": {
-            "type": "box",
-            "box": {
-              "top": 0.26,
-              "bottom": 0.58,
-              "left": 0.1,
-              "right": 0.41
-            },
-            "confidence": 0.93
-          }
-        }
-      }
-    },
-    {
-      "label": "translated",
-      "source": "live",
-      "started_at_utc": "2026-10-17T04:42:42.405315+00:00",
-      "image_sha256": "f76df8ecf4e3996c2bf2c90d0f31a20aa0fd8bd5ad4474102f7488db1b4fdccc",
-      "questions": {
-        "visible": {
-          "type": "noul",
-          "instructions": "图片 photo 中是否有蓝色矩形？"
-        },
-        "target": {
-          "type": "box",
-          "instructions": "图片 photo 中的蓝色矩形整体。"
-        }
-      },
-      "response": {
-        "model": "jev-1.14.0",
-        "usage": {
-          "input_tokens": 1616,
-          "output_tokens": 36
-        },
-        "answers": {
-          "visible": {
-            "type": "noul",
-            "noul": 0.99
-          },
-          "target": {
-            "type": "box",
-            "box": {
-              "top": 0.25,
-              "bottom": 0.59,
-              "left": 0.52,
-              "right": 0.83
-            },
-            "confidence": 0.85
-          }
-        }
-      }
-    },
-    {
-      "label": "small",
-      "source": "live",
-      "started_at_utc": "2026-10-17T04:42:42.687323+00:00",
-      "image_sha256": "60e7346bbdbfa1f5553d5c033a5ac6c3b4ea2c79e07b39ce60b555e97e3545e6",
-      "questions": {
-        "visible": {
-          "type": "noul",
-          "instructions": "图片 photo 中是否有蓝色矩形？"
-        },
-        "target": {
-          "type": "box",
-          "instructions": "图片 photo 中的蓝色矩形整体。"
-        }
-      },
-      "response": {
-        "model": "jev-1.14.0",
-        "usage": {
-          "input_tokens": 1613,
-          "output_tokens": 36
-        },
-        "answers": {
-          "visible": {
-            "type": "noul",
-            "noul": 0.99
-          },
-          "target": {
-            "type": "box",
-            "box": {
-              "top": 0.34,
-              "bottom": 0.51,
-              "left": 0.16,
-              "right": 0.33
-            },
-            "confidence": 0.93
-          }
-        }
-      }
-    },
-    {
-      "label": "boundary",
-      "source": "live",
-      "started_at_utc": "2026-10-17T04:42:42.981464+00:00",
-      "image_sha256": "bf73631fc97eaf56df42363e8e496bd389b7c03362f19737d8593a2f3831a83c",
       "questions": {
         "visible": {
           "type": "noul",
@@ -252,6 +135,123 @@
             "type": "box",
             "box": {
               "top": 0.26,
+              "bottom": 0.58,
+              "left": 0.1,
+              "right": 0.41
+            },
+            "confidence": 0.93
+          }
+        }
+      }
+    },
+    {
+      "label": "translated",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:22:54.438448+00:00",
+      "image_sha256": "f76df8ecf4e3996c2bf2c90d0f31a20aa0fd8bd5ad4474102f7488db1b4fdccc",
+      "questions": {
+        "visible": {
+          "type": "noul",
+          "instructions": "图片 photo 中是否有蓝色矩形？"
+        },
+        "target": {
+          "type": "box",
+          "instructions": "图片 photo 中的蓝色矩形整体。"
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1613,
+          "output_tokens": 36
+        },
+        "answers": {
+          "visible": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "target": {
+            "type": "box",
+            "box": {
+              "top": 0.25,
+              "bottom": 0.59,
+              "left": 0.52,
+              "right": 0.82
+            },
+            "confidence": 0.85
+          }
+        }
+      }
+    },
+    {
+      "label": "small",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:22:54.740978+00:00",
+      "image_sha256": "60e7346bbdbfa1f5553d5c033a5ac6c3b4ea2c79e07b39ce60b555e97e3545e6",
+      "questions": {
+        "visible": {
+          "type": "noul",
+          "instructions": "图片 photo 中是否有蓝色矩形？"
+        },
+        "target": {
+          "type": "box",
+          "instructions": "图片 photo 中的蓝色矩形整体。"
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1612,
+          "output_tokens": 36
+        },
+        "answers": {
+          "visible": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "target": {
+            "type": "box",
+            "box": {
+              "top": 0.34,
+              "bottom": 0.51,
+              "left": 0.17,
+              "right": 0.33
+            },
+            "confidence": 0.93
+          }
+        }
+      }
+    },
+    {
+      "label": "boundary",
+      "source": "live",
+      "started_at_utc": "2026-12-14T06:22:54.991571+00:00",
+      "image_sha256": "bf73631fc97eaf56df42363e8e496bd389b7c03362f19737d8593a2f3831a83c",
+      "questions": {
+        "visible": {
+          "type": "noul",
+          "instructions": "图片 photo 中是否有蓝色矩形？"
+        },
+        "target": {
+          "type": "box",
+          "instructions": "图片 photo 中的蓝色矩形整体。"
+        }
+      },
+      "response": {
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1612,
+          "output_tokens": 36
+        },
+        "answers": {
+          "visible": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "target": {
+            "type": "box",
+            "box": {
+              "top": 0.26,
               "bottom": 0.57,
               "left": 0.69,
               "right": 1.0
@@ -264,7 +264,7 @@
     {
       "label": "absent",
       "source": "live",
-      "started_at_utc": "2026-10-17T04:42:43.485023+00:00",
+      "started_at_utc": "2026-12-14T06:22:55.450368+00:00",
       "image_sha256": "7bb75c08825e7a64fc64fda2016507f23169a11685212b153e296302daeed19e",
       "questions": {
         "visible": {
@@ -279,7 +279,7 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 1614,
+          "input_tokens": 1613,
           "output_tokens": 36
         },
         "answers": {
@@ -291,11 +291,11 @@
             "type": "box",
             "box": {
               "top": 0.73,
-              "bottom": 0.84,
+              "bottom": 0.85,
               "left": 0.43,
               "right": 0.52
             },
-            "confidence": 0.5
+            "confidence": 0.62
           }
         }
       }
@@ -303,7 +303,7 @@
     {
       "label": "ring",
       "source": "live",
-      "started_at_utc": "2026-10-17T04:42:43.827928+00:00",
+      "started_at_utc": "2026-12-14T06:22:55.984726+00:00",
       "image_sha256": "28b4dd6b4dca3b758ff901c828bedb76c86326d4c7c7d3412bbe24cb9e84e03f",
       "questions": {
         "visible": {
@@ -318,13 +318,13 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 3249,
+          "input_tokens": 3250,
           "output_tokens": 36
         },
         "answers": {
           "visible": {
             "type": "noul",
-            "noul": 0.98
+            "noul": 0.97
           },
           "target": {
             "type": "box",
@@ -342,7 +342,7 @@
     {
       "label": "couple",
       "source": "live",
-      "started_at_utc": "2026-10-17T04:42:45.110750+00:00",
+      "started_at_utc": "2026-12-14T06:22:57.152934+00:00",
       "image_sha256": "245ffaeba16caca2914ef98df164dc7ff2bacb3263e3ec4fd1113e41769b1306",
       "questions": {
         "group": {
@@ -369,7 +369,7 @@
       "response": {
         "model": "jev-1.14.0",
         "usage": {
-          "input_tokens": 4483,
+          "input_tokens": 4485,
           "output_tokens": 88
         },
         "answers": {
@@ -377,11 +377,11 @@
             "type": "box",
             "box": {
               "top": 0.22,
-              "bottom": 0.98,
+              "bottom": 0.99,
               "left": 0.18,
               "right": 0.52
             },
-            "confidence": 0.2
+            "confidence": 0.18
           },
           "left_person": {
             "type": "box",
@@ -391,21 +391,21 @@
               "left": 0.19,
               "right": 0.52
             },
-            "confidence": 0.68
+            "confidence": 0.66
           },
           "right_person": {
             "type": "box",
             "box": {
               "top": 0.2,
-              "bottom": 0.96,
-              "left": 0.49,
+              "bottom": 0.97,
+              "left": 0.18,
               "right": 0.89
             },
-            "confidence": 0.22
+            "confidence": 0.26
           },
           "left_visible": {
             "type": "noul",
-            "noul": 0.97
+            "noul": 0.96
           },
           "right_visible": {
             "type": "noul",
@@ -416,15 +416,16 @@
     }
   ],
   "output_review": {
-    "reviewed_at_utc": "2026-10-17T04:45:11.553430+00:00",
-    "method": "本次代码助手逐格核对响应、指标与画框预览；非独立标注者复核。",
+    "reviewed_at_utc": "2026-12-14T06:24:44.556907+00:00",
+    "method": "本次代码助手逐格核对响应、指标、表格与画框预览；非独立标注者复核。",
     "checks": [
       "模型与调用来源一致",
-      "25 个代码单元无错误",
+      "27 个代码单元无错误",
       "存在性动作符合配对标签",
       "戒指盒高置信未达到覆盖阈值",
       "双人裁剪按低置信规则进入 review",
-      "受控正例低置信扩边未触发，已注明缺口"
+      "受控正例低置信扩边未触发，已注明缺口",
+      "叠框图的图例、标题与表格读数一致"
     ],
     "covered_application_actions": [
       "crop",

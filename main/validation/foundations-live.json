@@ -1,0 +1,941 @@
+{
+  "generated_at_utc": "2026-12-14T10:08:55+00:00",
+  "mode": "live",
+  "status": "live_executed_manual_review_pending",
+  "chapters": [
+    {
+      "chapter": "introduction",
+      "file": "01_认识Jev/01_认识Jev.ipynb",
+      "markdown_cells": 32,
+      "code_cells": 21,
+      "max_code_lines": 28,
+      "kind": "jev_execution_audit",
+      "executed_at_utc": "2026-12-14T10:07:53.800836+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": "jev-1.14.0",
+      "mode": "live",
+      "ping": {
+        "source": "live",
+        "model": "jev-1.14.0",
+        "input_tokens": 278,
+        "output_tokens": 22
+      },
+      "real_calls": 4,
+      "offline_calls": 0,
+      "input_tokens": 1964,
+      "cases": [
+        {
+          "case": "实验A·三原语一次调用",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.36644130000058794,
+          "input_tokens": 478,
+          "output_tokens": 78
+        },
+        {
+          "case": "指挥台·runner_injury",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3572185000011814,
+          "input_tokens": 499,
+          "output_tokens": 76
+        },
+        {
+          "case": "指挥台·water_station",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3444634000043152,
+          "input_tokens": 495,
+          "output_tokens": 77
+        },
+        {
+          "case": "指挥台·shirt_pickup",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.34843150000233436,
+          "input_tokens": 492,
+          "output_tokens": 76
+        }
+      ],
+      "coverage": {},
+      "validation_status": "live_executed_requires_review"
+    },
+    {
+      "chapter": "system_one",
+      "file": "02_核心概念/01_SystemOne.ipynb",
+      "markdown_cells": 39,
+      "code_cells": 26,
+      "max_code_lines": 28,
+      "kind": "jev_execution_audit",
+      "executed_at_utc": "2026-12-14T10:07:59.192968+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": "jev-1.14.0",
+      "mode": "live",
+      "ping": {
+        "source": "live",
+        "model": "jev-1.14.0",
+        "input_tokens": 278,
+        "output_tokens": 22
+      },
+      "real_calls": 2,
+      "offline_calls": 0,
+      "input_tokens": 927,
+      "cases": [
+        {
+          "case": "退款三问",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.35301150000304915,
+          "input_tokens": 501,
+          "output_tokens": 58
+        },
+        {
+          "case": "问题 ID 对照",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.34892280000349274,
+          "input_tokens": 426,
+          "output_tokens": 21
+        }
+      ],
+      "coverage": {},
+      "validation_status": "live_executed_requires_review"
+    },
+    {
+      "chapter": "state",
+      "file": "02_核心概念/02_状态.ipynb",
+      "markdown_cells": 41,
+      "code_cells": 27,
+      "max_code_lines": 28,
+      "kind": "jev_execution_audit",
+      "executed_at_utc": "2026-12-14T10:08:04.827987+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": "jev-1.14.0",
+      "mode": "live",
+      "ping": {
+        "source": "live",
+        "model": "jev-1.14.0",
+        "input_tokens": 278,
+        "output_tokens": 22
+      },
+      "real_calls": 5,
+      "offline_calls": 0,
+      "input_tokens": 1979,
+      "cases": [
+        {
+          "case": "格式对照：字符串",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3319333999970695,
+          "input_tokens": 326,
+          "output_tokens": 21
+        },
+        {
+          "case": "格式对照：对象",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3364977999954135,
+          "input_tokens": 329,
+          "output_tokens": 21
+        },
+        {
+          "case": "格式对照：数组",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3511737000007997,
+          "input_tokens": 330,
+          "output_tokens": 21
+        },
+        {
+          "case": "上下文：材料不足",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.37637350000295555,
+          "input_tokens": 449,
+          "output_tokens": 44
+        },
+        {
+          "case": "上下文：材料完整",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3335025999986101,
+          "input_tokens": 545,
+          "output_tokens": 41
+        }
+      ],
+      "coverage": {},
+      "validation_status": "live_executed_requires_review"
+    },
+    {
+      "chapter": "primitives",
+      "file": "02_核心概念/03_原语.ipynb",
+      "markdown_cells": 74,
+      "code_cells": 49,
+      "max_code_lines": 28,
+      "kind": "jev_execution_audit",
+      "executed_at_utc": "2026-12-14T10:08:20.717540+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": "jev-1.14.0",
+      "mode": "live",
+      "ping": {
+        "source": "live",
+        "model": "jev-1.14.0",
+        "input_tokens": 278,
+        "output_tokens": 22
+      },
+      "real_calls": 27,
+      "offline_calls": 0,
+      "input_tokens": 11044,
+      "cases": [
+        {
+          "case": "三种切法",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 1.1822209000019939,
+          "input_tokens": 539,
+          "output_tokens": 78
+        },
+        {
+          "case": "单题路由",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.4065667000031681,
+          "input_tokens": 376,
+          "output_tokens": 38
+        },
+        {
+          "case": "五问批量",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3325113000028068,
+          "input_tokens": 762,
+          "output_tokens": 236
+        },
+        {
+          "case": "逐条·department",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3650911000004271,
+          "input_tokens": 405,
+          "output_tokens": 38
+        },
+        {
+          "case": "逐条·return_reason",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.36527299999579554,
+          "input_tokens": 431,
+          "output_tokens": 59
+        },
+        {
+          "case": "逐条·shipping_issue",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3410561000055168,
+          "input_tokens": 429,
+          "output_tokens": 62
+        },
+        {
+          "case": "逐条·requested_resolution",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3305787000062992,
+          "input_tokens": 394,
+          "output_tokens": 46
+        },
+        {
+          "case": "逐条·tone",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3399907999992138,
+          "input_tokens": 351,
+          "output_tokens": 43
+        },
+        {
+          "case": "严重度·0",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3302607000005082,
+          "input_tokens": 355,
+          "output_tokens": 20
+        },
+        {
+          "case": "严重度·1",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.32985489999555284,
+          "input_tokens": 377,
+          "output_tokens": 20
+        },
+        {
+          "case": "严重度·2",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.331504000001587,
+          "input_tokens": 384,
+          "output_tokens": 20
+        },
+        {
+          "case": "严重度·3",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.35221939999610186,
+          "input_tokens": 373,
+          "output_tokens": 20
+        },
+        {
+          "case": "严重度·4",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.329183900001226,
+          "input_tokens": 371,
+          "output_tokens": 20
+        },
+        {
+          "case": "三维评分",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.32774369999970077,
+          "input_tokens": 603,
+          "output_tokens": 46
+        },
+        {
+          "case": "升级人工·0",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.32924310000089463,
+          "input_tokens": 285,
+          "output_tokens": 25
+        },
+        {
+          "case": "升级人工·1",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.32657089999702293,
+          "input_tokens": 284,
+          "output_tokens": 25
+        },
+        {
+          "case": "升级人工·2",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3245782000012696,
+          "input_tokens": 296,
+          "output_tokens": 25
+        },
+        {
+          "case": "升级人工·3",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.34454030000051716,
+          "input_tokens": 284,
+          "output_tokens": 25
+        },
+        {
+          "case": "升级人工·4",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.34258000000409083,
+          "input_tokens": 294,
+          "output_tokens": 25
+        },
+        {
+          "case": "升级人工·5",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3295211000004201,
+          "input_tokens": 297,
+          "output_tokens": 25
+        },
+        {
+          "case": "Python 经验·0",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3322766999990563,
+          "input_tokens": 363,
+          "output_tokens": 37
+        },
+        {
+          "case": "Python 经验·1",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 1.235404799997923,
+          "input_tokens": 369,
+          "output_tokens": 37
+        },
+        {
+          "case": "Python 经验·2",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3465624000018579,
+          "input_tokens": 370,
+          "output_tokens": 37
+        },
+        {
+          "case": "Python 经验·3",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3429569999934756,
+          "input_tokens": 368,
+          "output_tokens": 37
+        },
+        {
+          "case": "发票三字段",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.34890029999951366,
+          "input_tokens": 697,
+          "output_tokens": 51
+        },
+        {
+          "case": "退货话题消歧",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3421987000037916,
+          "input_tokens": 484,
+          "output_tokens": 35
+        },
+        {
+          "case": "分类树·第一层",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3337939000048209,
+          "input_tokens": 503,
+          "output_tokens": 50
+        }
+      ],
+      "coverage": {},
+      "validation_status": "live_executed_requires_review"
+    },
+    {
+      "chapter": "confidence",
+      "file": "02_核心概念/04_置信度.ipynb",
+      "markdown_cells": 54,
+      "code_cells": 36,
+      "max_code_lines": 28,
+      "kind": "jev_execution_audit",
+      "executed_at_utc": "2026-12-14T10:08:34.044039+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": "jev-1.14.0",
+      "mode": "live",
+      "ping": {
+        "source": "live",
+        "model": "jev-1.14.0",
+        "input_tokens": 278,
+        "output_tokens": 22
+      },
+      "real_calls": 22,
+      "offline_calls": 0,
+      "input_tokens": 9379,
+      "cases": [
+        {
+          "case": "部门路由·1",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.32446270000218647,
+          "input_tokens": 422,
+          "output_tokens": 52
+        },
+        {
+          "case": "部门路由·2",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.37863690000085626,
+          "input_tokens": 425,
+          "output_tokens": 52
+        },
+        {
+          "case": "部门路由·3",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.34278039999480825,
+          "input_tokens": 424,
+          "output_tokens": 52
+        },
+        {
+          "case": "部门路由·4",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3336351000034483,
+          "input_tokens": 428,
+          "output_tokens": 52
+        },
+        {
+          "case": "部门路由·5",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.34537960000307066,
+          "input_tokens": 411,
+          "output_tokens": 52
+        },
+        {
+          "case": "语音银行·1",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3254534999941825,
+          "input_tokens": 368,
+          "output_tokens": 41
+        },
+        {
+          "case": "语音银行·2",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3404977999962284,
+          "input_tokens": 368,
+          "output_tokens": 41
+        },
+        {
+          "case": "语音银行·3",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3979315999968094,
+          "input_tokens": 368,
+          "output_tokens": 40
+        },
+        {
+          "case": "语音银行·4",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.37263810000149533,
+          "input_tokens": 363,
+          "output_tokens": 40
+        },
+        {
+          "case": "措辞·版本1",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.33659809999517165,
+          "input_tokens": 426,
+          "output_tokens": 45
+        },
+        {
+          "case": "措辞·版本2",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.4228223000027356,
+          "input_tokens": 438,
+          "output_tokens": 45
+        },
+        {
+          "case": "措辞·版本3",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3320908999958192,
+          "input_tokens": 444,
+          "output_tokens": 45
+        },
+        {
+          "case": "粗细类·1",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.7656232000008458,
+          "input_tokens": 459,
+          "output_tokens": 63
+        },
+        {
+          "case": "粗细类·2",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3383573000028264,
+          "input_tokens": 455,
+          "output_tokens": 61
+        },
+        {
+          "case": "粗细类·3",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.34601000000111526,
+          "input_tokens": 453,
+          "output_tokens": 61
+        },
+        {
+          "case": "粗细类·4",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.35205860000132816,
+          "input_tokens": 457,
+          "output_tokens": 61
+        },
+        {
+          "case": "粗细类·5",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.32910419999825535,
+          "input_tokens": 452,
+          "output_tokens": 61
+        },
+        {
+          "case": "粗细类·6",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.333734200001345,
+          "input_tokens": 445,
+          "output_tokens": 61
+        },
+        {
+          "case": "粗细类·7",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.7710286000001361,
+          "input_tokens": 443,
+          "output_tokens": 61
+        },
+        {
+          "case": "粗细类·8",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.33260689999588067,
+          "input_tokens": 439,
+          "output_tokens": 61
+        },
+        {
+          "case": "粗细类·9",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.36702299999888055,
+          "input_tokens": 439,
+          "output_tokens": 61
+        },
+        {
+          "case": "粗细类·10",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.33359760000166716,
+          "input_tokens": 452,
+          "output_tokens": 61
+        }
+      ],
+      "coverage": {},
+      "validation_status": "live_executed_requires_review"
+    },
+    {
+      "chapter": "build_with_typesafe",
+      "file": "02_核心概念/05_应用构建.ipynb",
+      "markdown_cells": 81,
+      "code_cells": 54,
+      "max_code_lines": 28,
+      "kind": "jev_execution_audit",
+      "executed_at_utc": "2026-12-14T10:08:44.219107+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": "jev-1.14.0",
+      "mode": "live",
+      "ping": {
+        "source": "live",
+        "model": "jev-1.14.0",
+        "input_tokens": 278,
+        "output_tokens": 22
+      },
+      "real_calls": 13,
+      "offline_calls": 0,
+      "input_tokens": 10595,
+      "cases": [
+        {
+          "case": "billing",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3377559000000474,
+          "input_tokens": 979,
+          "output_tokens": 144
+        },
+        {
+          "case": "orders",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.6357256000046618,
+          "input_tokens": 982,
+          "output_tokens": 144
+        },
+        {
+          "case": "account_normal",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3887453999996069,
+          "input_tokens": 976,
+          "output_tokens": 144
+        },
+        {
+          "case": "account_high",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.35280920000514016,
+          "input_tokens": 991,
+          "output_tokens": 144
+        },
+        {
+          "case": "quarantine",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.8343791000006604,
+          "input_tokens": 994,
+          "output_tokens": 144
+        },
+        {
+          "case": "review_spam",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.33440329999575624,
+          "input_tokens": 981,
+          "output_tokens": 144
+        },
+        {
+          "case": "review_topic",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3430127000028733,
+          "input_tokens": 981,
+          "output_tokens": 144
+        },
+        {
+          "case": "航班退款政策",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.7975611000001663,
+          "input_tokens": 329,
+          "output_tokens": 24
+        },
+        {
+          "case": "嵌套状态路径",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.32209639999928186,
+          "input_tokens": 491,
+          "output_tokens": 39
+        },
+        {
+          "case": "候选记录比较",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.34292850000201724,
+          "input_tokens": 482,
+          "output_tokens": 25
+        },
+        {
+          "case": "虚拟卡主题",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.7865964000011445,
+          "input_tokens": 493,
+          "output_tokens": 46
+        },
+        {
+          "case": "工具轨迹九问·celsius",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.33666729999822564,
+          "input_tokens": 958,
+          "output_tokens": 187
+        },
+        {
+          "case": "工具轨迹九问·fahrenheit",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3252323999986402,
+          "input_tokens": 958,
+          "output_tokens": 187
+        }
+      ],
+      "coverage": {
+        "expected": [
+          "account_high",
+          "account_normal",
+          "billing",
+          "no_action",
+          "orders",
+          "quarantine",
+          "review_spam",
+          "review_topic"
+        ],
+        "observed": [
+          "account_high",
+          "account_normal",
+          "billing",
+          "no_action",
+          "orders",
+          "quarantine",
+          "review_topic"
+        ],
+        "missing": [
+          "review_spam"
+        ],
+        "source": "live"
+      },
+      "validation_status": "live_executed_requires_review"
+    },
+    {
+      "chapter": "patterns",
+      "file": "03_架构模式/01_架构模式.ipynb",
+      "markdown_cells": 65,
+      "code_cells": 43,
+      "max_code_lines": 28,
+      "kind": "jev_execution_audit",
+      "executed_at_utc": "2026-12-14T10:08:55.716971+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": "jev-1.14.0",
+      "mode": "live",
+      "ping": {
+        "source": "live",
+        "model": "jev-1.14.0",
+        "input_tokens": 278,
+        "output_tokens": 22
+      },
+      "real_calls": 18,
+      "offline_calls": 0,
+      "input_tokens": 8693,
+      "cases": [
+        {
+          "case": "五问批量",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3301242999950773,
+          "input_tokens": 635,
+          "output_tokens": 117
+        },
+        {
+          "case": "逐条·category",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.33968340000137687,
+          "input_tokens": 446,
+          "output_tokens": 47
+        },
+        {
+          "case": "逐条·bug_severity",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3282794999977341,
+          "input_tokens": 405,
+          "output_tokens": 20
+        },
+        {
+          "case": "逐条·has_reproducible_steps",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3267682000005152,
+          "input_tokens": 350,
+          "output_tokens": 25
+        },
+        {
+          "case": "逐条·refund_requested",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.8164514999953099,
+          "input_tokens": 347,
+          "output_tokens": 21
+        },
+        {
+          "case": "逐条·frustration",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.32749609999882523,
+          "input_tokens": 403,
+          "output_tokens": 19
+        },
+        {
+          "case": "语音银行·1",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.4725170000019716,
+          "input_tokens": 350,
+          "output_tokens": 41
+        },
+        {
+          "case": "语音银行·2",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3349661999964155,
+          "input_tokens": 350,
+          "output_tokens": 41
+        },
+        {
+          "case": "语音银行·3",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3315513999987161,
+          "input_tokens": 345,
+          "output_tokens": 40
+        },
+        {
+          "case": "语音银行·4",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.36621399999421556,
+          "input_tokens": 347,
+          "output_tokens": 40
+        },
+        {
+          "case": "简历评分·1",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3593362000028719,
+          "input_tokens": 796,
+          "output_tokens": 62
+        },
+        {
+          "case": "简历评分·2",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.33029740000347374,
+          "input_tokens": 797,
+          "output_tokens": 62
+        },
+        {
+          "case": "简历评分·3",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.33395320000272477,
+          "input_tokens": 796,
+          "output_tokens": 62
+        },
+        {
+          "case": "路由·1",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3243658999999752,
+          "input_tokens": 469,
+          "output_tokens": 66
+        },
+        {
+          "case": "路由·2",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.33837270000367425,
+          "input_tokens": 466,
+          "output_tokens": 66
+        },
+        {
+          "case": "路由·3",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.33280050000030315,
+          "input_tokens": 457,
+          "output_tokens": 66
+        },
+        {
+          "case": "路由·4",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 0.3305655000003753,
+          "input_tokens": 490,
+          "output_tokens": 66
+        },
+        {
+          "case": "路由·5",
+          "source": "live",
+          "model": "jev-1.14.0",
+          "seconds": 1.0630071999985375,
+          "input_tokens": 444,
+          "output_tokens": 66
+        }
+      ],
+      "coverage": {},
+      "validation_status": "live_executed_requires_review"
+    }
+  ]
+}

@@ -31,11 +31,12 @@
   <div class="sidebar-mask" id="sidebar-mask"></div>
   <main class="content" id="main-content"><article class="doc">
 <p class="course-breadcrumb"><a href="../../">课程首页</a> / 入门与核心 / 第 1 章</p><h1 id="第一章--认识-jev">第一章 · 认识 Jev</h1><div class="chapter-overview"><p class="chapter-summary">从一次多问题调用开始，理解类型化判断如何接入程序。</p><p><strong>学习目标</strong> · 辨认有限答案空间，写出 state，并用代码处理模型答案。</p><p class="chapter-hint">本页为章节导读。Notebook 和工程在 GitHub 查阅、按各自说明在本地运行。</p><div class="chapter-resources"><a href="https://github.com/datawhalechina/jev-cookbook/blob/main/main/01_%E8%AE%A4%E8%AF%86Jev/01_%E8%AE%A4%E8%AF%86Jev.ipynb" target="_blank" rel="noopener">01_认识Jev <span aria-hidden="true">↗</span></a></div></div>
-<p class="page-desc">本章回答一个问题：当答案本来就在有限选项里时，是否有必要让模型先生成一段文字，再把文字解析回标签？</p>
-<h2 id="为什么学判断模型">为什么学判断模型</h2>
-<p>以「这条工单是否需要人工处理」为例。生成式 LLM 通常逐 token 生成文本；现代实现可以用 KV cache 重用先前计算，但仍要按自回归步骤生成后续 token。<a href="https://huggingface.co/docs/transformers/v4.53.0/kv_cache" target="_blank" rel="noopener">KV cache 文档</a>解释了缓存复用如何减少重复计算，也指出每个新 token 仍依赖前序 token。要求模型只输出 JSON 可以减少解析问题，却不会把任务变成直接返回概率分布。</p>
-<p>Jev 的公开接口把分析内容作为 state，把答案范围写成类型化问题，并返回选项与概率。应用代码据此执行阈值、权限、路由和动作规则。这里讲的是接口提供的能力，不对未公开的服务端计算方式作假设。</p>
-<p>流程可以概括为：允许使用的证据 → 明确问题与选项 → 类型化答案及概率 → 确定性策略 → 业务动作。</p>
+<p class="page-desc">当答案本来就在有限选项里时，有必要让大模型先写一段话，再把文字解析回标签吗？</p>
+<h2 id="为什么需要判断模型">为什么需要判断模型</h2>
+<p>做大模型应用时，很多环节其实并不需要模型“写文章”，只需要它做个判断——比如一条客服工单进来，判断它是不是紧急故障、该分给哪个组、用户情绪有多糟。</p>
+<p>用生成式 LLM 处理这类任务，通常要走“生成自然语言（或 JSON）→ 解析校验 → 代码分支”这条链路。哪怕借助 KV cache 复用前序计算（见 <a href="https://huggingface.co/docs/transformers/v4.53.0/kv_cache" target="_blank" rel="noopener">KV cache 文档</a>），模型依然是逐 token 生成文本；要求输出 JSON 能减少解析报错，却不会把输出变成原生可校准的概率分布。</p>
+<p>Jev 走的是另一条路：<strong>把待判断的内容作为 <code>state</code>，把答案范围写成类型化问题，直接返回选项和概率分布。</strong> 业务代码拿到结构化结果后，直接做阈值判断、权限检查、路由和动作执行。</p>
+<p>整条数据流很清晰：<strong>可见证据（state）→ 类型化问题 → 答案与概率分布 → 确定性策略 → 业务动作</strong>。</p>
 <div class="mermaid-frame"><pre class="mermaid-source" hidden>flowchart LR
   subgraph gen[生成式任务]
     A[State 与 Prompt] --&gt; B[生成式 LLM] --&gt; C[逐 token 生成] --&gt; D[解析文本] --&gt; E[业务动作]
@@ -49,7 +50,7 @@
   subgraph decision[有限选项判断]
     F[State 与类型化问题] --&gt; G[Jev 接口] --&gt; H[答案及概率分布] --&gt; I[代码策略] --&gt; J[业务动作]
   end</div></div>
-<h3 id="一条工单经过两种路径">一条工单经过两种路径</h3>
+<h3 id="一条工单的两种走法">一条工单的两种走法</h3>
 <div class="codeblock"><span class="cb-title">text</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-text">工单：「充电器冒烟，刚买两天」
 
 生成式路径
@@ -60,23 +61,25 @@
   工单 + Choice{安全问题, 退款, 普通咨询}
   → 概率分布{安全问题: 0.93, 退款: 0.05, 普通咨询: 0.02}
   → 代码检查策略 → 转人工处理</code></pre></div>
-<p>这组概率只是结构示意，不是 API 实测。例子要表达的是：模型回答“属于哪类”和应用决定“接下来做什么”是两个步骤；涉及安全的动作仍要走既定人工流程。</p>
-<p>读图时要留意两条路径真正的分界：右侧把“答案表示”和“业务策略”拆成两个环节。类型化输出能让程序更容易检查答案范围，但是否准确、概率是否可信，仍要通过目标数据评测；代码策略也不能因为收到高概率就省略授权与安全校验。</p>
-<p>Jev 适合有限答案空间中的判断、路由、打分和筛选；长篇生成、开放式问答、创作仍应交给生成模型。它与普通分类器、NLI 和 reranker 的区别也不是简单的「谁更聪明」：</p>
-<div class="table-wrap"><table><thead><tr><th>方法</th><th>常见输出</th><th>更适合的任务</th><th>需要注意</th></tr></thead><tbody><tr><td>生成式 LLM</td><td>自由文本，也可受格式约束</td><td>解释、写作、开放式推理</td><td>生成结果仍需校验；JSON 约束不等于概率校准</td></tr><tr><td>固定标签分类器</td><td>训练标签上的类别或分数</td><td>标签集合长期固定、可积累标注数据</td><td>新标签通常需要重训或额外设计</td></tr><tr><td>NLI / reranker</td><td>蕴含关系或相关性分数</td><td>文本蕴含、候选排序</td><td>分数语义由模型与训练任务决定</td></tr><tr><td>Jev 类类型化决策接口</td><td>请求中定义的类型化答案与分布</td><td>同一任务需要明确问题、选项和可读概率</td><td>分布质量和延迟仍须在目标数据上测量</td></tr></tbody></table></div>
+<p><em>注：上面这组概率用于演示数据结构，不是 API 实测。</em></p>
+<p>两条路径真正的分界在于：<strong>把“理解语义（属于哪类）”和“执行策略（接下来做什么）”拆开</strong>。类型化接口让程序能稳定拿到选项和概率，但是否准确、概率是否靠谱，依然要在你的业务数据上实测；涉及安全或资金的动作，也不能因为模型给了高概率就跳过权限与人工流程。</p>
+<h2 id="jev-适合什么不适合什么">Jev 适合什么，不适合什么</h2>
+<p>Jev 适合答案空间明确的任务——分类、路由、打分、筛选、核查；长篇写作、开放式问答和复杂代码生成仍然交给生成式 LLM。和常见方案放在一起看，定位更清楚：</p>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>输出形式</th><th>适用场景</th><th>选型注意点</th></tr></thead><tbody><tr><td>生成式 LLM</td><td>自由文本（可约束格式）</td><td>写作、解释、开放式推理</td><td>需要解析与校验；JSON 格式不等于概率校准</td></tr><tr><td>固定标签分类器</td><td>固定类别或分数</td><td>标签长期不变、已有大量标注数据</td><td>新增或改动标签通常需要重新训练</td></tr><tr><td>NLI / reranker</td><td>蕴含关系或相关性分数</td><td>文本蕴含、检索候选重排</td><td>分数含义绑定于具体模型与训练任务</td></tr><tr><td>Jev 类型化决策接口</td><td>请求内定义的类型化答案与分布</td><td>问题和选项明确、需要可读概率做分流</td><td>准确率、校准度与延迟需在目标数据上实测</td></tr></tbody></table></div>
 <h2 id="本章实验地图">本章实验地图</h2>
-<div class="table-wrap"><table><thead><tr><th>实验</th><th>要回答的问题</th><th>看什么</th><th>结果能说明什么</th></tr></thead><tbody><tr><td>同一工单的 Noul、Choice、Score</td><td>同一份 state 能否承载不同类型的问题？</td><td>返回结构、选项概率、代码如何读值</td><td>展示接口组合方式；不证明多问没有额外成本</td></tr><tr><td>20 条校准示例</td><td>概率和单条预测正确性是否相同？</td><td>预测概率组与实际频率</td><td>人工小样本只帮助理解概念，不足以评估模型校准</td></tr><tr><td>赛事指挥台</td><td>如何把类型化判断接到业务动作？</td><td>医疗升级、补给路由、FAQ 分支</td><td>展示策略代码；不表示 API 能保证安全处置</td></tr></tbody></table></div>
-<p><strong>扩展练习：测量问题数的影响。</strong> 在同一数据、问题集合和 API 版本下比较 1、3、5、10 个问题；每种设置多次重复，记录 p50/p95 延迟、输入 token、费用、错误率和问题间结果变化。不要预设「多问不增加延迟」，要从测量中得出结论。</p>
-<h2 id="阅读与运行">阅读与运行</h2>
-<p>第一次阅读建议依次看 Notebook 的「Jev 是什么」「三分钟上手」「场景地图」「概率为什么可信」和「赛事指挥台」。有真实 API key 时按 Notebook 的实时模式运行；离线示例只演示数据结构，不是服务返回。</p>
-<p>官方 Introduction、Quickstart 和 Use Case Map 的中文对应内容见<a href="https://datawhalechina.github.io/jev-cookbook/" target="_blank" rel="noopener">翻译站</a>。本地实验来源与限制见<a href="../../course/11/">第十一章知识库</a>。</p>
-<h2 id="学完后">学完后</h2>
-<p>你应能判断一个任务是否有清晰的有限答案空间，写出一份不泄漏答案的 state，并把模型输出交给代码策略处理。下一章会拆解 state、原语、概率和置信度；<a href="https://github.com/datawhalechina/jev-cookbook/blob/main/main/01_%E8%AE%A4%E8%AF%86Jev/01_%E8%AE%A4%E8%AF%86Jev.ipynb">入门 Notebook</a>是本章实践入口。</p>
+<p>打开<a href="https://github.com/datawhalechina/jev-cookbook/blob/main/main/01_%E8%AE%A4%E8%AF%86Jev/01_%E8%AE%A4%E8%AF%86Jev.ipynb">入门 Notebook</a>，按顺序会跑通三个核心实验：</p>
+<div class="table-wrap"><table><thead><tr><th>实验</th><th>解决什么问题</th><th>重点观察</th></tr></thead><tbody><tr><td>同一工单问三种原语</td><td>同一份 <code>state</code> 如何同时承载 <code>Noul</code>、<code>Choice</code>、<code>Score</code>？</td><td>返回结构、概率分布，以及代码怎样读取字段</td></tr><tr><td>20 条校准示例</td><td>为什么“模型报 0.8”不等于“这条一定对”？</td><td>分组后的预测置信度与实际命中率（教学小样本，用于建立直觉）</td></tr><tr><td>赛事指挥台</td><td>类型化判断怎样接入带安全边界的业务代码？</td><td>医疗升级、补给路由与 FAQ 分支如何由确定性代码兜底</td></tr></tbody></table></div>
+<p><strong>延伸动手题</strong>：固定同一批数据和 API 版本，分别把 1、3、5、10 个问题打包进同一次请求，多次运行并记录 p50/p95 延迟、输入 token、费用和结果变化——亲手量一量“多问几个问题”的实际开销，比听经验之谈更可靠。</p>
+<h2 id="运行方式与延伸阅读">运行方式与延伸阅读</h2>
+<ul><li><p><strong>运行 Notebook</strong>：默认在线版需设置 <code>TYPESAFE_API_KEY</code> 直连真实模型；如暂时没有密钥或网络受限，请直接运行离线模拟版 <a href="https://github.com/datawhalechina/jev-cookbook/blob/main/main/offline/01_%E8%AE%A4%E8%AF%86Jev/01_%E8%AE%A4%E8%AF%86Jev.ipynb"><code>../offline/01_认识Jev/01_认识Jev.ipynb</code></a>（无需密钥，内置示例仅演示数据结构与代码路径，不代表真实模型输出）。</p></li><li><p><strong>参考资料</strong>：官方 Introduction、Quickstart 与 Use Case Map 的中文版见<a href="https://datawhalechina.github.io/jev-cookbook/" target="_blank" rel="noopener">翻译站</a>；社区实测与来源清单见<a href="../../course/11/">第十一章 · 知识库</a>。</p></li></ul>
+<h2 id="学完后与下一步">学完后与下一步</h2>
+<p>跑完<a href="https://github.com/datawhalechina/jev-cookbook/blob/main/main/01_%E8%AE%A4%E8%AF%86Jev/01_%E8%AE%A4%E8%AF%86Jev.ipynb">入门 Notebook</a>后，你就能判断一个需求有没有清晰的有限答案空间，写出干净的 <code>state</code>，并把模型输出接进确定性策略里。</p>
+<p>下一章我们会把这次调用彻底拆开——逐一讲透 <code>state</code> 设计、三种原语、置信度公式和代码集成方式：继续阅读<a href="../../course/02/">第二章 · 核心概念</a>。</p>
   </article>
 <nav class="pager"><a class="pager-next" href="../../course/02/"><span>下一篇</span><strong>02 · 核心概念</strong></a></nav>
   <footer class="site-footer">Datawhale · Jev Cookbook 开源课程 · <a href="https://github.com/datawhalechina/jev-cookbook/blob/main/LICENSE" target="_blank" rel="noopener">原创内容 CC BY-NC-SA 4.0</a> · 第三方内容遵循各自许可</footer>
   </main>
-<aside class="toc"><div class="toc-title">本页内容</div><a class="toc-item toc-l2" href="#为什么学判断模型">为什么学判断模型</a><a class="toc-item toc-l3" href="#一条工单经过两种路径">一条工单经过两种路径</a><a class="toc-item toc-l2" href="#本章实验地图">本章实验地图</a><a class="toc-item toc-l2" href="#阅读与运行">阅读与运行</a><a class="toc-item toc-l2" href="#学完后">学完后</a></aside>
+<aside class="toc"><div class="toc-title">本页内容</div><a class="toc-item toc-l2" href="#为什么需要判断模型">为什么需要判断模型</a><a class="toc-item toc-l3" href="#一条工单的两种走法">一条工单的两种走法</a><a class="toc-item toc-l2" href="#jev-适合什么不适合什么">Jev 适合什么，不适合什么</a><a class="toc-item toc-l2" href="#本章实验地图">本章实验地图</a><a class="toc-item toc-l2" href="#运行方式与延伸阅读">运行方式与延伸阅读</a><a class="toc-item toc-l2" href="#学完后与下一步">学完后与下一步</a></aside>
 </div>
 <script src="../../assets/search-index.js"></script>
 <script src="../../assets/lz-string.js"></script>

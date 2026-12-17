@@ -12,9 +12,89 @@ def code(source, **metadata):
     return nbf.v4.new_code_cell(source.strip(), metadata=metadata)
 
 
-def build_images_notebook():
+def build_images_notebook(variant="online"):
+    if variant not in {"online", "offline"}:
+        raise ValueError(f"variant 只能是 online 或 offline：{variant!r}")
+    is_offline = variant == "offline"
+    cover_title = "# 06 · 图像输入：做一个有证据的照片分享助手" + ("（离线模拟版）" if is_offline else "")
+    cover_note = (
+        "\n\n> **离线模拟版**：本文件使用内置示例答案模拟代码与分支路径，无需配置 `TYPESAFE_API_KEY`；"
+        "示例数据不是真实模型预测。需要调用真实 API 时，请打开默认在线版 "
+        "[`../../02_核心概念/06_图像输入.ipynb`](../../02_核心概念/06_图像输入.ipynb)。"
+        if is_offline else ""
+    )
+    prep_md = (
+        """## 0. 准备与来源（离线模拟版）
+
+需要 Python≥3.10、typesafe-sdk≥0.7.5、Pillow、nbformat 和 nbclient。依赖安装见 main/README。
+本文件为离线模拟版（`MODE = "offline"`），不读取密钥、不访问网络，使用内置人工示例走通全部代码与分支。
+需要调用真实 API 时，请打开默认在线版 [`../../02_核心概念/06_图像输入.ipynb`](../../02_核心概念/06_图像输入.ipynb)。"""
+        if is_offline else
+        """## 0. 准备与来源（默认在线版）
+
+需要 Python≥3.10、typesafe-sdk≥0.7.5、Pillow、nbformat 和 nbclient。依赖安装见 main/README。
+本册不执行安装或升级；API 密钥只从进程环境 `TYPESAFE_API_KEY` 读取。
+
+**暂时没有密钥或网络受限？** 请直接使用专门的离线模拟版（无需密钥、可跑通全部分支）：
+[`../offline/02_核心概念/06_图像输入.ipynb`](../offline/02_核心概念/06_图像输入.ipynb)。
+
+密钥位于项目根目录 `.env` 时，可在 `main/` 运行：
+
+    .venv/bin/python generators/execute_images_notebook.py --mode live --env-file ../.env
+
+预设 15 次业务请求、23 个问题，另有 2 次预期拒绝探针，禁用自动重试。"""
+    )
+    init_code = (
+        """import hashlib
+import json
+import math
+import os
+from datetime import datetime, timezone
+from importlib.metadata import version
+from io import BytesIO
+from pathlib import Path
+
+from IPython.display import Image as DisplayImage, Markdown, display
+from PIL import Image as PILImage, ImageDraw, ImageEnhance, ImageFont, ImageOps
+from typesafe_sdk import (Choice, Image, Noul, Score, SystemOneResponse)
+
+MODE = "offline"
+MODEL = "jev-1.14.0"
+HEADERS = {"TypeSafe-Danger-Zone-Images": "true"}
+client = None
+CALLS, PROBES, ASSET_INFO = [], [], {}
+print(f"来源={MODE}（离线模拟版，无需密钥） | 模型={MODEL} | SDK={version('typesafe-sdk')}")"""
+        if is_offline else
+        """import hashlib
+import json
+import math
+import os
+from datetime import datetime, timezone
+from importlib.metadata import version
+from io import BytesIO
+from pathlib import Path
+
+from IPython.display import Image as DisplayImage, Markdown, display
+from PIL import Image as PILImage, ImageDraw, ImageEnhance, ImageFont, ImageOps
+from typesafe_sdk import (Choice, Image, Noul, Score, SystemOneResponse,
+                         TypeSafeClient, TypeSafeAPIError, RetryPolicy)
+
+MODE = "live"
+KEY = os.environ.get("TYPESAFE_API_KEY", "")
+if not KEY:
+    raise RuntimeError(
+        "未配置 TYPESAFE_API_KEY。如暂无密钥或网络受限，请改用离线模拟版："
+        "main/offline/02_核心概念/06_图像输入.ipynb"
+    )
+MODEL = "jev-1.14.0"
+HEADERS = {"TypeSafe-Danger-Zone-Images": "true"}
+client = TypeSafeClient(api_key=KEY, model=MODEL, timeout=45,
+                        retry=RetryPolicy(max_retries=0))
+CALLS, PROBES, ASSET_INFO = [], [], {}
+print(f"来源={MODE} | 模型={MODEL} | SDK={version('typesafe-sdk')}")"""
+    )
     cells = [
-        md("""# 06 · 图像输入：做一个有证据的照片分享助手
+        md(f"""{cover_title}{cover_note}
 
 收到一张照片，程序先识别**能看见什么**，再按用户明确选择的回应方式组织消息。
 本册用四张照片风格素材和五张小鲸鱼贴纸，体验图片如何进入 state、instructions 与 criteria。
@@ -35,50 +115,16 @@ def build_images_notebook():
 理论依据：[官方 Images](https://docs.typesafe.ai/images)、[Score](https://docs.typesafe.ai/primitives/score)、
 [知识库 42 号](../11_知识库/jev-cookbook/42-jev-1-14/article.md)，接口于 2026-10-17 核对。
 图像仍属 dreamer-ready 实验特性，接口和效果可能变化。"""),
-        md("""## 0. 准备与来源
-
-需要 Python≥3.10、typesafe-sdk≥0.7.5、Pillow、nbformat 和 nbclient。依赖安装见 main/README。
-本册不执行安装或升级；API 密钥只从进程环境 TYPESAFE_API_KEY 读取。
-
-默认 JEV_RUN_MODE=live，任何意外请求失败都会停止。人工演示需显式设置 JEV_RUN_MODE=offline，
-不会因缺密钥或 401 自动换答案。密钥位于项目根目录 .env 时，可在 main/ 运行：
-
-    .venv/bin/python generators/execute_images_notebook.py --mode live --env-file ../.env
-
-预设 15 次业务请求、23 个问题，另有 2 次预期拒绝探针，禁用自动重试。"""),
-        code("""import hashlib
-import json
-import math
-import os
-from datetime import datetime, timezone
-from importlib.metadata import version
-from io import BytesIO
-from pathlib import Path
-
-from IPython.display import Image as DisplayImage, Markdown, display
-from PIL import Image as PILImage, ImageDraw, ImageEnhance, ImageOps
-from typesafe_sdk import (Choice, Image, Noul, Score, SystemOneResponse,
-                         TypeSafeClient, TypeSafeAPIError, RetryPolicy)
-
-MODE = os.environ.get("JEV_RUN_MODE", "live")
-if MODE not in {"live", "offline"}:
-    raise ValueError("JEV_RUN_MODE 只能是 live 或 offline")
-KEY = os.environ.get("TYPESAFE_API_KEY", "")
-if MODE == "live" and not KEY:
-    raise RuntimeError("缺少 TYPESAFE_API_KEY；演示请显式选择 offline")
-MODEL = "jev-1.14.0"
-HEADERS = {"TypeSafe-Danger-Zone-Images": "true"}
-client = (TypeSafeClient(api_key=KEY, model=MODEL, timeout=45,
-                         retry=RetryPolicy(max_retries=0)) if MODE == "live" else None)
-CALLS, PROBES, ASSET_INFO = [], [], {}
-print(f"来源={MODE} | 模型={MODEL} | SDK={version('typesafe-sdk')}")"""),
+        md(prep_md),
+        code(init_code),
         md("""### 0.1 素材和标签先固定
 
 [images_manifest.json](scenes/images_manifest.json) 保存图片尺寸、SHA-256 和目视复核的可见事实。
 照片是生成素材；“生图想表达什么”不是发送者意图的真值，单人标注也不是独立测试金标。
 
 实际贴纸配字为“抱抱”“已老实，求放过”“狗头保命”“绝了绝了”“已装死，请自便”。
-英文文件名是资源 ID，不代表图片内容；模型不会收到这些文件名或评测标签。"""),
+英文文件名是资源 ID，不代表图片内容；模型不会收到这些文件名或评测标签。
+预览图会在每张贴纸下方标出 key 和配字，读图时以画面上的配字为准。"""),
         code("""def find_chapter():
     if os.environ.get("JEV_IMAGES_DIR"):
         return Path(os.environ["JEV_IMAGES_DIR"]).resolve()
@@ -102,13 +148,14 @@ def load(item):
         return ImageOps.exif_transpose(image).convert("RGB")
 
 PHOTOS = {k: load(v) for k, v in MANIFEST["photos"].items()}
-STICKERS = {k: load(v) for k, v in MANIFEST["stickers"].items()}"""),
+STICKERS = {k: load(v) for k, v in MANIFEST["stickers"].items()}
+STICKER_LABELS = {k: (k, v["caption"]) for k, v in MANIFEST["stickers"].items()}  # 预览图下方的两行"""),
         md("""### 0.2 预处理属于调用方
 
 当前官方限制为 PNG/JPEG 静态图、每边 280–1568 像素、单图≤16 MiB，总像素≤2,458,624。
 API 不会自动把越界图片缩放到合规尺寸；EXIF 朝向需先转成实际像素方向。
 
-以下助手从内存 PNG 创建 Image，避免临时路径依赖。预览输出为 JPEG，只缩放显示，不改变模型输入。"""),
+以下助手从内存 PNG 创建 Image，避免临时路径依赖。"""),
         code("""def asset(image, name, validate=True):
     buffer = BytesIO()
     image.save(buffer, format="PNG")
@@ -121,15 +168,47 @@ API 不会自动把越界图片缩放到合规尺寸；EXIF 朝向需先转成�
                               "sha256": hashlib.sha256(data).hexdigest()}
     return result
 
-def preview(images, width=200):
+def label_font(size):
+    # 返回（字体，能否显示中文）
+    for name in ("msyh.ttc", "simhei.ttf", "PingFang.ttc", "Hiragino Sans GB.ttc",
+                 "NotoSansCJK-Regular.ttc", "wqy-microhei.ttc"):
+        try:
+            return ImageFont.truetype(name, size), True
+        except OSError:
+            pass
+    try:
+        return ImageFont.load_default(size=size), False
+    except TypeError:  # Pillow 10.0 的内置字体不能缩放
+        return ImageFont.load_default(), False
+
+LABEL_FONT, LABEL_CJK = label_font(15)  # 没有中文字体时，预览图下方只写英文 key"""),
+        md("""### 预览图下方标出素材名称
+
+`preview` 把几张图排成一行，高度随最高的缩略图走；每张图下方先写素材 key，需要时再加一行说明（贴纸写配字），
+方便把表格里的素材名对应回画面。标签用系统里的中文字体，找不到时只显示英文 key。
+预览只缩放显示，不改变发给模型的图片。"""),
+        code("""def preview(images, width=200, labels=None):
+    # images 是图片序列或 {名称: 图片}；labels 为 {名称: 图片下方的文字行}，缺省只写名称
+    items = list(images.items()) if isinstance(images, dict) else list(enumerate(images))
+    given = dict(labels or {})
+    labels = {name: [line for line in given.get(name, (name,)) if LABEL_CJK or line.isascii()]
+              for name, _ in items}  # 没有中文字体时只画英文行
     thumbs = []
-    for image in images:
+    for _, image in items:
         copy = image.copy()
         copy.thumbnail((width, 320))
         thumbs.append(copy)
-    canvas = PILImage.new("RGB", (len(thumbs)*(width+8), 340), "white")
-    for i, image in enumerate(thumbs):
-        canvas.paste(image, (i*(width+8), 0))
+    measure = ImageDraw.Draw(PILImage.new("RGB", (1, 1))).textlength
+    cell = max([width] + [math.ceil(measure(line, font=LABEL_FONT))
+                          for lines in labels.values() for line in lines]) + 12
+    band = 6 + 18 * max(len(lines) for lines in labels.values())  # 标签条高度随文字行数走
+    canvas = PILImage.new("RGB", (cell * len(thumbs), max(t.height for t in thumbs) + band), "white")
+    canvas_draw = ImageDraw.Draw(canvas)
+    for i, ((name, _), image) in enumerate(zip(items, thumbs)):
+        canvas.paste(image, (i * cell, 0))
+        for row, line in enumerate(labels[name]):
+            canvas_draw.text((i * cell + 4, canvas.height - band + 4 + row * 18), line,
+                             fill=(20, 20, 20), font=LABEL_FONT)
     buffer = BytesIO()
     canvas.save(buffer, format="JPEG", quality=85)
     display(DisplayImage(data=buffer.getvalue(), format="jpeg"))"""),
@@ -153,24 +232,41 @@ criteria 中的图片定义选项。每出现一次图片引用，都会增加�
 
 def call(label, state, questions):
     started = datetime.now(timezone.utc).isoformat()
-    if MODE == "offline":
-        response = SystemOneResponse.model_validate({
-            "model": "offline-demo", "answers": OFFLINE[label],
-            "usage": {"input_tokens": 6100 if label == "cost_duplicate" else 3000,
-                      "output_tokens": 0}})
-    else:
-        response = client.system_one(state, questions, extra_headers=HEADERS)
+    response = SystemOneResponse.model_validate({
+        "model": "offline-demo", "answers": OFFLINE[label],
+        "usage": {"input_tokens": 6100 if label == "cost_duplicate" else 3000,
+                  "output_tokens": 0}})
+    validate(response, questions)
+    CALLS.append({"label": label, "source": MODE, "started_at_utc": started,
+                  "state": audit_value(state),
+                  "questions": audit_value({k: q.model_dump(mode="json") for k, q in questions.items()}),
+                  "response": response.model_dump(mode="json")})
+    return response""" if is_offline else """def audit_value(value):
+    if isinstance(value, Image):
+        return {"image": ASSET_INFO[str(value)]}
+    if isinstance(value, str) and value in ASSET_INFO:
+        return {"image": ASSET_INFO[value]}
+    if isinstance(value, dict):
+        return {str(k): audit_value(v) for k, v in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [audit_value(v) for v in value]
+    return value
+
+def call(label, state, questions):
+    started = datetime.now(timezone.utc).isoformat()
+    response = client.system_one(state, questions, extra_headers=HEADERS)
     validate(response, questions)
     CALLS.append({"label": label, "source": MODE, "started_at_utc": started,
                   "state": audit_value(state),
                   "questions": audit_value({k: q.model_dump(mode="json") for k, q in questions.items()}),
                   "response": response.model_dump(mode="json")})
     return response"""),
-        md("""### 0.4 离线答案必须完整且明确标为人工
+        *([
+            md("""### 0.4 离线答案必须完整且明确标为人工
 
 演示数据只为让分析代码和分支可运行。Choice 保留全部选项，Score 保留 legend 与 probabilities；
 不像旧版替身只留下几个选项，也不让概率质量超过 1。下面数字不是模型预测。"""),
-        code("""def noun(value):
+            code("""def noun(value):
     return {"type": "noul", "noul": value}
 
 def choice(probabilities):
@@ -194,9 +290,9 @@ OFFLINE.update({"reference_same": {"same": noun(.97)},
 for label, expected in (("sticker_known", "bear_hug"), ("sticker_none", "none")):
     options = [*STICKERS, "none"]
     OFFLINE[label] = {"match": choice({k: .9 if k == expected else .02 for k in options})}"""),
-        md("""Score 的列表按 **0 开始**编码。列表里写“1 冷静”只是描述文字，不能把实际 0–4 的数值当成 1–5。
+            md("""Score 的列表按 **0 开始**编码。列表里写“1 冷静”只是描述文字，不能把实际 0–4 的数值当成 1–5。
 本册在门的例子中明确用 0=关闭、1=半开、2=全开；期望分数可以是小数。"""),
-        code("""DOOR_LEVELS = ["门完全关闭，门板遮住门洞。",
+            code("""DOOR_LEVELS = ["门完全关闭，门板遮住门洞。",
                "门部分打开，仍有门板遮住部分门洞。",
                "门完全打开，门洞基本敞开。"]
 
@@ -210,6 +306,13 @@ OFFLINE["ended_closed"] = door_demo({0: .9, 1: .08, 2: .02}, .96)
 OFFLINE["ended_open"] = door_demo({0: .02, 1: .08, 2: .9}, .04)
 for label in ("cost_shared", "cost_duplicate"):
     OFFLINE[label] = photo_answer(True, "person_photo")"""),
+        ] if is_offline else [
+            md("""Score 的列表按 **0 开始**编码。列表里写“1 冷静”只是描述文字，不能把实际 0–4 的数值当成 1–5。
+本册在门的例子中明确用 0=关闭、1=半开、2=全开；期望分数可以是小数。"""),
+            code("""DOOR_LEVELS = ["门完全关闭，门板遮住门洞。",
+               "门部分打开，仍有门板遮住部分门洞。",
+               "门完全打开，门洞基本敞开。"]"""),
+        ]),
         md("""### 0.5 响应结构与概率检查
 
 这些检查发现字段或量表错误，不证明语义正确或概率已校准。
@@ -257,7 +360,7 @@ PHOTO_QUESTIONS = {
         "outdoor_scene": "主体是户外景观，没有清楚可见的人脸或作为主体的食物。",
         "other": "不属于上述类型，或画面无法确定。"}),
 }
-preview([PHOTOS[k] for k in PHOTO_KEYS])"""),
+preview({k: PHOTOS[k] for k in PHOTO_KEYS})"""),
         md("""### 1.1 固定问题，逐张请求
 
 所有样本使用相同 questions；不把文件名、标签、素材描述或生图提示词送给模型。
@@ -308,7 +411,7 @@ for label, (key, expected) in REFERENCE_CASES.items():
                            "已知关系": expected, "命中": (p >= .5) == expected})"""),
         md("""问题专用参考图适合样品核对、图案比较等场景。若多个问题共用同一张图，可移到 state 避免逐问题重复读取。
 这里的正负例非常简单，只说明这两个固定图案的表现。"""),
-        code("""preview([STICKERS["rua_you"], STICKERS["ride_bear"]], width=260)
+        code("""preview({k: STICKERS[k] for k in ("rua_you", "ride_bear")}, width=260, labels=STICKER_LABELS)
 table(REFERENCE_ROWS)"""),
         md("""## 3. 候选图放 criteria：从贴纸库匹配图案
 
@@ -328,8 +431,7 @@ unknown = PILImage.new("RGB", (400, 400), "white")
 ImageDraw.Draw(unknown).ellipse((90, 90, 310, 310), fill=(205, 75, 70))
 STICKER_CASES = {"sticker_known": (query, "bear_hug"),
                  "sticker_none": (unknown, "none")}
-preview(STICKERS.values(), width=170)
-print("配字：", {k: v["caption"] for k, v in MANIFEST["stickers"].items()})"""),
+preview(STICKERS, width=170, labels=STICKER_LABELS)"""),
         md("""### 3.1 真的检查 none 出口
 
 选项里有 none 不保证模型会使用它，必须提供不匹配样本检查。
@@ -340,7 +442,9 @@ for label, (image, expected) in STICKER_CASES.items():
     answer = response.answers["match"]
     STICKER_ROWS.append({"样本": label, "选择": answer.choice, "源图标签": expected,
                          "命中": answer.choice == expected, "confidence": answer.confidence})
-preview([query, unknown], width=260)
+preview({"sticker_known": query, "sticker_none": unknown}, width=260, labels={
+    "sticker_known": ("sticker_known", "已知贴纸的缩图"),
+    "sticker_none": ("sticker_none", "不匹配的红色圆形")})
 table(STICKER_ROWS)"""),
         md("""### 怎样读候选图的作用
 
@@ -352,10 +456,12 @@ table(STICKER_ROWS)"""),
 本次问题固定为“是否有清楚可见的人脸”，不把概率变化解释成照片中人更开心或心情改变。
 
 所有变体在内存中以相同格式编码；改变亮度会改变像素、对比与饱和细节，不能把它等同于现实照明实验。"""),
-        code("""LIGHT_IMAGES = {name: ImageEnhance.Brightness(PHOTOS["neutral_face"]).enhance(factor)
-                for name, factor in (("dim", .65), ("original", 1.0), ("bright", 1.35))}
+        code("""LIGHT_FACTORS = {"dim": .65, "original": 1.0, "bright": 1.35}
+LIGHT_IMAGES = {name: ImageEnhance.Brightness(PHOTOS["neutral_face"]).enhance(factor)
+                for name, factor in LIGHT_FACTORS.items()}
 LIGHT_QUESTION = {"face": PHOTO_QUESTIONS["face"]}
-preview(LIGHT_IMAGES.values(), width=230)"""),
+preview(LIGHT_IMAGES, width=230,
+        labels={name: (name, f"亮度 ×{factor:.2f}") for name, factor in LIGHT_FACTORS.items()})"""),
         md("""### 4.1 记录幅度与方向，允许“不单调”
 
 不预设分数必然随亮度上升。三个读数只描述同一张固定图片的敏感度；
@@ -394,7 +500,8 @@ A=关→开→关，B=关→关→开。这样，是否曾打开相同，而最�
 CLOSED, OPEN = door_image(False), door_image(True)
 FRAME_SEQUENCES = {"ended_closed": [CLOSED, OPEN, CLOSED],
                    "ended_open": [CLOSED, CLOSED, OPEN]}
-preview([CLOSED, OPEN], width=230)"""),
+preview({"closed": CLOSED, "open": OPEN}, width=230,
+        labels={"closed": ("closed", "门关闭"), "open": ("open", "门打开")})"""),
         md("""### 5.1 Score 明确编码 0、1、2
 
 最新帧用两个问题交叉阅读：Noul 判断是否关闭，Score 衡量开合程度。
@@ -464,22 +571,23 @@ print("逐问题放图 - state 共享 =", token_delta, "input_tokens")"""),
 
 离线模式下面两次拒绝为人工模拟，会在记录中标注来源，不访问服务端。"""),
         code("""def probe(label, image, headers, marker):
-    if MODE == "offline":
-        status, message = 400, f"人工模拟：{marker}"
+    status, message = 400, f"人工模拟：{marker}"
+    PROBES.append({"label": label, "source": MODE, "status": status,
+                   "expected_rejection": True, "message": message})
+    print(label, "HTTP", status, "来源=", MODE)""" if is_offline else """def probe(label, image, headers, marker):
+    try:
+        client.system_one({"photo": image}, {"face": PHOTO_QUESTIONS["face"]},
+                          extra_headers=headers)
+    except TypeSafeAPIError as error:
+        status = error.status
+        message = str(error)
+        if KEY:
+            message = message.replace(KEY, "[REDACTED]")
+        message = message[:240]
+        if status != 400 or marker.lower() not in message.lower():
+            raise
     else:
-        try:
-            client.system_one({"photo": image}, {"face": PHOTO_QUESTIONS["face"]},
-                              extra_headers=headers)
-        except TypeSafeAPIError as error:
-            status = error.status
-            message = str(error)
-            if KEY:
-                message = message.replace(KEY, "[REDACTED]")
-            message = message[:240]
-            if status != 400 or marker.lower() not in message.lower():
-                raise
-        else:
-            raise AssertionError("未出现预期的 HTTP 拒绝")
+        raise AssertionError("未出现预期的 HTTP 拒绝")
     PROBES.append({"label": label, "source": MODE, "status": status,
                    "expected_rejection": True, "message": message})
     print(label, "HTTP", status, "来源=", MODE)"""),
@@ -554,10 +662,12 @@ display(Markdown(
     f"- 两组顺序的最新帧状态命中：{frame_hits}/2。\\n"
     f"- 重复放图与共享 state 的总 input_tokens 差值：{token_delta}。\\n"
     f"- 预期 HTTP 拒绝探针完成 {len(PROBES)}/2。"))"""),
-        md("""### 2026-10-17 已归档的实测观察
+        md("""### 2026-12-14 实测观察
 
-本段对应[真实记录](images_records/live-20261017.json)：15 次业务请求、23 个问题，
-另有 2 次预期 HTTP 400；所有成功响应均为 jev-1.14.0，无离线回退。重新运行时应同时查看上方动态汇总。
+本段对应[真实记录](images_records/live-20261214.json)：15 次业务请求、23 个问题，
+另有 2 次预期 HTTP 400；所有成功响应均为 jev-1.14.0，无离线回退，输入 token 合计 48,945。
+上一版 2026-10-17 的记录保存在 [live-20261017.json](images_records/live-20261017.json)，两次有 13/15 次请求的答案逐字相同，
+其余定性观察一致。重新运行时应同时查看上方动态汇总。
 
 | 检查 | 本次观察 | 解释范围 |
 |---|---|---|
@@ -566,7 +676,7 @@ display(Markdown(
 | criteria 图案匹配 | 已知贴纸选 bear_hug；不匹配图选 none | 本候选集命中，未证明图片优于文字选项 |
 | 同图亮度探针 | 三档 P(人脸) 均为 0.99 | 本任务未观察到变化，不支持关于情绪的结论 |
 | 最新帧 | 关闭序列 P(关闭)=0.98；打开序列=0.01 | 这对顺序样本被区分，不代表视频或运动理解 |
-| 打开帧的 Score | 期望 1.65，P(半开)=0.33、P(全开)=0.66，confidence=0.47 | 模型在开合等级间仍有分歧，不能只看最新状态命中就说量表完全可靠 |
+| 打开帧的 Score | 期望 1.60，P(半开)=0.38、P(全开)=0.61，confidence=0.40 | 模型在开合等级间仍有分歧，不能只看最新状态命中就说量表完全可靠 |
 | 同图放置与成本 | state 共享 3376，instructions 重复 6331 input tokens | 本对请求差 2955 tokens，包含结构文字，不是固定图片 token 单价 |
 | 协议负例 | 缺开关与宽 279 图片均返回对应 HTTP 400 | 只验证这两条规则，未遍历所有格式和大小边界 |
 
@@ -609,7 +719,8 @@ print(json.dumps(AUDIT, ensure_ascii=False, indent=2))""", tags=["images-executi
     nb = nbf.v4.new_notebook(cells=cells)
     nb.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     nb.metadata["language_info"] = {"name": "python"}
-    nb.metadata["jev_cookbook"] = {"chapter": "images", "live_validation": "pending",
+    nb.metadata["jev_cookbook"] = {"chapter": "images", "variant": variant,
+                                  "live_validation": "offline_only_not_model_evidence" if is_offline else "pending",
                                   "generated_by": "generators/build_images_notebook.py"}
     return nb
 
@@ -619,16 +730,23 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force", action="store_true", help="覆盖已有输出；请先归档")
+    parser.add_argument("--variant", choices=["online", "offline", "both"], default="both")
     args = parser.parse_args()
-    path = Path(__file__).resolve().parents[1] / "02_核心概念/06_图像输入.ipynb"
-    if path.exists() and not args.force:
-        existing = nbf.read(path, as_version=4)
-        if any(c.get("outputs") for c in existing.cells):
-            parser.error("已有执行输出，请先归档再使用 --force")
-    notebook = build_images_notebook()
-    nbf.validate(notebook)
-    nbf.write(notebook, path)
-    codes = [c for c in notebook.cells if c.cell_type == "code"]
-    count = sum(c.cell_type == "markdown" for c in notebook.cells)
-    print(f"{path.name}: {count} md / {len(codes)} code，最长 "
-          f"{max(len(c.source.splitlines()) for c in codes)} 行")
+    main_dir = Path(__file__).resolve().parents[1]
+    variants = ["online", "offline"] if args.variant == "both" else [args.variant]
+    for variant in variants:
+        path = (main_dir / "offline/02_核心概念/06_图像输入.ipynb" if variant == "offline"
+                else main_dir / "02_核心概念/06_图像输入.ipynb")
+        if variant == "online" and path.exists() and not args.force:
+            existing = nbf.read(path, as_version=4)
+            if any(c.get("outputs") for c in existing.cells):
+                parser.error("已有执行输出，请先归档再使用 --force")
+        notebook = build_images_notebook(variant=variant)
+        nbf.validate(notebook)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as handle:
+            nbf.write(notebook, handle)
+        codes = [c for c in notebook.cells if c.cell_type == "code"]
+        count = sum(c.cell_type == "markdown" for c in notebook.cells)
+        print(f"[{variant}] {path.name}: {count} md / {len(codes)} code，最长 "
+              f"{max(len(c.source.splitlines()) for c in codes)} 行")

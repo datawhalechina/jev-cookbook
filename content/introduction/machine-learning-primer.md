@@ -34,7 +34,7 @@ TypeSafe 并不试图构建一个无所不能的模型。它是为生产系统�
   </Card>
 </Columns>
 
-RLHF 曾被用于训练 InstructGPT 和 ChatGPT，并由 TypeSafe 联合创始人 Diogo Almeida [共同发明](https://scholar.google.com/citations?user=0T4y07QAAAAJ\&hl=en)。
+RLHF 曾被用于训练 InstructGPT 和 ChatGPT，并由 TypeSafe 联合创始人 Diogo Almeida [共同发明](https://scholar.google.com/citations?user=0T4y07QAAAAJ&hl=en)。
 
 <Frame>
   <img className="block dark:hidden" src="https://mintcdn.com/ts-docs/aFVnpmCIX68NpsV1/images/ai-primer/training-paths-light.webp?fit=max&auto=format&n=aFVnpmCIX68NpsV1&q=85&s=61898215ac31388d3be15bf583b743ee" alt="Pretrained language models branch into muted RLHF and RLVR paths and an emphasized RLCD decision-model path." width="2048" height="810" data-path="images/ai-primer/training-paths-light.webp" />

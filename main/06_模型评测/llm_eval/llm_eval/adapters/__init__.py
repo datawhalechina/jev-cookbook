@@ -14,7 +14,8 @@ from .typesafe import TypesafeAdapter
 
 # Provider presets. base_url is the OpenAI-compatible chat completions endpoint.
 # Models default to the latest known general-purpose model; override via --model.
-# Prices are USD per 1M tokens (input, output). null == unmetered.
+# Prices are USD per 1M tokens (input, output). null == no published price,
+# so the cost of that route is unknown; 0.0 == priced at zero.
 # `mode` flags whether the model returns its OWN probability distribution
 # ('native', Jev-class) or is a generic LLM we ask to WRITE one out
 # ('verbalized', JSON-schema constrained). The two are labelled separately

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 一键创建《TypeSafe 架构模式实验》本地运行环境（Python >= 3.10 + 全部依赖）
+# 一键创建教程 Notebook 的本地运行环境（Python >= 3.10 + 全部依赖，版本见 generators/constraints-foundations.txt）
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -11,7 +11,7 @@ VENV=.venv
 if command -v uv >/dev/null 2>&1; then
   echo "▸ 用 uv 创建虚拟环境 ($VENV)…"
   uv venv "$VENV" --python 3.12
-  uv pip install --python "$VENV/bin/python" -r requirements.txt
+  uv pip install --python "$VENV/bin/python" -r requirements.txt -c generators/constraints-foundations.txt
   uv pip install --python "$VENV/bin/python" pip   # uv venv 默认不带 pip，而笔记本里的 %pip 需要它
 else
   PY=""
@@ -25,13 +25,14 @@ else
   echo "▸ 用 $PY 创建虚拟环境 ($VENV)…"
   "$PY" -m venv "$VENV"
   "$VENV/bin/pip" install -q -U pip
-  "$VENV/bin/pip" install -q -r requirements.txt
+  "$VENV/bin/pip" install -q -r requirements.txt -c generators/constraints-foundations.txt
 fi
 
 echo
 PYVER=$("$VENV/bin/python" -c 'import sys; print(sys.version.split()[0])')
 echo "✅ 环境就绪：main/${VENV}（Python ${PYVER}）"
 echo
-echo "运行笔记本："
-echo "  export TYPESAFE_API_KEY=你的key"
-echo "  ${VENV}/bin/jupyter lab patterns_experiments.ipynb"
+echo "运行笔记本（在 main/ 目录）："
+echo "  export TYPESAFE_API_KEY=你的key          # 可选：第一章至第四章没有密钥时自动改用离线示例"
+echo "  ${VENV}/bin/jupyter lab 01_认识Jev/01_认识Jev.ipynb"
+echo "图像与 Box 两册没有密钥时，先执行 export JEV_RUN_MODE=offline"

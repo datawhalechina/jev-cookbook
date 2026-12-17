@@ -1,58 +1,30 @@
 {
-  "generated_at_utc": "2026-09-23T15:36:29.982541+00:00",
+  "generated_at_utc": "2026-12-14T10:07:22+00:00",
   "mode": "offline",
   "status": "offline_verified_live_pending",
   "chapters": [
     {
       "chapter": "introduction",
-      "file": "validation/offline_previews/introduction_experiments.ipynb",
-      "markdown_cells": 26,
-      "code_cells": 17,
-      "max_code_lines": 27,
+      "file": "validation/offline_previews/01_认识Jev/01_认识Jev.ipynb",
+      "markdown_cells": 32,
+      "code_cells": 21,
+      "max_code_lines": 28,
       "kind": "jev_execution_audit",
-      "executed_at_utc": "2026-09-23T15:36:30.945708+00:00",
-      "sdk": "0.7.0",
-      "requested_model": "jev-1.13.0",
+      "executed_at_utc": "2026-12-14T10:07:14.528255+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": null,
       "mode": "offline",
       "ping": {
         "source": "offline",
-        "reason": "未发起连通性请求"
+        "reason": "未发起连通性请求（无 client：未配置密钥或强制离线）"
       },
       "real_calls": 0,
-      "offline_calls": 1,
+      "offline_calls": 4,
+      "input_tokens": 0,
       "cases": [
         {
-          "case": "创业路演三维评分",
-          "source": "offline",
-          "model": "人工示例，非模型预测",
-          "seconds": null,
-          "input_tokens": 0,
-          "output_tokens": 0
-        }
-      ],
-      "coverage": {},
-      "validation_status": "offline_only_not_model_evidence"
-    },
-    {
-      "chapter": "quickstart",
-      "file": "validation/offline_previews/quickstart_experiments.ipynb",
-      "markdown_cells": 33,
-      "code_cells": 22,
-      "max_code_lines": 27,
-      "kind": "jev_execution_audit",
-      "executed_at_utc": "2026-09-23T15:36:31.862665+00:00",
-      "sdk": "0.7.0",
-      "requested_model": "jev-1.13.0",
-      "mode": "offline",
-      "ping": {
-        "source": "offline",
-        "reason": "未发起连通性请求"
-      },
-      "real_calls": 0,
-      "offline_calls": 2,
-      "cases": [
-        {
-          "case": "Stripe 紧迫性",
+          "case": "实验A·三原语一次调用",
           "source": "offline",
           "model": "人工示例，非模型预测",
           "seconds": null,
@@ -60,37 +32,7 @@
           "output_tokens": 0
         },
         {
-          "case": "Stripe 三种原语",
-          "source": "offline",
-          "model": "人工示例，非模型预测",
-          "seconds": null,
-          "input_tokens": 0,
-          "output_tokens": 0
-        }
-      ],
-      "coverage": {},
-      "validation_status": "offline_only_not_model_evidence"
-    },
-    {
-      "chapter": "ai_primer",
-      "file": "validation/offline_previews/ai_primer_experiments.ipynb",
-      "markdown_cells": 30,
-      "code_cells": 20,
-      "max_code_lines": 27,
-      "kind": "jev_execution_audit",
-      "executed_at_utc": "2026-09-23T15:36:33.004094+00:00",
-      "sdk": "0.7.0",
-      "requested_model": "jev-1.13.0",
-      "mode": "offline",
-      "ping": {
-        "source": "offline",
-        "reason": "未发起连通性请求"
-      },
-      "real_calls": 0,
-      "offline_calls": 3,
-      "cases": [
-        {
-          "case": "退款措辞探针 1",
+          "case": "指挥台·runner_injury",
           "source": "offline",
           "model": "人工示例，非模型预测",
           "seconds": null,
@@ -98,7 +40,7 @@
           "output_tokens": 0
         },
         {
-          "case": "退款措辞探针 2",
+          "case": "指挥台·water_station",
           "source": "offline",
           "model": "人工示例，非模型预测",
           "seconds": null,
@@ -106,7 +48,7 @@
           "output_tokens": 0
         },
         {
-          "case": "退款措辞探针 3",
+          "case": "指挥台·shirt_pickup",
           "source": "offline",
           "model": "人工示例，非模型预测",
           "seconds": null,
@@ -119,21 +61,23 @@
     },
     {
       "chapter": "system_one",
-      "file": "validation/offline_previews/system_one_experiments.ipynb",
-      "markdown_cells": 33,
-      "code_cells": 22,
-      "max_code_lines": 27,
+      "file": "validation/offline_previews/02_核心概念/01_SystemOne.ipynb",
+      "markdown_cells": 39,
+      "code_cells": 26,
+      "max_code_lines": 28,
       "kind": "jev_execution_audit",
-      "executed_at_utc": "2026-09-23T15:36:34.116909+00:00",
-      "sdk": "0.7.0",
-      "requested_model": "jev-1.13.0",
+      "executed_at_utc": "2026-12-14T10:07:16.084677+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": null,
       "mode": "offline",
       "ping": {
         "source": "offline",
-        "reason": "未发起连通性请求"
+        "reason": "未发起连通性请求（无 client：未配置密钥或强制离线）"
       },
       "real_calls": 0,
       "offline_calls": 2,
+      "input_tokens": 0,
       "cases": [
         {
           "case": "退款三问",
@@ -157,21 +101,23 @@
     },
     {
       "chapter": "state",
-      "file": "validation/offline_previews/state_experiments.ipynb",
-      "markdown_cells": 35,
-      "code_cells": 23,
-      "max_code_lines": 27,
+      "file": "validation/offline_previews/02_核心概念/02_状态.ipynb",
+      "markdown_cells": 41,
+      "code_cells": 27,
+      "max_code_lines": 28,
       "kind": "jev_execution_audit",
-      "executed_at_utc": "2026-09-23T15:36:35.255762+00:00",
-      "sdk": "0.7.0",
-      "requested_model": "jev-1.13.0",
+      "executed_at_utc": "2026-12-14T10:07:17.472487+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": null,
       "mode": "offline",
       "ping": {
         "source": "offline",
-        "reason": "未发起连通性请求"
+        "reason": "未发起连通性请求（无 client：未配置密钥或强制离线）"
       },
       "real_calls": 0,
       "offline_calls": 5,
+      "input_tokens": 0,
       "cases": [
         {
           "case": "格式对照：字符串",
@@ -198,7 +144,7 @@
           "output_tokens": 0
         },
         {
-          "case": "上下文：只有客户消息",
+          "case": "上下文：材料不足",
           "source": "offline",
           "model": "人工示例，非模型预测",
           "seconds": null,
@@ -206,7 +152,447 @@
           "output_tokens": 0
         },
         {
-          "case": "上下文：增加交易与政策",
+          "case": "上下文：材料完整",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      ],
+      "coverage": {},
+      "validation_status": "offline_only_not_model_evidence"
+    },
+    {
+      "chapter": "primitives",
+      "file": "validation/offline_previews/02_核心概念/03_原语.ipynb",
+      "markdown_cells": 74,
+      "code_cells": 49,
+      "max_code_lines": 28,
+      "kind": "jev_execution_audit",
+      "executed_at_utc": "2026-12-14T10:07:18.819964+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": null,
+      "mode": "offline",
+      "ping": {
+        "source": "offline",
+        "reason": "未发起连通性请求（无 client：未配置密钥或强制离线）"
+      },
+      "real_calls": 0,
+      "offline_calls": 27,
+      "input_tokens": 0,
+      "cases": [
+        {
+          "case": "三种切法",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "单题路由",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "五问批量",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "逐条·department",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "逐条·return_reason",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "逐条·shipping_issue",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "逐条·requested_resolution",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "逐条·tone",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "严重度·0",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "严重度·1",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "严重度·2",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "严重度·3",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "严重度·4",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "三维评分",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "升级人工·0",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "升级人工·1",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "升级人工·2",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "升级人工·3",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "升级人工·4",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "升级人工·5",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "Python 经验·0",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "Python 经验·1",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "Python 经验·2",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "Python 经验·3",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "发票三字段",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "退货话题消歧",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "分类树·第一层",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      ],
+      "coverage": {},
+      "validation_status": "offline_only_not_model_evidence"
+    },
+    {
+      "chapter": "confidence",
+      "file": "validation/offline_previews/02_核心概念/04_置信度.ipynb",
+      "markdown_cells": 54,
+      "code_cells": 36,
+      "max_code_lines": 28,
+      "kind": "jev_execution_audit",
+      "executed_at_utc": "2026-12-14T10:07:20.082239+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": null,
+      "mode": "offline",
+      "ping": {
+        "source": "offline",
+        "reason": "未发起连通性请求（无 client：未配置密钥或强制离线）"
+      },
+      "real_calls": 0,
+      "offline_calls": 22,
+      "input_tokens": 0,
+      "cases": [
+        {
+          "case": "部门路由·1",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "部门路由·2",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "部门路由·3",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "部门路由·4",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "部门路由·5",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "语音银行·1",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "语音银行·2",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "语音银行·3",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "语音银行·4",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "措辞·版本1",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "措辞·版本2",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "措辞·版本3",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "粗细类·1",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "粗细类·2",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "粗细类·3",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "粗细类·4",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "粗细类·5",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "粗细类·6",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "粗细类·7",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "粗细类·8",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "粗细类·9",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "粗细类·10",
           "source": "offline",
           "model": "人工示例，非模型预测",
           "seconds": null,
@@ -219,21 +605,23 @@
     },
     {
       "chapter": "build_with_typesafe",
-      "file": "validation/offline_previews/build_with_typesafe_experiments.ipynb",
-      "markdown_cells": 77,
-      "code_cells": 51,
-      "max_code_lines": 27,
+      "file": "validation/offline_previews/02_核心概念/05_应用构建.ipynb",
+      "markdown_cells": 81,
+      "code_cells": 54,
+      "max_code_lines": 28,
       "kind": "jev_execution_audit",
-      "executed_at_utc": "2026-09-23T15:36:36.636407+00:00",
-      "sdk": "0.7.0",
-      "requested_model": "jev-1.13.0",
+      "executed_at_utc": "2026-12-14T10:07:21.397316+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": null,
       "mode": "offline",
       "ping": {
         "source": "offline",
-        "reason": "未发起连通性请求"
+        "reason": "未发起连通性请求（无 client：未配置密钥或强制离线）"
       },
       "real_calls": 0,
-      "offline_calls": 12,
+      "offline_calls": 13,
+      "input_tokens": 0,
       "cases": [
         {
           "case": "billing",
@@ -324,7 +712,15 @@
           "output_tokens": 0
         },
         {
-          "case": "工具轨迹九问",
+          "case": "工具轨迹九问·celsius",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "工具轨迹九问·fahrenheit",
           "source": "offline",
           "model": "人工示例，非模型预测",
           "seconds": null,
@@ -359,25 +755,27 @@
       "validation_status": "offline_only_not_model_evidence"
     },
     {
-      "chapter": "use_case_map",
-      "file": "validation/offline_previews/use_case_map_experiments.ipynb",
-      "markdown_cells": 32,
-      "code_cells": 21,
-      "max_code_lines": 27,
+      "chapter": "patterns",
+      "file": "validation/offline_previews/03_架构模式/01_架构模式.ipynb",
+      "markdown_cells": 65,
+      "code_cells": 43,
+      "max_code_lines": 28,
       "kind": "jev_execution_audit",
-      "executed_at_utc": "2026-09-23T15:36:37.682683+00:00",
-      "sdk": "0.7.0",
-      "requested_model": "jev-1.13.0",
+      "executed_at_utc": "2026-12-14T10:07:22.702279+00:00",
+      "sdk": "0.7.5",
+      "requested_model": "jev-latest",
+      "model": null,
       "mode": "offline",
       "ping": {
         "source": "offline",
-        "reason": "未发起连通性请求"
+        "reason": "未发起连通性请求（无 client：未配置密钥或强制离线）"
       },
       "real_calls": 0,
-      "offline_calls": 2,
+      "offline_calls": 18,
+      "input_tokens": 0,
       "cases": [
         {
-          "case": "候选相关性",
+          "case": "五问批量",
           "source": "offline",
           "model": "人工示例，非模型预测",
           "seconds": null,
@@ -385,7 +783,135 @@
           "output_tokens": 0
         },
         {
-          "case": "引用支撑",
+          "case": "逐条·category",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "逐条·bug_severity",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "逐条·has_reproducible_steps",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "逐条·refund_requested",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "逐条·frustration",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "语音银行·1",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "语音银行·2",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "语音银行·3",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "语音银行·4",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "简历评分·1",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "简历评分·2",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "简历评分·3",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "路由·1",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "路由·2",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "路由·3",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "路由·4",
+          "source": "offline",
+          "model": "人工示例，非模型预测",
+          "seconds": null,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "case": "路由·5",
           "source": "offline",
           "model": "人工示例，非模型预测",
           "seconds": null,

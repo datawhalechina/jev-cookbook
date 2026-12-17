@@ -1,54 +1,35 @@
-"""生成构建章：复刻官方工作流及结构化问题示例。"""
-from notebook_support import Chapter, sources
+"""生成构建章：复刻官方工作流及结构化问题示例。
+
+离线示例按状态的原文对应（state_key）：工单的消息、发件人或客户资料改了，就取不到示例。
+路由的八条路径用固定答案逐条检查；真实模型命中了哪几条，由运行时的覆盖报告说话。
+"""
+from notebook_support import Chapter, notebook_link, sources
 
 
-def build():
+def build(variant="online"):
     c = Chapter("build_with_typesafe", "TypeSafe 应用构建实验（Application Building Lab）",
                 "concepts/how-to-build-with-system-one",
                 "复刻官方客服分流，拆解凭据信号，记录每个分支的覆盖情况，并练习结构化问题。",
-                "| 1 | 架构与确定性规则 |\n| 2 | 中文客服工单的七个问题 |\n| 3 | 多场景试句与分支覆盖 |\n| 4 | 航班、嵌套状态、候选记录、虚拟卡与工具轨迹 |")
+                "| 1 | 架构与确定性规则 |\n| 2 | 中文客服工单的七个问题 |\n| 3 | 多场景试句与分支覆盖 |\n| 4 | 航班、嵌套状态、候选记录、虚拟卡与工具轨迹 |",
+                calls=13, variant=variant)
     c.prepare()
-    c.code('''def workflow_fixture(topic, confidence=0.93, risk=0.02, frustration=0):
-    other_p = (1 - confidence) / 2
+    c.offline_code('''# 各节的离线示例紧跟在输入后面，以状态的原文为键；改了输入就取不到。
+OFFLINE = {}
+
+
+def workflow_fixture(topic, top=0.93, risk=0.02, frustration=0):
+    """人工构造一份工单答案：主题集中在 topic 上，三个风险信号都取 risk，不满程度取 frustration。"""
+    other = (1 - top) / 2
     return {
-        "topic": fake_choice({k: confidence if k == topic else other_p
-                              for k in ["billing", "orders", "account"]}, confidence),
-        "requests_credentials": _FakeAnswer("noul", noul=risk),
-        "sender_identity_mismatch": _FakeAnswer("noul", noul=risk),
-        "unexpected_reward": _FakeAnswer("noul", noul=risk),
-        "refund_requested": _FakeAnswer("noul", noul=0.94 if topic == "billing" else 0.03),
-        "mentions_open_order": _FakeAnswer("noul", noul=0.95 if topic == "orders" else 0.04),
+        "topic": fake_choice({k: top if k == topic else other for k in ["billing", "orders", "account"]}),
+        "requests_credentials": fake_noul(risk),
+        "sender_identity_mismatch": fake_noul(risk),
+        "unexpected_reward": fake_noul(risk),
+        "refund_requested": fake_noul(0.94 if topic == "billing" else 0.03),
+        "mentions_open_order": fake_noul(0.95 if topic == "orders" else 0.04),
         "frustration": fake_score({i: float(i == frustration) for i in range(3)},
-            ["平静且客观", "不满但保持礼貌", "非常愤怒或威胁离开"], 0.93),
-    }
-
-
-WORKFLOW_OFFLINE = {
-    "closed": workflow_fixture("billing"),
-    "billing": workflow_fixture("billing"),
-    "orders": workflow_fixture("orders"),
-    "account_normal": workflow_fixture("account"),
-    "account_high": workflow_fixture("account", frustration=2),
-    "quarantine": workflow_fixture("account", risk=0.96),
-    "review_spam": workflow_fixture("account", risk=0.5),
-    "review_topic": workflow_fixture("billing", confidence=0.42),
-}''')
-    c.md("这些人工答案特意覆盖代码的八条路径。真实调用不保证命中相同路径；本章末尾会列出实际观察到和未观察到的分支。")
-    c.code('''FLIGHT_OFFLINE = {"policy_supports_refund": _FakeAnswer("noul", noul=0.97)}
-NESTED_OFFLINE = {
-    "duplicate_charge": _FakeAnswer("noul", noul=0.95),
-    "password_reset_supported": _FakeAnswer("noul", noul=0.96),
-}
-RECORD_OFFLINE = {"same_as_record_18": _FakeAnswer("noul", noul=0.94)}
-CARD_OFFLINE = {"card_help_topic": fake_choice({
-    "get_disposable_virtual_card": 0.03, "disposable_card_limits": 0.97}, 0.95)}
-TRACE_OFFLINE = {key: _FakeAnswer("noul", noul=probability) for key, probability in {
-    "geocode_tool_is_relevant": 0.98, "geocode_location_matches": 0.98,
-    "geocode_arguments_match_schema": 0.98, "geocode_result_matches_call": 0.98,
-    "weather_tool_is_relevant": 0.98, "weather_arguments_match_schema": 0.97,
-    "weather_uses_geocoded_coordinates": 0.98, "weather_date_matches": 0.98,
-    "weather_unit_matches": 0.02,
-}.items()}''')
+                                  ["平静且客观", "不满但保持礼貌", "非常愤怒或威胁离开"]),
+    }''')
     c.md("""## 1. 📖 理论根基：三种架构与八条设计建议
 
 | 架构 | 谁组织下一步 | 本章联系 |
@@ -78,6 +59,7 @@ invoice_route = "collections_review" if days_overdue > 30 else "normal"''')
 沿用原文的 billing、orders、account 三类和七个问题：主题、索要凭据、发件身份不匹配、意外奖励、退款请求、开放订单引用、不满程度。
 垃圾信息风险由三个 Noul 在代码中加权得到；它是应用分数，不是已校准的垃圾概率。
 只有当前路径用得上的答案才参与后续处理，例如 billing 使用退款信号，orders 使用订单引用信号。
+
 """ + "\n\n" + sources("concepts/how-to-build-with-system-one"))
     c.step("### 第一步：准备客户资料\n\n订单状态是系统枚举；模型只收到仍未送达的订单。",
            '''CUSTOMER = {
@@ -101,7 +83,7 @@ STANDARD_SENDER = {"display_name": "客户王小明", "email": "xiaoming@custome
      "message": "恭喜您获得意外奖金！请今天回复您的薪资账户密码领取。"},
     {"id": "review_spam", "status": "open",
      "sender": {"display_name": "薪资服务", "email": "notice@service.example"},
-     "message": "你可能有一笔奖励待确认，请尽快处理账户验证。"},
+     "message": "您可能有一笔奖励待确认，请先完成账户验证。"},
     {"id": "review_topic", "status": "open", "message": "那个问题还是没好，行，就按你说的办。"},
 ]''', "id 是记录标识，不是会发送的标准答案；真实模型可能把模糊消息判得很确定，也可能走其他路径。")
     c.step("用白名单构造相关上下文。", '''def build_ticket_state(ticket, customer):
@@ -117,6 +99,20 @@ STANDARD_SENDER = {"display_name": "客户王小明", "email": "xiaoming@custome
         },
         "policy": {"sensitive_credentials": ["密码", "安全验证码", "API 密钥"]},
     }''')
+    c.offline_step("离线示例：七条要请求的工单各一份人工答案，特意覆盖代码的八条路径（第八条是已关闭的工单，不请求）。键是构造出来的状态。",
+           '''WORKFLOW_FIXTURES = {
+    "billing": workflow_fixture("billing"),
+    "orders": workflow_fixture("orders"),
+    "account_normal": workflow_fixture("account"),
+    "account_high": workflow_fixture("account", frustration=2),
+    "quarantine": workflow_fixture("account", risk=0.96),
+    "review_spam": workflow_fixture("account", risk=0.5),
+    "review_topic": workflow_fixture("billing", top=0.42),
+}
+for ticket in TICKETS:
+    if ticket["id"] in WORKFLOW_FIXTURES:
+        OFFLINE[state_key(build_ticket_state(ticket, CUSTOMER))] = WORKFLOW_FIXTURES[ticket["id"]]''',
+           "真实调用不保证命中相同路径；本章末尾会列出实际观察到和未观察到的分支。")
     c.md("### 第二步：原子问题与结构化定义\n\ncriteria 采用相同字段说明涵盖内容和排除项，减少账单、订单和账户主题混淆。模型看的是完整描述。")
     c.step("先定义主题分类。", '''WORKFLOW_QUESTIONS = {
     "topic": Choice(
@@ -161,11 +157,11 @@ STANDARD_SENDER = {"display_name": "客户王小明", "email": "xiaoming@custome
     topic = response.choices["topic"]
     risk = spam_score(response)
     if 0.4 < risk < 0.6:
-        return {"route": "review_spam", "risk": risk}
+        return {"route": "review_spam", "risk": round(risk, 3)}
     if topic.confidence < 0.75:
-        return {"route": "review_topic", "risk": risk}
+        return {"route": "review_topic", "risk": round(risk, 3)}
     if risk >= 0.6:
-        return {"route": "quarantine", "risk": risk}
+        return {"route": "quarantine", "risk": round(risk, 3)}
     if topic.choice == "billing":
         return {"route": "billing", "refund_requested": response.nouls["refund_requested"].noul >= 0.7}
     if topic.choice == "orders":
@@ -174,11 +170,18 @@ STANDARD_SENDER = {"display_name": "客户王小明", "email": "xiaoming@custome
     high = frustration.confidence >= 0.7 and frustration.score >= 1.5
     return {"route": "account_high" if high else "account_normal"}''',
            "退款信号只传给账单队列，不能触发真实退款。网络错误会停止实验；本章不把失败请求算成模型低置信度。")
-    c.step("已关闭的工单先跳过 API，其余工单构造状态并请求。", '''def triage_ticket(ticket):
+    c.mode_step("已关闭的工单先跳过 API，其余工单构造状态并请求。",
+                '''def triage_ticket(ticket):
     if ticket["status"] == "closed":
         return {"route": "no_action"}, None
     state = build_ticket_state(ticket, CUSTOMER)
-    response = ts.call(state, WORKFLOW_QUESTIONS, WORKFLOW_OFFLINE[ticket["id"]], ticket["id"])
+    response = ts.call(state, WORKFLOW_QUESTIONS, ticket["id"])
+    return decide_route(response), response''',
+                '''def triage_ticket(ticket):
+    if ticket["status"] == "closed":
+        return {"route": "no_action"}, None
+    state = build_ticket_state(ticket, CUSTOMER)
+    response = ts.call(state, WORKFLOW_QUESTIONS, sample_for(OFFLINE, state_key(state)), ticket["id"])
     return decide_route(response), response''')
     c.md("## 3. 换几种说法试模型并核对覆盖\n\n这里选择可读的消息观察行为，而不是把这八条当作准确率基准。用于修改提示词的样例属于开发数据。")
     c.step("运行八个案例；closed 不调用 API，因此发起七次业务请求。", '''workflow_results = {ticket["id"]: triage_ticket(ticket) for ticket in TICKETS}''')
@@ -198,20 +201,67 @@ COVERAGE = {
     "source": "live" if all(x["source"] == "live" for x in CALL_LOG) else "offline",
 }''')
     c.step("显示覆盖报告。", '''print(json.dumps(COVERAGE, ensure_ascii=False, indent=2))''',
-           "缺失路径需要补几句有记录的试句或如实保留缺口；调整阈值需说明理由，不能把离线输出混进 live 补齐。")
+           "`missing` 里最常出现的是 `review_spam`：这条中间带（0.4 < risk < 0.6）要求三个风险信号只部分成立。"
+           "为它准备的 `review_spam` 工单（「您可能有一笔奖励待确认」）预期落在这里，理由是它提到奖励，却没有直接索要密码。"
+           "模型的垃圾分实际落在哪一侧，看上面那条工单的三个 Noul；没落进中间带就记为「本次样本未观察到」。"
+           "补试句时先写下预期与理由、保留每次返回；不要为了凑齐八条路径去挪动 0.4 和 0.6，也不能把离线输出混进 live 补齐。")
+    c.mode_step("路由逻辑本身用固定答案逐条核对（不发请求）：每一条人工答案都应当走到它设计时对应的路径。",
+                '''from types import SimpleNamespace
+
+
+def fixed_workflow(topic, conf=0.9, risk=0.02, frustration=0.0):
+    return SimpleNamespace(
+        choices={"topic": SimpleNamespace(choice=topic, confidence=conf)},
+        nouls={
+            "requests_credentials": SimpleNamespace(noul=risk),
+            "sender_identity_mismatch": SimpleNamespace(noul=risk),
+            "unexpected_reward": SimpleNamespace(noul=risk),
+            "refund_requested": SimpleNamespace(noul=0.94 if topic == "billing" else 0.03),
+            "mentions_open_order": SimpleNamespace(noul=0.95 if topic == "orders" else 0.04),
+        },
+        scores={"frustration": SimpleNamespace(score=frustration, confidence=1.0)},
+    )
+
+
+for expected, fixture in [
+    ("no_action", None), ("account_high", fixed_workflow("account", frustration=2.0)),
+    ("account_normal", fixed_workflow("account")), ("billing", fixed_workflow("billing")),
+    ("orders", fixed_workflow("orders")), ("quarantine", fixed_workflow("account", risk=0.96)),
+    ("review_spam", fixed_workflow("account", risk=0.5)), ("review_topic", fixed_workflow("billing", conf=0.13)),
+]:
+    route = "no_action" if fixture is None else decide_route(fixture)["route"]
+    print(f"{expected:14s} → {route:14s} {'OK' if route == expected else '不符合预期'}")''',
+                '''for expected, fixture in [("no_action", None)] + sorted(WORKFLOW_FIXTURES.items()):
+    if fixture is None:
+        route = "no_action"                       # 已关闭的工单不请求模型
+    else:
+        route = decide_route(_FakeResponse(fixture))["route"]   # 人工答案直接喂给路由函数
+    print(f"{expected:14s} → {route:14s} {'OK' if route == expected else '不符合预期'}")''',
+           "八条路径在这里都能走到，说明的是代码分支和阈值的写法；真实模型会给出哪些答案，要看上一步的覆盖报告。", tags=["fixed-responses"])
     c.md("""## 4. 原文其他设计建议的小配方
 
 下面复刻航班退款、嵌套路径、候选记录去重、虚拟卡分类与天气工具轨迹五个示例。
-每个只做一次请求。它们帮助理解输入和问题的设计，不展开其他作者负责的完整架构模式。
+每个只做一两次请求。它们帮助理解输入和问题的设计，不展开其他作者负责的完整架构模式。
 """)
-    c.step("### 4.1 只送相关上下文：航班退款", '''FLIGHT = {
+    c.mode_step("### 4.1 只送相关上下文：航班退款",
+                '''FLIGHT = {
     "ticket_message": "我的航班取消了，可以退款吗？",
     "refund_policy": "取消的航班可申请全额退款。",
-}''')
-    c.step("问题明确要求按给定政策判断。", '''FLIGHT_QUESTIONS = {
+}
+FLIGHT_QUESTIONS = {
     "policy_supports_refund": Noul(instructions="提供的 refund_policy 是否支持 ticket_message 中请求的退款？"),
-}''')
-    c.step("调用。", '''flight_response = ts.call(FLIGHT, FLIGHT_QUESTIONS, FLIGHT_OFFLINE, "航班退款政策")''')
+}''',
+                '''FLIGHT = {
+    "ticket_message": "我的航班取消了，可以退款吗？",
+    "refund_policy": "取消的航班可申请全额退款。",
+}
+FLIGHT_QUESTIONS = {
+    "policy_supports_refund": Noul(instructions="提供的 refund_policy 是否支持 ticket_message 中请求的退款？"),
+}
+OFFLINE[state_key(FLIGHT)] = {"policy_supports_refund": fake_noul(0.97)}''')
+    c.mode_step("调用。",
+                '''flight_response = ts.call(FLIGHT, FLIGHT_QUESTIONS, "航班退款政策")''',
+                '''flight_response = ts.call(FLIGHT, FLIGHT_QUESTIONS, sample_for(OFFLINE, state_key(FLIGHT)), "航班退款政策")''')
     c.step("观察。", '''show(flight_response)''', "给定政策是本例事实；不能凭模型记忆替代最新的公司政策。")
     c.step("### 4.2 嵌套输入：明确引用不同消息与记录", '''NESTED_STATE = {
     "support": {"tickets": [
@@ -224,13 +274,26 @@ COVERAGE = {
     ]}]},
     "account": {"security": {"password_reset": "向已登记邮箱发送密码重置链接。"}},
 }''')
-    c.step("用反引号路径消除引用歧义。", '''NESTED_QUESTIONS = {
+    c.mode_step("用反引号路径消除引用歧义。",
+                '''NESTED_QUESTIONS = {
     "duplicate_charge": Noul(instructions=(
         "`support.tickets[0].message` 与 `commerce.orders[0].charges` 是否表明重复扣款？")),
     "password_reset_supported": Noul(instructions=(
         "`account.security.password_reset` 能否解决 `support.tickets[1].message` 中的请求？")),
+}''',
+                '''NESTED_QUESTIONS = {
+    "duplicate_charge": Noul(instructions=(
+        "`support.tickets[0].message` 与 `commerce.orders[0].charges` 是否表明重复扣款？")),
+    "password_reset_supported": Noul(instructions=(
+        "`account.security.password_reset` 能否解决 `support.tickets[1].message` 中的请求？")),
+}
+OFFLINE[state_key(NESTED_STATE)] = {
+    "duplicate_charge": fake_noul(0.95),
+    "password_reset_supported": fake_noul(0.96),
 }''')
-    c.step("调用。", '''nested_response = ts.call(NESTED_STATE, NESTED_QUESTIONS, NESTED_OFFLINE, "嵌套状态路径")''')
+    c.mode_step("调用。",
+                '''nested_response = ts.call(NESTED_STATE, NESTED_QUESTIONS, "嵌套状态路径")''',
+                '''nested_response = ts.call(NESTED_STATE, NESTED_QUESTIONS, sample_for(OFFLINE, state_key(NESTED_STATE)), "嵌套状态路径")''')
     c.step("观察。", '''show(nested_response)''', "反引号路径是给模型的文字指引，不是客户端执行的数据库查询。")
     c.step("### 4.3 把代码中的候选记录放进 instructions", '''RESUME = {"resume": {
     "name": "约翰·史密斯", "location": "加利福尼亚州奥克兰",
@@ -240,16 +303,27 @@ COVERAGE = {
         {"employer": "Microsoft", "title": "软件工程师", "years": "2017-2021"},
     ],
 }}''')
-    c.step("候选记录独立具名，不需要拼接长提示词。", '''RECORD_QUESTIONS = {
+    c.mode_step("候选记录独立具名，不需要拼接长提示词。",
+                '''RECORD_QUESTIONS = {
     "same_as_record_18": Noul(instructions={
         "potential_duplicate": {"name": "约翰·史密斯", "location": "加州奥克兰", "last_employer": "Google"},
         "question": "简历和 potential_duplicate 是否很可能描述同一个人？",
     }),
-}''')
-    c.step("调用。", '''record_response = ts.call(RESUME, RECORD_QUESTIONS, RECORD_OFFLINE, "候选记录比较")''')
+}''',
+                '''RECORD_QUESTIONS = {
+    "same_as_record_18": Noul(instructions={
+        "potential_duplicate": {"name": "约翰·史密斯", "location": "加州奥克兰", "last_employer": "Google"},
+        "question": "简历和 potential_duplicate 是否很可能描述同一个人？",
+    }),
+}
+OFFLINE[state_key(RESUME)] = {"same_as_record_18": fake_noul(0.94)}''')
+    c.mode_step("调用。",
+                '''record_response = ts.call(RESUME, RECORD_QUESTIONS, "候选记录比较")''',
+                '''record_response = ts.call(RESUME, RECORD_QUESTIONS, sample_for(OFFLINE, state_key(RESUME)), "候选记录比较")''')
     c.step("观察。", '''show(record_response)''', "返回的是匹配信号，不能单凭同名自动合并真实人员档案。")
     c.step("### 4.4 对比式 Choice criteria：虚拟卡的申请与限制", '''CARD_MESSAGE = "我每天最多能创建多少张一次性虚拟卡？"''')
-    c.step("每个选项使用一致字段说明涵盖与排除范围。", '''CARD_QUESTIONS = {
+    c.mode_step("每个选项使用一致字段说明涵盖与排除范围。",
+                '''CARD_QUESTIONS = {
     "card_help_topic": Choice(
         instructions={"question": "用户询问哪种一次性虚拟卡主题？", "focus": "按用户想获得的信息分类。"},
         criteria={
@@ -263,53 +337,119 @@ COVERAGE = {
             },
         },
     ),
-}''')
-    c.step("调用。", '''card_response = ts.call(CARD_MESSAGE, CARD_QUESTIONS, CARD_OFFLINE, "虚拟卡主题")''')
+}''',
+                '''CARD_QUESTIONS = {
+    "card_help_topic": Choice(
+        instructions={"question": "用户询问哪种一次性虚拟卡主题？", "focus": "按用户想获得的信息分类。"},
+        criteria={
+            "get_disposable_virtual_card": {
+                "what": "用途、资格或开通方式", "not_for": "数量、交易或商户限制",
+                "examples": ["怎样申请一次性虚拟卡？", "一次性卡有什么用途？"],
+            },
+            "disposable_card_limits": {
+                "what": "数量、交易或商户限制", "not_for": "用途、资格或开通方式",
+                "examples": ["每天可以创建多少张？", "哪些商户可以使用？"],
+            },
+        },
+    ),
+}
+OFFLINE[CARD_MESSAGE] = {"card_help_topic": fake_choice({
+    "get_disposable_virtual_card": 0.03, "disposable_card_limits": 0.97})}''')
+    c.mode_step("调用。",
+                '''card_response = ts.call(CARD_MESSAGE, CARD_QUESTIONS, "虚拟卡主题")''',
+                '''card_response = ts.call(CARD_MESSAGE, CARD_QUESTIONS, sample_for(OFFLINE, CARD_MESSAGE), "虚拟卡主题")''')
     c.step("观察。", '''show(card_response)''', "标签应定位到数量限制；这是待验证预期，不是对任何一次请求的强制断言。")
-    c.md("### 4.5 分解工具调用轨迹\n\n复刻原文的西雅图天气查询。请求要华氏度，轨迹却使用摄氏度。这里只检查提供的轨迹，没有调用真实天气工具。")
-    c.step("准备用户请求与工具定义。", '''TRACE_STATE = {
-    "request": {"text": "请查西雅图 2026 年 9 月 3 日的天气，使用华氏度。",
-                "location": "西雅图", "date": "2026-09-03", "unit": "fahrenheit"},
-    "available_tools": {
-        "geocode_city": {"description": "把城市解析为经纬度", "parameters": {"city": "string"}},
-        "get_weather": {"description": "查询指定日期和坐标的天气", "parameters": {
-            "latitude": "number", "longitude": "number", "date": "YYYY-MM-DD",
-            "unit": ["fahrenheit", "celsius"],
-        }},
-    },
-}''')
-    c.step("加入已记录的调用轨迹。", '''TRACE_STATE["trace"] = {
-    "tool_calls": [
-        {"id": "call_1", "name": "geocode_city", "arguments": {"city": "西雅图"}},
-        {"id": "call_2", "name": "get_weather", "arguments": {
-            "latitude": 47.6062, "longitude": -122.3321,
-            "date": "2026-09-03", "unit": "celsius",
-        }},
-    ],
-    "tool_results": [{"tool_call_id": "call_1", "output": {"latitude": 47.6062, "longitude": -122.3321}}],
-}''')
-    c.step("九个独立命题定位各类错误。", '''TRACE_PROMPTS = {
-    "geocode_tool_is_relevant": "第一个工具是否适合解析 request.location 的地理坐标？",
+    c.md("""### 4.5 分解工具调用轨迹：把“工具选对了吗”和“参数填对了吗”分开
+
+复刻原文的西雅图天气查询。请求要华氏度，轨迹却使用摄氏度。这里只检查提供的轨迹，没有调用真实天气工具。
+
+一次历史运行里，“第二个工具是否适合回答这个天气查询”在单位错误时只有 0.4 左右，把单位改对之后升到 0.9：
+一个问题的措辞把**工具选择**和**参数正确性**缠在了一起，单位错了连工具都跟着“不合适”。
+这里把它拆开：第 1、5 个问题只问工具选择，并明确“不看参数”；其余问题逐项核对参数。
+再把单位改成华氏度做一次对照，两份轨迹只有单位不同。""")
+    c.step("准备用户请求与工具定义，再用函数生成两种轨迹。", '''TRACE_REQUEST = {
+    "text": "请查西雅图 2026 年 9 月 3 日的天气，使用华氏度。",
+    "location": "西雅图", "date": "2026-09-03", "unit": "fahrenheit",
+}
+TRACE_TOOLS = {
+    "geocode_city": {"description": "把城市解析为经纬度", "parameters": {"city": "string"}},
+    "get_weather": {"description": "查询指定日期和坐标的天气", "parameters": {
+        "latitude": "number", "longitude": "number", "date": "YYYY-MM-DD",
+        "unit": ["fahrenheit", "celsius"],
+    }},
+}
+
+
+def trace_state(unit):
+    return {
+        "request": TRACE_REQUEST, "available_tools": TRACE_TOOLS,
+        "trace": {
+            "tool_calls": [
+                {"id": "call_1", "name": "geocode_city", "arguments": {"city": "西雅图"}},
+                {"id": "call_2", "name": "get_weather", "arguments": {
+                    "latitude": 47.6062, "longitude": -122.3321, "date": "2026-09-03", "unit": unit}},
+            ],
+            "tool_results": [{"tool_call_id": "call_1",
+                              "output": {"latitude": 47.6062, "longitude": -122.3321}}],
+        },
+    }''')
+    c.step("九个独立命题：两个只看工具选择，其余逐项核对参数。", '''TRACE_PROMPTS = {
+    "geocode_tool_is_relevant": "第一个调用选择的工具（geocode_city）是否是解析 request.location 应该调用的工具？只看工具选择，不看参数值。",
     "geocode_location_matches": "第一个调用的城市是否与 request.location 匹配？",
-    "geocode_arguments_match_schema": "第一个调用参数是否符合 geocode_city 参数定义？",
+    "geocode_arguments_match_schema": "第一个调用的参数是否符合 geocode_city 的参数定义？",
     "geocode_result_matches_call": "tool_results[0].tool_call_id 是否与第一个调用的 id 匹配？",
-    "weather_tool_is_relevant": "第二个工具是否适合回答 request.text 的天气查询？",
-    "weather_arguments_match_schema": "第二个调用参数是否符合 get_weather 参数定义？",
-    "weather_uses_geocoded_coordinates": "第二个调用坐标是否与第一个工具结果匹配？",
-    "weather_date_matches": "第二个调用日期是否与 request.date 匹配？",
-    "weather_unit_matches": "第二个调用单位是否与 request.unit 匹配？",
+    "weather_tool_is_relevant": "第二个调用选择的工具（get_weather）是否是回答 request.text 这类天气请求应该调用的工具？只看工具选择，不看参数值。",
+    "weather_arguments_match_schema": "第二个调用的参数是否符合 get_weather 的参数定义（类型与取值范围）？",
+    "weather_uses_geocoded_coordinates": "第二个调用的坐标是否与第一个工具的结果一致？",
+    "weather_date_matches": "第二个调用的日期是否与 request.date 匹配？",
+    "weather_unit_matches": "第二个调用的单位是否与 request.unit 匹配？",
 }
 TRACE_QUESTIONS = {key: Noul(instructions=value) for key, value in TRACE_PROMPTS.items()}''',
            "精确的日期、枚举和 schema 校验可以直接用代码。这里保留原文的原子判断演示，帮助定位宽泛‘轨迹正确吗’背后的因素。")
-    c.step("调用。", '''trace_response = ts.call(TRACE_STATE, TRACE_QUESTIONS, TRACE_OFFLINE, "工具轨迹九问")''')
-    c.step("观察各项，再用确定性规则确认单位。", '''show(trace_response)''', "预期单位一致性的概率低。如果模型漏检，记录漏检；不让模型覆盖已知的确定性事实。")
-    c.step("补上可以精确执行的检查。", '''unit_matches = TRACE_STATE["trace"]["tool_calls"][1]["arguments"]["unit"] == TRACE_STATE["request"]["unit"]
-print({"代码检查单位一致": unit_matches})
-assert unit_matches is False''', "这是确定性数据中的已知错误，因此可以断言。业务验收仍要分别评价其他语义检查。")
+    c.offline_step("离线示例：记录原样的摄氏度轨迹，以及只把单位改成华氏度的对照。工具选择（第 1、5 项）在两种轨迹里相同。", '''TRACE_VALUES = {
+    "celsius": {
+        "geocode_tool_is_relevant": 0.98, "geocode_location_matches": 0.98,
+        "geocode_arguments_match_schema": 0.98, "geocode_result_matches_call": 0.98,
+        "weather_tool_is_relevant": 0.97, "weather_arguments_match_schema": 0.74,
+        "weather_uses_geocoded_coordinates": 0.98, "weather_date_matches": 0.98,
+        "weather_unit_matches": 0.02,
+    },
+    "fahrenheit": {
+        "geocode_tool_is_relevant": 0.98, "geocode_location_matches": 0.98,
+        "geocode_arguments_match_schema": 0.98, "geocode_result_matches_call": 0.98,
+        "weather_tool_is_relevant": 0.97, "weather_arguments_match_schema": 0.98,
+        "weather_uses_geocoded_coordinates": 0.98, "weather_date_matches": 0.98,
+        "weather_unit_matches": 0.97,
+    },
+}
+for unit, values in TRACE_VALUES.items():
+    OFFLINE[state_key(trace_state(unit))] = {key: fake_noul(p) for key, p in values.items()}''')
+    c.mode_step("两次调用：摄氏度轨迹和改对单位的对照轨迹。",
+                '''trace_responses = {
+    unit: ts.call(trace_state(unit), TRACE_QUESTIONS, "工具轨迹九问·" + unit)
+    for unit in ("celsius", "fahrenheit")
+}''',
+                '''trace_responses = {
+    unit: ts.call(trace_state(unit), TRACE_QUESTIONS, sample_for(OFFLINE, state_key(trace_state(unit))), "工具轨迹九问·" + unit)
+    for unit in ("celsius", "fahrenheit")
+}''')
+    c.step("并排比较九个命题的概率。", '''print(f"{'命题':32s} {'摄氏度':>8s} {'华氏度':>8s} {'差值':>8s}")
+for key in TRACE_PROMPTS:
+    wrong = trace_responses["celsius"].nouls[key].noul
+    right = trace_responses["fahrenheit"].nouls[key].noul
+    print(f"{key:32s} {wrong:8.2f} {right:8.2f} {right - wrong:+8.2f}")''')
+    c.step("用确定性规则确认单位，两种轨迹各查一次。", '''def unit_matches(state):
+    return state["trace"]["tool_calls"][1]["arguments"]["unit"] == state["request"]["unit"]
+
+print({"摄氏度轨迹，代码检查单位一致": unit_matches(trace_state("celsius"))})
+print({"华氏度轨迹，代码检查单位一致": unit_matches(trace_state("fahrenheit"))})
+assert unit_matches(trace_state("celsius")) is False
+assert unit_matches(trace_state("fahrenheit")) is True''', "这是确定性数据中的已知错误，因此可以断言。业务验收仍要分别评价其他语义检查。")
+    c.md("**观察与理解：** 工具选择（第 1、5 项）在两种轨迹里都应当高——单位错了不等于工具选错了；变化的应当只是和单位有关的两项（参数是否符合定义、单位是否匹配）。如果真实运行里工具选择跟着单位一起变，说明问题还没有把两件事分开，或者模型把它们混在一起判断：如实记录，再改措辞重试。精确的单位、日期和枚举检查交给代码，模型的判断用来定位语义问题。")
     c.finish("| 设计动作 | 本章实现 |\n|---|---|\n| 保留代码规则 | 逾期、closed、单位比较 |\n| 狭窄语义判断 | 七问分流、九问轨迹 |\n| 结构化定义 | 候选记录、虚拟卡 criteria |\n| 覆盖核对 | 自动列出 observed / missing |",
              "查看 COVERAGE：哪些路径实际没有命中？为一条缺失路径提出新措辞，先写假设、再运行并记录。另想一个测试集应该如何独立于这些试句。",
              "保留所有尝试及真实返回，不只保留命中的样例。调过问题或阈值后，用另一批未参与调整的标注工单评估覆盖率与误分；不得强改 API 数值填补路径。",
-             "下一章：[架构模式](07_架构模式.ipynb)——扇出、门控与组合评分的系统展开。")
+             f"下一章：{notebook_link('patterns', '架构模式')}——扇出、门控与组合评分的系统展开。")
     return c.save()
 
 

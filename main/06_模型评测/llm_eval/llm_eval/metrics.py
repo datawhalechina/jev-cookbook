@@ -6,9 +6,15 @@ Conventions match the JevBench README:
   * Brier: multi-class sum over the exact label set; binary uses 2-class
     convention so numbers are comparable.
   * ECE: top-label confidence, 10 equal-width bins.
-  * Latency: p50 / p95 across all attempts.
+  * Latency: p50 / p95 across answered requests (errors excluded).
   * Paraphrase: both-correct consistency over paraphrase pairs.
   * Empty metrics return None with n=0, not 0.0.
+
+Two rules the summary depends on:
+  * `accuracy` is conditional on answers that could be scored; `valid_coverage`
+    and `all_task_accuracy` say how much of the frozen task set that was.
+  * The reference baselines are computed from the task set alone, so they do
+    not depend on which answers a run happened to produce.
 """
 from __future__ import annotations
 
@@ -121,72 +127,198 @@ def paraphrase_consistency(results_by_id: dict, tasks_by_id: dict) -> dict:
     }
 
 
+def _mode(labels: list) -> str:
+    """Most frequent label; ties go to the one that appears first in `labels`."""
+    counts: dict = {}
+    first: dict = {}
+    for index, lab in enumerate(labels):
+        counts[lab] = counts.get(lab, 0) + 1
+        first.setdefault(lab, index)
+    return max(counts, key=lambda lab: (counts[lab], -first[lab]))
+
+
+def _group_key(task) -> tuple:
+    """Tasks share a group only when family and exact label set both match."""
+    return (task.family, tuple(sorted(map(str, task.labels))))
+
+
+def constant_baseline(tasks_by_id: dict, fit_splits=None, eval_splits=None) -> dict:
+    """Score the best constant prediction per (family, exact label set) group.
+
+    The constant is chosen on the `fit_splits` tasks and scored on the
+    `eval_splits` tasks; `None` means every task, so the default number is
+    in-sample. Ties go to the lexicographically smallest label. A group never
+    seen while fitting gets no prediction: it lowers coverage and never counts
+    as correct.
+    """
+    def pick(splits):
+        return [t for t in tasks_by_id.values()
+                if t.expected is not None and (splits is None or t.split in splits)]
+
+    fitted: dict = {}
+    for task in pick(fit_splits):
+        fitted.setdefault(_group_key(task), []).append(task.expected)
+    constant = {}
+    for key, labels in fitted.items():
+        counts = defaultdict(int)
+        for lab in labels:
+            counts[lab] += 1
+        top = max(counts.values())
+        constant[key] = min(lab for lab, c in counts.items() if c == top)
+    evaluation = pick(eval_splits)
+    covered = sum(1 for t in evaluation if _group_key(t) in constant)
+    correct = sum(1 for t in evaluation if constant.get(_group_key(t)) == t.expected)
+    n = len(evaluation)
+    return {
+        "n": n,
+        "n_covered": covered,
+        "correct": correct,
+        "coverage": (covered / n) if n else None,
+        "accuracy_covered": (correct / covered) if covered else None,
+        "accuracy_all": (correct / n) if n else None,
+        "n_groups": len(constant),
+        "fit": "in_sample" if fit_splits is None else sorted(fit_splits),
+    }
+
+
+def reference_baselines(tasks_by_id: dict) -> dict:
+    """Model-free reference numbers computed from the frozen task set alone.
+
+    None of these read the rows a run produced, so a missing, invalid or
+    unattempted answer moves the model's accuracy but never its reference.
+    """
+    tasks = [t for t in tasks_by_id.values() if t.expected is not None]
+    n = len(tasks)
+    empty = {
+        "n_tasks_with_expected": n,
+        "majority_class_accuracy": None,
+        "majority_mode_not_selectable": None,
+        "constant_in_sample": constant_baseline(tasks_by_id),
+        "uniform_random_accuracy": None,
+    }
+    if not n:
+        return empty
+    family_expected: dict = defaultdict(list)
+    for task in tasks:
+        family_expected[task.family].append(task.expected)
+    modes = {fam: _mode(labels) for fam, labels in family_expected.items()}
+    return {
+        "n_tasks_with_expected": n,
+        # In-sample frequency of each family's most common label. It is a
+        # description of the label distribution, not a floor for accuracy:
+        # a family may mix several label sets, so its mode is not always
+        # one of the labels a task in it can even receive.
+        "majority_class_accuracy": sum(t.expected == modes[t.family] for t in tasks) / n,
+        "majority_mode_not_selectable": sum(modes[t.family] not in t.labels for t in tasks),
+        "constant_in_sample": constant_baseline(tasks_by_id),
+        "uniform_random_accuracy": sum(1 / len(t.labels) for t in tasks) / n,
+    }
+
+
+def _cost_or_none(value):
+    if value is None:
+        return None
+    try:
+        amount = float(value)
+    except (TypeError, ValueError):
+        return None
+    return amount if math.isfinite(amount) else None
+
+
 def aggregate(results: list[dict], tasks_by_id: dict) -> dict:
     """Reduce per-task scored records to summary stats.
 
     `results` is a list of dicts produced by scorer.score_distribution.
+    `tasks_by_id` is the frozen task set: coverage, all-task accuracy and the
+    reference baselines use it as their denominator, so a run that stops early
+    shrinks the model's numbers and leaves the references untouched.
     """
+    n_results = len(results)
+    n_planned = len(tasks_by_id) or n_results
+    scorable_planned = sum(1 for t in tasks_by_id.values() if t.expected is not None)
+    summary: dict = {
+        "n_tasks": n_planned,
+        "n_results": n_results,
+        "n_unattempted": 0,
+        "n_scorable": 0,
+        "n_scorable_planned": scorable_planned or None,
+        "n_valid": 0,
+        "n_correct": 0,
+        "valid_coverage": None,
+        "schema_validity": None,
+        "schema_validity_strict": None,
+        "accuracy": None,
+        "all_task_accuracy": None,
+        "n_unscorable_expected_none": 0,
+        "majority_class_accuracy": None,
+        "reference_baselines": reference_baselines(tasks_by_id),
+        "brier": None,
+        "ece": None,
+        "ece_bins": [],
+        "ordinal_mae": None,
+        "p50_s": None,
+        "p95_s": None,
+        "cost_usd_total": None,
+        "cost_unknown_rows": 0,
+        "cost_usd_complete": False,
+        "paraphrase_consistency": None,
+        "per_family": {},
+    }
+    baselines = summary["reference_baselines"]
+    summary["majority_class_accuracy"] = baselines["majority_class_accuracy"]
     if not results:
-        return {
-            "n_tasks": 0,
-            "n_scorable": 0,
-            "schema_validity": None,
-            "schema_validity_strict": None,
-            "accuracy": None,
-            "majority_class_accuracy": None,
-            "brier": None,
-            "ece": None,
-            "ordinal_mae": None,
-            "p50_s": None,
-            "p95_s": None,
-            "cost_usd": None,
-            "paraphrase_consistency": None,
-            "per_family": {},
-        }
+        return summary
 
-    n_tasks = len(results)
     n_strict = sum(1 for r in results if r.get("strict_valid"))
     n_valid = sum(1 for r in results if r.get("valid"))
+    unattempted = sum(1 for r in results if r.get("status") == "unattempted")
     scorable = [r for r in results if r.get("correct_value") is not None]
     n_scorable = len(scorable)
     n_correct = sum(1 for r in scorable if r.get("correct_value"))
-    accuracy = (n_correct / n_scorable) if n_scorable else None
+    denominator = scorable_planned or n_scorable
+    # A valid answer to a task without an expected label is well-formed but
+    # unscorable; it is counted on its own instead of as a miss.
+    def _unscorable(r):
+        task = tasks_by_id.get(r["task_id"])
+        return bool(r.get("valid")) and task is not None and task.expected is None
 
-    # majority-class baseline per family
-    per_family_correct: dict[str, list] = defaultdict(list)
-    for r in results:
-        t = tasks_by_id.get(r["task_id"])
-        if t is None or not r.get("valid") or r.get("correct_value") is None:
-            continue
-        per_family_correct[t.family].append(r.get("correct_value"))
+    summary.update({
+        "n_unattempted": unattempted,
+        "n_scorable": n_scorable,
+        "n_valid": n_valid,
+        "n_correct": n_correct,
+        "valid_coverage": n_valid / n_planned,
+        "schema_validity": (n_valid / n_results) if n_results else None,
+        "schema_validity_strict": (n_strict / n_results) if n_results else None,
+        # Conditional accuracy: only answers that could be scored. Whether that
+        # is most of the task set or a lucky prefix is what valid_coverage and
+        # all_task_accuracy are for.
+        "accuracy": (n_correct / n_scorable) if n_scorable else None,
+        "all_task_accuracy": (n_correct / denominator) if denominator else None,
+        "n_unscorable_expected_none": sum(1 for r in results if _unscorable(r)),
+    })
+
+    per_family_correct: dict = defaultdict(list)
+    for r in scorable:
+        task = tasks_by_id.get(r["task_id"])
+        if task is not None:
+            per_family_correct[task.family].append(r.get("correct_value"))
+    family_planned: dict = defaultdict(int)
+    for task in tasks_by_id.values():
+        if task.expected is not None:
+            family_planned[task.family] += 1
     per_family = {
         fam: {
             "n": len(vs),
+            "n_tasks": family_planned.get(fam, len(vs)),
+            "correct": sum(vs),
             "accuracy": (sum(vs) / len(vs)) if vs else None,
+            "all_task_accuracy": (
+                sum(vs) / family_planned[fam] if family_planned.get(fam) else None
+            ),
         }
         for fam, vs in per_family_correct.items()
     }
-
-    # majority-class accuracy: for each task, what's the most-common expected label in its family?
-    family_expected: dict[str, list[str]] = defaultdict(list)
-    for tid, t in tasks_by_id.items():
-        if t.expected is not None:
-            family_expected[t.family].append(t.expected)
-    majority_label: dict[str, str] = {}
-    for fam, labels in family_expected.items():
-        counts: dict[str, int] = defaultdict(int)
-        for lab in labels:
-            counts[lab] += 1
-        majority_label[fam] = max(counts.items(), key=lambda kv: kv[1])[0] if counts else ""
-    mc_total = mc_n = 0
-    for r in results:
-        t = tasks_by_id.get(r["task_id"])
-        if t is None or t.expected is None:
-            continue
-        mc_total += 1
-        if r.get("valid") and argmax_like(r.get("probs", {}), majority_label.get(t.family, "")):
-            mc_n += 1
-    mc_acc = (mc_n / mc_total) if mc_total else None
 
     # Brier / ECE / MAE
     briers = [
@@ -199,58 +331,55 @@ def aggregate(results: list[dict], tasks_by_id: dict) -> dict:
 
     ece = ece_top_label(ece_pairs) if ece_pairs else {"ece": None, "n": 0, "bins": []}
 
-    # Latency — populated by runner, attached to each result if available.
-    latencies = [r.get("latency_s") for r in results if r.get("latency_s") is not None]
+    # Latency — populated by runner. Only requests the adapter answered count:
+    # a refused connection or an unattempted task has no model latency, and a
+    # refused connection is fast in exactly the wrong way.
+    latencies = [r.get("latency_s") for r in results
+                 if r.get("latency_s") is not None and r.get("status") not in ("error", "unattempted")]
     lat = latency_summary(latencies)
 
-    # Cost — populated by runner. Coerce defensively so a stray string from
-    # an older run can't break float arithmetic.
-    def _coerce_cost(v):
-        if v is None:
-            return 0.0
-        try:
-            return float(v)
-        except (TypeError, ValueError):
-            return 0.0
-    cost_total = sum(_coerce_cost(r.get("cost_usd")) for r in results)
+    # Cost — populated by runner. A row without a price is unknown, not free:
+    # only a row that was never attempted is a known zero. The total adds up
+    # what is known and says how many rows it does not cover.
+    costs = [
+        0.0 if r.get("status") == "unattempted" else _cost_or_none(r.get("cost_usd"))
+        for r in results
+    ]
+    known = [c for c in costs if c is not None]
+    summary.update({
+        "cost_usd_total": sum(known) if known else None,
+        "cost_unknown_rows": len(costs) - len(known),
+        "cost_usd_complete": len(known) == len(costs),
+    })
 
     # Paraphrase consistency.
     res_by_id = {r["task_id"]: r for r in results}
     para = paraphrase_consistency(res_by_id, tasks_by_id)
 
-    return {
-        "n_tasks": n_tasks,
-        "n_scorable": n_scorable,
-        "schema_validity": (n_valid / n_tasks) if n_tasks else None,
-        "schema_validity_strict": (n_strict / n_tasks) if n_tasks else None,
-        "accuracy": accuracy,
-        "majority_class_accuracy": mc_acc,
+    summary.update({
         "brier": (sum(briers) / len(briers)) if briers else None,
         "ece": ece["ece"],
         "ece_bins": ece["bins"],
         "ordinal_mae": ordinal_mae(mae_pairs),
         "p50_s": lat["p50_s"],
         "p95_s": lat["p95_s"],
-        "cost_usd_total": cost_total if cost_total else None,
         "paraphrase_consistency": para,
         "per_family": per_family,
-    }
-
-
-def argmax_like(probs: dict, label: str) -> bool:
-    """Helper: True if `label` has the highest prob. Used for majority-class baseline."""
-    if not probs or not label:
-        return False
-    top = max(probs.values())
-    return probs.get(label, -1.0) >= top and probs.get(label, 0.0) == top
+    })
+    return summary
 
 
 # ──────────────────────────────────────────────────────────────────────
-# JevBench Score — composite (v1.3 style) per upstream JevBench README
+# Teaching composite — a local simplification that borrows the axis
+# formulas of upstream JevBench v1.3.0 (four-axis geometric mean with a
+# low-Intelligence penalty). It is NOT the official score: upstream also
+# corrects its chance baseline per stratum, fits calibration against a
+# target distribution and combines p50 with p95 for speed, and v1.4.0
+# moved to a harmonic mean with speed and cost penalties. Without the
+# sealed items the public 231 tasks cannot reproduce the leaderboard.
 # ──────────────────────────────────────────────────────────────────────
 #
-#   JevBench Score = geometric_mean( Intelligence, Calibration, Speed, Cost )
-#   each axis in 0-100, then a soft-weight penalty for low Intelligence:
+#   Score = geometric_mean( Intelligence, Calibration, Speed, Cost )
 #     when Intelligence < 50, multiply the score by (Intelligence / 50)².
 #
 # Axis definitions:
@@ -260,12 +389,13 @@ def argmax_like(probs: dict, label: str) -> bool:
 #   Calibration   — derived from ECE:  100 - 100 * ECE
 #                   (ECE is in [0,1]; this maps ECE=0 → 100, ECE≥1 → 0).
 #   Speed         — log10 scale on p50: 100 - 20 * log10(s / 0.1s)
-#                   → 0.1s = 100, 1s = 80, 10s = 0 (clamped at 0).
+#                   → 0.1s = 100, 1s = 80, 10s = 60, 100s = 40 (clamped at 0).
 #   Cost          — log10 scale on $/1k decisions:
-#                   100 - 30 * log10($ / $0.001), clamped at 0
-#                   → $0.001 = 100, $0.01 = 70, $0.10 = 40, $1 = 10.
+#                   100 - 30 * log10($ / $0.001), clamped at 0 and 100
+#                   → $0 = 100, $0.001 = 100, $0.01 = 70, $0.10 = 40, $1 = 10.
 #
-# A null on any axis yields a null composite (no synthesis).
+# A null on any axis yields a null composite (no synthesis). An unpriced
+# route has a null Cost axis; a self-hosted route priced at $0 has Cost = 100.
 
 def _clip(v, lo, hi):
     if v is None:
@@ -292,16 +422,20 @@ def speed_score(p50_s: float | None) -> float | None:
 
 
 def cost_score(cost_per_1k_decisions_usd: float | None) -> float | None:
-    if cost_per_1k_decisions_usd is None or cost_per_1k_decisions_usd <= 0:
+    if cost_per_1k_decisions_usd is None:
         return None
+    if cost_per_1k_decisions_usd <= 0:
+        return 100.0
     return _clip(100.0 - 30.0 * math.log10(float(cost_per_1k_decisions_usd) / 0.001), 0.0, 100.0)
 
 
-def geometric_mean(values: list[float]) -> float | None:
-    vs = [v for v in values if v is not None]
-    if not vs or any(v <= 0 for v in vs):
+def geometric_mean(values: list) -> float | None:
+    """Geometric mean of axis scores; any missing axis makes the result missing."""
+    if not values or any(v is None for v in values):
         return None
-    return (math.prod(vs)) ** (1.0 / len(vs))
+    if any(v <= 0 for v in values):
+        return 0.0
+    return (math.prod(values)) ** (1.0 / len(values))
 
 
 def jevbench_score(
@@ -314,11 +448,12 @@ def jevbench_score(
     cost_usd_total: float | None,
     n_tasks: int,
 ) -> dict:
-    """Compute the 4-axis JevBench Score and a single composite in 0-100.
+    """Compute the four axis scores and the teaching composite in 0-100.
 
     Inputs come straight from the public summary. Returns a dict with
     axes + composite + the chance / cost-per-1k / low-Intelligence flag.
-    A null axis propagates as null in the composite (no synthesis).
+    A null axis propagates as null in the composite (no synthesis); the
+    axes that do exist are still reported for diagnosis.
     """
     chance = (1.0 / label_set_size_max) if label_set_size_max > 1 else None
     intel = intelligence_score(accuracy, chance)
@@ -337,6 +472,7 @@ def jevbench_score(
         "speed": spd,
         "cost": cst,
     }
+    missing = [name for name, value in axes.items() if value is None]
     composite = geometric_mean(list(axes.values()))
     penalty_applied = False
     if composite is not None and intel is not None and intel < 50.0:
@@ -345,10 +481,12 @@ def jevbench_score(
 
     return {
         "axes": axes,
+        "axes_missing": missing,
         "chance_baseline": chance,
         "cost_usd_per_1k": cost_per_1k,
         "intelligence_penalty_applied": penalty_applied,
         "n_scorable": n_scorable,
         "label_set_size_max": label_set_size_max,
         "score": composite,
+        "basis": "teaching_simplification_reference_v1.3.0",
     }

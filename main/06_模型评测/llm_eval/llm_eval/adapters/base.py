@@ -87,3 +87,17 @@ def build_decision_prompt(task) -> dict:
         "labels": list(task.labels),
         "state": dict(task.state),
     }
+
+
+def byte_envelope(n_bytes: int) -> int:
+    """Token bound for a serialized request of `n_bytes` UTF-8 bytes.
+
+    An envelope, not a proof. Across 472 billed System One requests of the
+    public task bank (three runs), input tokens ran up to request bytes + 85
+    and 1.32 x request bytes: short requests carry framing the request text
+    does not show. 2 x bytes + 256 is above both, at no less than 2.2x the
+    billed count. A real charge above the reservation still halts the run, so
+    a tokenizer outside this envelope stops the run instead of overspending
+    the cap.
+    """
+    return 2 * int(n_bytes) + 256

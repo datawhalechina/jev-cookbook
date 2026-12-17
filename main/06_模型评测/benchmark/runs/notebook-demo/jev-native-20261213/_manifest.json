@@ -1,0 +1,15 @@
+{
+  "run_id": "jev-native-20261213",
+  "started_at": 1797169991.1312883,
+  "tasks_path": "F:\\workspace\\jev\\jev-cookbook\\main\\06_模型评测\\benchmark\\tasks\\public_all.jsonl",
+  "dataset_hash": "2df33ff03b9d42468bc36b062fdcbedd8c14d75c9119aba60580de6507b0daa7",
+  "n_tasks": 231,
+  "runners": [
+    {
+      "name": "jev",
+      "dir": "runs\\notebook-demo\\jev-native-20261213\\jev",
+      "status": "skipped_already_done"
+    }
+  ],
+  "finished_at": 1797169991.1462948
+}

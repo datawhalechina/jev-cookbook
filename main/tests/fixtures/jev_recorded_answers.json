@@ -1,0 +1,122 @@
+{
+  "source": "Jev 服务端原始答案与计费输入 token 数，2026-12-13 实测（模型 jev-1.14.0）；不含请求文本与认证信息。这些答案对应的是修复前的请求，这里只用它们校验答案解码与预留额上界",
+  "requested_model": "jev-latest",
+  "baseline_commit": "5baa4229166c",
+  "dataset_hash": "2df33ff03b9d42468bc36b062fdcbedd8c14d75c9119aba60580de6507b0daa7",
+  "recorded_correct": {
+    "as_adapter": 203,
+    "native_same_response": 201
+  },
+  "answers": {
+    "easy-intent-00": {
+      "model": "jev-1.14.0",
+      "raw_answer": {
+        "type": "choice",
+        "choice": "track_order",
+        "confidence": 1.0,
+        "probabilities": {
+          "billing_question": 0.0,
+          "cancel_order": 0.0,
+          "change_address": 0.0,
+          "report_damage": 0.0,
+          "track_order": 1.0
+        }
+      },
+      "input_tokens": 410
+    },
+    "easy-fact-00": {
+      "model": "jev-1.14.0",
+      "raw_answer": {
+        "type": "noul",
+        "noul": 0.99
+      },
+      "input_tokens": 307
+    },
+    "original-ordinal-01-0": {
+      "model": "jev-1.14.0",
+      "raw_answer": {
+        "type": "score",
+        "score": 0.76,
+        "confidence": 0.66,
+        "legend": {
+          "0": "0",
+          "1": "1",
+          "2": "2",
+          "3": "3"
+        },
+        "probabilities": {
+          "0": 0.29,
+          "1": 0.66,
+          "2": 0.05,
+          "3": 0.0
+        }
+      },
+      "input_tokens": 328
+    },
+    "hard-opus-a-temporal_numeric-12": {
+      "model": "jev-1.14.0",
+      "raw_answer": {
+        "type": "score",
+        "score": 1.4,
+        "confidence": 0.0,
+        "legend": {
+          "0": "0",
+          "1": "1",
+          "2": "2",
+          "3": "3"
+        },
+        "probabilities": {
+          "0": 0.31,
+          "1": 0.22,
+          "2": 0.23,
+          "3": 0.24
+        }
+      },
+      "input_tokens": 830
+    },
+    "hard-opus-b-multi_hop-05": {
+      "model": "jev-1.14.0",
+      "raw_answer": {
+        "type": "score",
+        "score": 1.54,
+        "confidence": 0.3,
+        "legend": {
+          "0": "0",
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4"
+        },
+        "probabilities": {
+          "0": 0.16,
+          "1": 0.54,
+          "2": 0.06,
+          "3": 0.1,
+          "4": 0.14
+        }
+      },
+      "input_tokens": 2787
+    },
+    "hard-opus-c-long_policy-05": {
+      "model": "jev-1.14.0",
+      "raw_answer": {
+        "type": "score",
+        "score": 1.72,
+        "confidence": 0.0,
+        "legend": {
+          "0": "0",
+          "1": "1",
+          "2": "2",
+          "3": "3"
+        },
+        "probabilities": {
+          "0": 0.25,
+          "1": 0.17,
+          "2": 0.17,
+          "3": 0.41
+        }
+      },
+      "input_tokens": 3517
+    }
+  }
+}

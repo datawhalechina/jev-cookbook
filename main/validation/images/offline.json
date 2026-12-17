@@ -1,12 +1,12 @@
 {
   "status": "offline_verified_live_pending",
-  "notebook": "validation/images/06_图像输入.offline.ipynb",
-  "markdown_cells": 38,
-  "code_cells": 26,
+  "notebook": "validation\\images\\06_图像输入.offline.ipynb",
+  "markdown_cells": 39,
+  "code_cells": 27,
   "max_code_lines": 27,
   "kind": "jev_images_execution_audit",
   "run_mode": "offline",
-  "finished_at_utc": "2026-10-17T05:40:49.882687+00:00",
+  "finished_at_utc": "2026-12-14T06:39:46.784228+00:00",
   "requested_model": "jev-1.14.0",
   "sdk_version": "0.7.5",
   "manifest_version": "2026-10-17-v1",
@@ -138,7 +138,7 @@
     {
       "label": "cafe_selfie",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.510727+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.006470+00:00",
       "state": {
         "photo": {
           "image": {
@@ -195,7 +195,7 @@
     {
       "label": "overtime_night",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.510852+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.006470+00:00",
       "state": {
         "photo": {
           "image": {
@@ -252,7 +252,7 @@
     {
       "label": "brunch_table",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.510884+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.006470+00:00",
       "state": {
         "photo": {
           "image": {
@@ -309,7 +309,7 @@
     {
       "label": "sunset_chairs",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.510906+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.007472+00:00",
       "state": {
         "photo": {
           "image": {
@@ -366,7 +366,7 @@
     {
       "label": "reference_same",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.548247+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.082839+00:00",
       "state": {
         "photo": {
           "image": {
@@ -414,7 +414,7 @@
     {
       "label": "reference_different",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.563769+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.120842+00:00",
       "state": {
         "photo": {
           "image": {
@@ -462,7 +462,7 @@
     {
       "label": "sticker_known",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.701943+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.343990+00:00",
       "state": {
         "photo": {
           "image": {
@@ -560,7 +560,7 @@
     {
       "label": "sticker_none",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.702852+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.345990+00:00",
       "state": {
         "photo": {
           "image": {
@@ -658,7 +658,7 @@
     {
       "label": "light_dim",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.765094+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.507640+00:00",
       "state": {
         "photo": {
           "image": {
@@ -694,7 +694,7 @@
     {
       "label": "light_original",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.800760+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.590897+00:00",
       "state": {
         "photo": {
           "image": {
@@ -730,7 +730,7 @@
     {
       "label": "light_bright",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.834653+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.685999+00:00",
       "state": {
         "photo": {
           "image": {
@@ -766,7 +766,7 @@
     {
       "label": "ended_closed",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.853593+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.720861+00:00",
       "state": {
         "frames": [
           {
@@ -857,7 +857,7 @@
     {
       "label": "ended_open",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.857049+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.729991+00:00",
       "state": {
         "frames": [
           {
@@ -948,7 +948,7 @@
     {
       "label": "cost_shared",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.863121+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.742749+00:00",
       "state": {
         "photo": {
           "image": {
@@ -1005,7 +1005,7 @@
     {
       "label": "cost_duplicate",
       "source": "offline",
-      "started_at_utc": "2026-10-17T05:40:49.863189+00:00",
+      "started_at_utc": "2026-12-14T06:39:46.742749+00:00",
       "state": {},
       "questions": {
         "face": {

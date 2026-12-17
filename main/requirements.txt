@@ -1,4 +1,4 @@
-# 《TypeSafe 架构模式实验》运行依赖（要求 Python >= 3.10）
+# 教程 Notebook 运行依赖（要求 Python >= 3.10）；精确版本范围见 generators/constraints-foundations.txt
 typesafe-sdk>=0.7
 Pillow>=10
 jupyterlab>=4.0

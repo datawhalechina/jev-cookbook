@@ -15,7 +15,8 @@
 
 环境变量：
 - TYPESAFE_API_KEY   console.typesafe.ai 获取。不设则页面自动降级为本地模拟引擎。
-- STEPFUN_API_KEY    platform.stepfun.com 获取。不设则用文件内 DEFAULT_STEPFUN_KEY。
+- STEPFUN_API_KEY    platform.stepfun.com 获取。不设则语音识别、复合指令拆分与常识问答不可用，
+                     对应接口返回 503 与原因说明；文字指令不受影响。
 - STEPFUN_ASR_MODEL  默认 stepaudio-2.5-asr（实测比 stepaudio-3-asr-max 快约 0.1s）。
 - STEPFUN_CHAT_MODEL 默认 step-1o-turbo-vision（无推理开销，拆指令最快）。
 """
@@ -26,6 +27,7 @@ import http.client
 import json
 import os
 import ssl
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -106,6 +108,7 @@ class Handler(BaseHTTPRequestHandler):
                 "jev": bool(jev_key),
                 "asr": bool(stepfun_key),
                 "chat": bool(stepfun_key),
+                "pid": os.getpid(),   # 启动它的程序据此判断这台服务是不是自己起的
                 "asr_model": asr_model,
                 "chat_model": chat_model,
                 "answer_model": answer_model,
@@ -164,6 +167,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _proxy_asr(self) -> None:
         payload = self._read_json_body()
+        if not stepfun_key:
+            self._send_json({"error": "未设置 STEPFUN_API_KEY，语音识别不可用；文字指令不受影响"}, 503)
+            return
         audio_b64 = payload.get("audio_b64") or ""
         if not audio_b64:
             self._send_json({"error": "audio_b64 缺失"}, 400)
@@ -220,6 +226,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def _proxy_chat(self) -> None:
         payload = self._read_json_body()
+        if not stepfun_key:
+            self._send_json({"ok": False, "status": 0,
+                             "error": "未设置 STEPFUN_API_KEY，复合指令拆分与常识问答不可用"}, 503)
+            return
         messages = payload.get("messages")
         if not isinstance(messages, list) or not messages:
             self._send_json({"error": "messages 缺失"}, 400)
@@ -275,6 +285,19 @@ def make_selfsigned_cert(cert_dir: Path) -> tuple[Path, Path]:
     return cert, key
 
 
+def lan_ip() -> str:
+    """本机在局域网里的地址。UDP connect 只让系统选出口网卡，不向外发包，离线也能得到结果。"""
+    import socket
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.connect(("8.8.8.8", 80))
+        return sock.getsockname()[0]
+    except OSError:
+        return ""
+    finally:
+        sock.close()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="智能家居 3D 演练场本地服务")
     parser.add_argument("--port", type=int, default=8810)
@@ -284,6 +307,12 @@ def main() -> None:
                         help="启用 HTTPS（openssl 自签证书）。局域网设备测语音输入时必须用，"
                              "浏览器里对证书警告点「高级 → 继续前往」即可")
     args = parser.parse_args()
+
+    # 启动日志里有中文和符号。Windows 上标准输出被重定向到文件或管道时默认不是 UTF-8，
+    # 不先统一编码的话，下面第一行带符号的 print 就会让服务在开始监听前退出。
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
 
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     scheme = "http"
@@ -297,12 +326,7 @@ def main() -> None:
     url = f"{scheme}://{host_disp}:{args.port}"
     print(f"智能家居演练场: {url}")
     if args.host == "0.0.0.0":
-        import subprocess as _sp
-        try:
-            lan = _sp.run(["ipconfig", "getifaddr", "en0"], capture_output=True, text=True).stdout.strip() \
-                or _sp.run(["ipconfig", "getifaddr", "en1"], capture_output=True, text=True).stdout.strip()
-        except Exception:
-            lan = ""
+        lan = lan_ip()
         if lan:
             print(f"  局域网: {scheme}://{lan}:{args.port}")
     print(f"  Jev   真实调用: {'✅ 已配置 TYPESAFE_API_KEY' if jev_key else '⚠️ 未配置 → 页面自动用本地模拟引擎'}")

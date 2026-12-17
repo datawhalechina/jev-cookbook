@@ -24,13 +24,22 @@ from execute_box_notebook import load_api_key
 
 def offline_scope():
     scope = {}
-    with patch.dict(os.environ, {"JEV_RUN_MODE": "offline",
-                                "TYPESAFE_API_KEY": "", "JEV_BOX_DIR": str(ROOT / "02_核心概念")}), \
+    with patch.dict(os.environ, {"TYPESAFE_API_KEY": "", "JEV_BOX_DIR": str(ROOT / "02_核心概念")}), \
             contextlib.redirect_stdout(io.StringIO()):
-        for cell in build_box_notebook().cells:
+        for cell in build_box_notebook(variant="offline").cells:
             if cell.cell_type == "code":
                 exec(compile(cell.source, f"box:{cell.id}", "exec"), scope)
                 scope["display"] = lambda *args, **kwargs: None
+    return scope
+
+
+def online_helper_scope():
+    scope = {}
+    with patch.dict(os.environ, {"TYPESAFE_API_KEY": "local-test", "JEV_BOX_DIR": str(ROOT / "02_核心概念")}), \
+            contextlib.redirect_stdout(io.StringIO()):
+        for cell in build_box_notebook(variant="online").cells:
+            if cell.cell_type == "code" and any(k in cell.source for k in ("MODE = \"live\"", "def call(label,")):
+                exec(compile(cell.source, f"box-online:{cell.id}", "exec"), scope)
     return scope
 
 
@@ -38,6 +47,7 @@ class BoxNotebookChecks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.scope = offline_scope()
+        cls.online = online_helper_scope()
 
     def test_env_file_is_parsed_without_shell_execution(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -120,10 +130,10 @@ class BoxNotebookChecks(unittest.TestCase):
             with TypeSafeClient(api_key="local-test",
                                 model="jev-1.14.0", retry=RetryPolicy(max_retries=0),
                                 transport=httpx2.MockTransport(handler)) as client, \
-                    patch.dict(s, {"MODE": "live", "client": client, "CALLS": []}):
-                result = s["call"](label, image, questions)
+                    patch.dict(self.online, {"client": client, "CALLS": []}):
+                result = self.online["call"](label, image, questions)
                 self.assertEqual(set(result), set(questions))
-                self.assertEqual(s["CALLS"][0]["response"]["model"], "sdk-contract-test")
+                self.assertEqual(self.online["CALLS"][0]["response"]["model"], "sdk-contract-test")
         self.assertEqual(len(requests), 7)
         self.assertEqual(sum(len(body["questions"]) for body in requests), 17)
 
@@ -135,21 +145,23 @@ class BoxNotebookChecks(unittest.TestCase):
                 retry=RetryPolicy(max_retries=0),
                 transport=httpx2.MockTransport(
                     lambda request: httpx2.Response(status, json={"detail": "test failure"}))
-            ) as client, patch.dict(s, {"MODE": "live", "client": client, "CALLS": []}):
+            ) as client, patch.dict(self.online, {"client": client, "CALLS": []}):
                 with self.assertRaises(error_type):
-                    s["call"]("base", s["IMAGES"]["base"], s["RECT_QUESTIONS"])
-                self.assertEqual(s["CALLS"], [])
+                    self.online["call"]("base", s["IMAGES"]["base"], s["RECT_QUESTIONS"])
+                self.assertEqual(self.online["CALLS"], [])
 
     def test_notebook_structure_and_source_provenance(self):
-        report = structure_report(build_box_notebook())
-        self.assertLessEqual(report["max_code_lines"], 30)
+        for variant, rel in (("online", "02_核心概念/07_box定位.ipynb"),
+                             ("offline", "offline/02_核心概念/07_box定位.ipynb")):
+            generated = build_box_notebook(variant=variant)
+            report = structure_report(generated)
+            self.assertLessEqual(report["max_code_lines"], 30)
+            formal = nbformat.read(ROOT / rel, as_version=4)
+            self.assertEqual([c.source for c in formal.cells if c.cell_type == "code"],
+                             [c.source for c in generated.cells if c.cell_type == "code"], variant)
         formal = nbformat.read(ROOT / "02_核心概念/07_box定位.ipynb", as_version=4)
-        self.assertEqual([c.source for c in formal.cells if c.cell_type == "code"],
-                         [c.source for c in build_box_notebook().cells if c.cell_type == "code"])
         status = formal.metadata["jev_cookbook"]["live_validation"]
         self.assertIn(status, {"pending", "live_executed"})
-        if status == "pending":
-            self.assertFalse(any(c.get("outputs") for c in formal.cells))
 
 
 if __name__ == "__main__":

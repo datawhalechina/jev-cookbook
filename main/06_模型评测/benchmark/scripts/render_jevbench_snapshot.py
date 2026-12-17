@@ -65,10 +65,11 @@ def text(x, y, value, size=16, color=INK, weight=400, anchor="start"):
     )
 
 
-def rect(x, y, width, height, fill, radius=0, stroke="none", stroke_width=1):
+def rect(x, y, width, height, fill, radius=0, stroke="none", stroke_width=1, dash=None):
+    extra = f' stroke-dasharray="{dash}"' if dash else ""
     return (
         f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="{radius}" '
-        f'fill="{fill}" stroke="{stroke}" stroke-width="{stroke_width}"/>'
+        f'fill="{fill}" stroke="{stroke}" stroke-width="{stroke_width}"{extra}/>'
     )
 
 
@@ -104,17 +105,18 @@ def panel(parts, x, y, width, height, title, subtitle):
 
 def end(parts, path):
     parts.append("</svg>")
-    Path(path).write_text("\n".join(parts) + "\n", encoding="utf-8")
+    Path(path).write_text("\n".join(parts) + "\n", encoding="utf-8", newline="\n")
 
 
-def axis(parts, x, y, width, ticks, maximum, suffix=""):
+def axis(parts, x, y, width, ticks, maximum, suffix="", prefix=""):
     for value in ticks:
         px = x + width * value / maximum
         parts.append(line(px, y - 5, px, y, GRID, 1))
-        parts.append(text(px, y + 18, f"{value:g}{suffix}", 11, MUTED, anchor="middle"))
+        parts.append(text(px, y + 18, f"{prefix}{value:g}{suffix}", 11, MUTED, anchor="middle"))
 
 
 def render_dashboard(models):
+    """First panel counts every planned task (correct output and coverage); scores come after it."""
     width, height = 1500, 970
     parts = start(
         width,
@@ -124,67 +126,73 @@ def render_dashboard(models):
     )
     x1, x2, panel_w = 58, 766, 676
     y1, y2, panel_h = 132, 520, 356
-
-    panel(parts, x1, y1, panel_w, panel_h, "Conditional accuracy", "Only scorable responses · label includes n")
-    bar_x, bar_w = x1 + 208, 300
     row_y = [y1 + 117 + 39 * i for i in range(5)]
-    for model, cy in zip(models, row_y):
-        name = model["display_name"]
-        value = model["conditional_accuracy"] or 0
-        parts.append(text(x1 + 22, cy, name, 14, INK, 600))
-        parts.append(rect(bar_x, cy - 8, bar_w, 16, PALE, 8))
-        parts.append(rect(bar_x, cy - 8, bar_w * value, 16, TEAL, 8))
-        parts.append(text(x1 + 530, cy, f"{value * 100:.1f}%  (n={model['n_valid']})", 13, INK, 600))
-    axis(parts, bar_x, y1 + 326, bar_w, [0, 50, 100], 100, "%")
+    row_y_bottom = [y2 + 117 + 39 * i for i in range(5)]
 
-    panel(parts, x2, y1, panel_w, panel_h, "Task outcomes", "Counts out of 231 rows · valid / failed / not attempted")
+    segments = [("correct", "Correct", TEAL), ("wrong", "Valid but wrong", AMBER),
+                ("failed", "Error / invalid", CORAL), ("unattempted", "Not attempted", GRAY)]
+    panel(parts, x1, y1, panel_w, panel_h, "Correct answers out of 231 planned tasks",
+          "Correct / all planned tasks · segments show where the other tasks went")
     legend_y = y1 + 91
-    for i, (label, color) in enumerate([("Valid", TEAL), ("Error / invalid", CORAL), ("Not attempted", GRAY)]):
-        lx = x2 + 27 + i * 188
+    for i, (_, label, color) in enumerate(segments):
+        lx = x1 + 27 + i * 160
         parts.append(rect(lx, legend_y - 7, 14, 14, color, 4))
         parts.append(text(lx + 22, legend_y, label, 12, MUTED))
-    stack_x, stack_w = x2 + 185, 300
+    stack_x, stack_w = x1 + 208, 300
     for model, cy in zip(models, row_y):
         counts = model["status_counts"]
-        valid = counts.get("ok", 0)
-        failed = counts.get("error", 0) + counts.get("invalid", 0)
-        unattempted = counts.get("unattempted", 0)
-        parts.append(text(x2 + 22, cy, model["display_name"], 14, INK, 600))
+        values = [model["n_correct"], model["n_valid"] - model["n_correct"],
+                  counts.get("error", 0) + counts.get("invalid", 0), counts.get("unattempted", 0)]
+        parts.append(text(x1 + 22, cy, model["display_name"], 14, INK, 600))
         parts.append(rect(stack_x, cy - 9, stack_w, 18, PALE, 8))
         wx = 0
-        for count, color in [(valid, TEAL), (failed, CORAL), (unattempted, GRAY)]:
+        for count, (_, _, color) in zip(values, segments):
             segment = stack_w * count / model["n_tasks"]
             if segment > 0:
                 parts.append(rect(stack_x + wx, cy - 9, segment, 18, color, 0))
             wx += segment
-        parts.append(text(x2 + 500, cy, f"{valid} / {model['n_tasks']} valid", 12, INK, 600))
-    axis(parts, stack_x, y1 + 326, stack_w, [0, 50, 100], 100, "%")
+        parts.append(text(x1 + 530, cy, f"{model['n_correct']} / {model['n_tasks']} correct", 12, INK, 600))
+    axis(parts, stack_x, y1 + 326, stack_w, [0, 50, 100, 150, 200], 231)
+
+    panel(parts, x2, y1, panel_w, panel_h, "Conditional accuracy", "Only scorable responses · label includes n")
+    bar_x, bar_w = x2 + 208, 300
+    for model, cy in zip(models, row_y):
+        value = model["conditional_accuracy"] or 0
+        parts.append(text(x2 + 22, cy, model["display_name"], 14, INK, 600))
+        parts.append(rect(bar_x, cy - 8, bar_w, 16, PALE, 8))
+        parts.append(rect(bar_x, cy - 8, bar_w * value, 16, TEAL, 8))
+        parts.append(text(x2 + 530, cy, f"{value * 100:.1f}%  (n={model['n_valid']})", 13, INK, 600))
+    axis(parts, bar_x, y1 + 326, bar_w, [0, 50, 100], 100, "%")
 
     panel(parts, x1, y2, panel_w, panel_h, "Observed latency", "Line spans p50 → p95 · attempted rows with latency")
     time_x, time_w = x1 + 208, 300
-    for model, cy in zip(models, [y2 + 117 + 39 * i for i in range(5)]):
-        name = model["display_name"]
+    legend_y = y2 + 91
+    parts.append(circle(x1 + 34, legend_y, 7, TEAL, CARD, 2))
+    parts.append(text(x1 + 50, legend_y, "p50 (median)", 12, MUTED))
+    parts.append(circle(x1 + 194, legend_y, 5, CARD, TEAL_DARK, 2))
+    parts.append(text(x1 + 208, legend_y, "p95", 12, MUTED))
+    for model, cy in zip(models, row_y_bottom):
         p50, p95 = model["p50_s"] or 0, model["p95_s"] or 0
-        parts.append(text(x1 + 22, cy, name, 14, INK, 600))
+        parts.append(text(x1 + 22, cy, model["display_name"], 14, INK, 600))
         parts.append(line(time_x, cy, time_x + time_w, cy, PALE, 7))
-        parts.append(line(time_x, cy, time_x + time_w * p95 / 16, cy, "#AABAB7", 5))
+        parts.append(line(time_x + time_w * p50 / 16, cy, time_x + time_w * p95 / 16, cy, "#AABAB7", 5))
         parts.append(circle(time_x + time_w * p50 / 16, cy, 7, TEAL, CARD, 2))
         parts.append(circle(time_x + time_w * p95 / 16, cy, 5, CARD, TEAL_DARK, 2))
         parts.append(text(x1 + 530, cy, f"{p50:.2f} / {p95:.2f}s", 13, INK, 600))
     axis(parts, time_x, y2 + 326, time_w, [0, 4, 8, 12, 16], 16, "s")
 
-    cost_models = models
-    panel(parts, x2, y2, panel_w, panel_h, "Observed cost per 1,000 valid answers", "Recorded spend / valid responses × 1,000 · partial-run snapshot")
+    panel(parts, x2, y2, panel_w, panel_h, "Observed cost per 1,000 valid answers",
+          "Recorded spend / valid responses × 1,000 · partial-run snapshot")
     cost_x, cost_w = x2 + 208, 300
-    for model, cy in zip(cost_models, [y2 + 117 + 39 * i for i in range(5)]):
+    for model, cy in zip(models, row_y_bottom):
         cost = (model["observed_cost_per_valid_usd"] or 0) * 1000
         parts.append(text(x2 + 22, cy, model["display_name"], 14, INK, 600))
         parts.append(rect(cost_x, cy - 8, cost_w, 16, PALE, 8))
         parts.append(rect(cost_x, cy - 8, cost_w * min(cost / 0.42, 1), 16, TEAL, 8))
         parts.append(text(x2 + 530, cy, f"${cost:.2f}", 13, INK, 600))
-    axis(parts, cost_x, y2 + 326, cost_w, [0, 0.1, 0.2, 0.3, 0.4], 0.42, "")
+    axis(parts, cost_x, y2 + 326, cost_w, [0, 0.1, 0.2, 0.3, 0.4], 0.42, prefix="$")
 
-    parts.append(text(60, 915, "Accuracy excludes invalid / missing answers; valid rate uses all 231 tasks.", 13, MUTED))
+    parts.append(text(60, 915, "Correct output divides by all 231 planned tasks; conditional accuracy counts scorable responses only.", 13, MUTED))
     parts.append(text(60, 939, "Latency and cost are observed in incomplete runs, not steady-state estimates.", 13, MUTED))
     end(parts, FIGURES / "dashboard.svg")
 
@@ -195,8 +203,8 @@ def render_composite(models):
     parts = start(
         width,
         height,
-        "JevBench-style composite | uploaded summaries",
-        "Four-axis formula output · values are provisional because valid-response counts differ",
+        "Provisional composite | uploaded summaries",
+        "Formula output on incomplete runs · bars are muted because valid-response counts differ; not a ranking",
     )
     x, bar_w = 330, 780
     top, gap = 205, 82
@@ -209,8 +217,8 @@ def render_composite(models):
         score = model["jevbench_score"] or 0
         parts.append(text(76, cy, model["display_name"], 18, INK, 600))
         parts.append(rect(x, cy - 18, bar_w, 36, PALE, 18))
-        parts.append(rect(x, cy - 18, bar_w * score / 100, 36, TEAL, 18))
-        parts.append(text(x + bar_w * score / 100 + 16, cy, f"{score:.1f}", 17, TEAL_DARK, 700))
+        parts.append(rect(x, cy - 18, bar_w * score / 100, 36, GRAY, 18, MUTED, 1, "6 4"))
+        parts.append(text(x + bar_w * score / 100 + 16, cy, f"{score:.1f}", 17, MUTED, 700))
         parts.append(text(1260, cy, f"valid {model['n_valid']} / 231", 14, MUTED, 600))
     parts.append(rect(58, 650, 1334, 72, "#FFF4E7", 14, "#F0D2A8", 1))
     parts.append(text(82, 676, "Read as a snapshot diagnostic, not a final model ranking.", 15, INK, 700))

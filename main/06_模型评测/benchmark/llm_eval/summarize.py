@@ -14,11 +14,20 @@ from .task import Task
 # Whitelist of fields allowed in the public summary. Anything else is dropped.
 _PUBLIC_FIELDS = {
     "n_tasks",
+    "n_results",
+    "n_unattempted",
     "n_scorable",
+    "n_scorable_planned",
+    "n_valid",
+    "n_correct",
+    "valid_coverage",
     "schema_validity",
     "schema_validity_strict",
     "accuracy",
+    "all_task_accuracy",
+    "n_unscorable_expected_none",
     "majority_class_accuracy",
+    "reference_baselines",
     "brier",
     "ece",
     "ece_bins",
@@ -26,6 +35,8 @@ _PUBLIC_FIELDS = {
     "p50_s",
     "p95_s",
     "cost_usd_total",
+    "cost_unknown_rows",
+    "cost_usd_complete",
     "paraphrase_consistency",
     "per_family",
     "per_topic",
@@ -49,27 +60,39 @@ def public_export(results: list[dict], tasks: list[Task], run_meta: dict | None 
     tasks_by_id = {t.id: t for t in tasks}
     full = aggregate(results, tasks_by_id)
     full["run_meta"] = run_meta or {}
-    # Per-topic (only the ones that appeared).
+    # Per topic. `accuracy` stays conditional on scored answers; `n_tasks` and
+    # `all_task_accuracy` keep the topic's whole planned size in view.
     per_topic: dict[str, dict] = {}
+    for task in tasks:
+        if task.topic:
+            per_topic.setdefault(task.topic, {"n": 0, "correct": 0, "n_tasks": 0})
+            if task.expected is not None:
+                per_topic[task.topic]["n_tasks"] += 1
     for r in results:
-        t = tasks_by_id.get(r["task_id"])
-        if t is None:
+        if r.get("correct_value") is None:
             continue
-        if t.topic:
-            per_topic.setdefault(t.topic, {"n": 0, "correct": 0})
-            per_topic[t.topic]["n"] += 1
-            if r.get("correct_value"):
-                per_topic[t.topic]["correct"] += 1
+        task = tasks_by_id.get(r["task_id"])
+        if task is None or not task.topic:
+            continue
+        bucket = per_topic[task.topic]
+        bucket["n"] += 1
+        bucket["correct"] += 1 if r["correct_value"] else 0
     per_topic = {
-        k: {"n": v["n"], "accuracy": (v["correct"] / v["n"]) if v["n"] else None}
-        for k, v in per_topic.items()
+        topic: {
+            "n": v["n"],
+            "correct": v["correct"],
+            "n_tasks": v["n_tasks"],
+            "accuracy": (v["correct"] / v["n"]) if v["n"] else None,
+            "all_task_accuracy": (v["correct"] / v["n_tasks"]) if v["n_tasks"] else None,
+        }
+        for topic, v in per_topic.items()
     }
     full["per_topic"] = per_topic
 
-    # JevBench composite score (4 axes → geometric mean, low-Intelligence
-    # penalty). chance baseline uses the largest label-set size observed
-    # in the dataset (most generous; conservative would use the per-task
-    # average).
+    # Teaching composite (see metrics.jevbench_score). Chance uses the largest
+    # label-set size in the dataset; the cost denominator is the planned task
+    # count, matching the chapter README, not the rows this run happened to write.
+    # A total that leaves rows unpriced is not a Cost axis.
     max_label_set = 0
     for t in tasks:
         if t.labels:
@@ -80,8 +103,8 @@ def public_export(results: list[dict], tasks: list[Task], run_meta: dict | None 
         label_set_size_max=max_label_set,
         ece=full.get("ece"),
         p50_s=full.get("p50_s"),
-        cost_usd_total=full.get("cost_usd_total"),
-        n_tasks=full.get("n_tasks") or 0,
+        cost_usd_total=full.get("cost_usd_total") if full.get("cost_usd_complete") else None,
+        n_tasks=len(tasks) or full.get("n_tasks") or 0,
     )
 
     return {k: v for k, v in full.items() if k in _PUBLIC_FIELDS}

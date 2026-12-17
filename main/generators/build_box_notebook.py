@@ -12,9 +12,91 @@ def code(source, **metadata):
     return nbf.v4.new_code_cell(source.strip(), metadata=metadata)
 
 
-def build_box_notebook():
+def build_box_notebook(variant="online"):
+    if variant not in {"online", "offline"}:
+        raise ValueError(f"variant 只能是 online 或 offline：{variant!r}")
+    is_offline = variant == "offline"
+    cover_title = "# 07 · Box 定位：给相册做一个自动特写助手" + ("（离线模拟版）" if is_offline else "")
+    cover_note = (
+        "\n\n> **离线模拟版**：本文件使用内置示例答案模拟代码与分支路径，无需配置 `TYPESAFE_API_KEY`；"
+        "示例数据不是真实模型预测。需要调用真实 API 时，请打开默认在线版 "
+        "[`../../02_核心概念/07_box定位.ipynb`](../../02_核心概念/07_box定位.ipynb)。"
+        if is_offline else ""
+    )
+    prep_md = (
+        """## 0. 准备（离线模拟版）
+
+环境需要 Python ≥ 3.10、typesafe-sdk ≥ 0.7.5、Pillow、nbformat 和 nbclient。
+本文件为离线模拟版（`MODE = "offline"`），不读取密钥、不联网；离线数据是刻意包含错误的人工示例，只检验分析代码和控制流。
+需要调用真实 API 时，请打开默认在线版 [`../../02_核心概念/07_box定位.ipynb`](../../02_核心概念/07_box定位.ipynb)。"""
+        if is_offline else
+        """## 0. 准备（默认在线版）
+
+环境需要 Python ≥ 3.10、typesafe-sdk ≥ 0.7.5、Pillow、nbformat 和 nbclient。
+在 main 目录配置环境，缺少图像依赖时运行：
+
+    .venv/bin/python -m pip install 'typesafe-sdk>=0.7.5' pillow nbformat nbclient
+
+实时运行：启动 Jupyter 前设置 `TYPESAFE_API_KEY`。
+**暂时没有密钥或网络受限？** 请直接使用专门的离线模拟版（无需密钥、可跑通全部分支）：
+[`../offline/02_核心概念/07_box定位.ipynb`](../offline/02_核心概念/07_box定位.ipynb)。
+
+密钥已保存在项目根目录 `.env` 时，可在 `main/` 目录运行：
+
+    .venv/bin/python generators/execute_box_notebook.py --mode live --env-file ../.env
+
+执行器将 `TYPESAFE_API_KEY`（或本项目已有的 `jev-key`）读入进程环境，不执行 `.env` 中的命令，也不打印密钥。"""
+    )
+    init_code = (
+        """import hashlib
+import json
+import math
+import os
+from datetime import datetime, timezone
+from importlib.metadata import version
+from io import BytesIO
+from pathlib import Path
+
+from IPython.display import Image as DisplayImage, Markdown, display
+from PIL import Image as PILImage, ImageDraw, ImageFont
+from typesafe_sdk import Box, Image, Noul, SystemOneResponse
+
+MODE = "offline"
+MODEL = "jev-1.14.0"
+client = None
+DANGER_HEADERS = {"TypeSafe-Danger-Zone-Images": "true"}
+CALLS = []
+print(f"来源={MODE}（离线模拟版，无需密钥） | 请求模型={MODEL} | SDK={version('typesafe-sdk')}")"""
+        if is_offline else
+        """import hashlib
+import json
+import math
+import os
+from datetime import datetime, timezone
+from importlib.metadata import version
+from io import BytesIO
+from pathlib import Path
+
+from IPython.display import Image as DisplayImage, Markdown, display
+from PIL import Image as PILImage, ImageDraw, ImageFont
+from typesafe_sdk import Box, Image, Noul, RetryPolicy, SystemOneResponse, TypeSafeClient
+
+MODE = "live"
+MODEL = "jev-1.14.0"
+KEY = os.environ.get("TYPESAFE_API_KEY", "")
+if not KEY:
+    raise RuntimeError(
+        "未配置 TYPESAFE_API_KEY。如暂无密钥或网络受限，请改用离线模拟版："
+        "main/offline/02_核心概念/07_box定位.ipynb"
+    )
+client = TypeSafeClient(api_key=KEY, model=MODEL, timeout=45,
+                        retry=RetryPolicy(max_retries=0))
+DANGER_HEADERS = {"TypeSafe-Danger-Zone-Images": "true"}
+CALLS = []
+print(f"来源={MODE} | 请求模型={MODEL} | SDK={version('typesafe-sdk')}")"""
+    )
     cells = [
-        md("""# 07 · Box 定位：给相册做一个自动特写助手
+        md(f"""{cover_title}{cover_note}
 
 照片里有戒指盒，能否自动裁出特写？双人合照怎样保留两个人的可见身体？目标不在图里时，程序该怎么办？
 
@@ -34,46 +116,8 @@ def build_box_notebook():
 | 扩边策略 | 固定真值，构造偏紧、偏宽、错位框 | 扩边的几何收益与代价 |
 
 图像与 Box 仍属 **dreamer-ready 实验特性**。本册提供教学探针，不宣称生产可靠性或总体准确率。"""),
-        md("""## 0. 准备：先选择运行来源
-
-环境需要 Python ≥ 3.10、typesafe-sdk ≥ 0.7.5、Pillow、nbformat 和 nbclient。
-在 main 目录配置环境，缺少图像依赖时运行：
-
-    .venv/bin/python -m pip install 'typesafe-sdk>=0.7.5' pillow nbformat nbclient
-
-实时运行：启动 Jupyter 前设置 TYPESAFE_API_KEY，JEV_RUN_MODE 默认为 live。
-密钥已保存在项目根目录 .env 时，可在 main 目录运行：
-
-    .venv/bin/python generators/execute_box_notebook.py --mode live --env-file ../.env
-
-执行器将 TYPESAFE_API_KEY（或本项目已有的 jev-key）读入进程环境，不执行 .env 中的命令，也不打印密钥。
-离线运行：启动前设置 JEV_RUN_MODE=offline。离线数据是刻意包含错误的人工示例，只检验分析代码和控制流。
-本册不会安装或升级包；缺密钥、401、400 等异常均停止实时运行，不自动换成示例答案。"""),
-        code("""import hashlib
-import json
-import math
-import os
-from datetime import datetime, timezone
-from importlib.metadata import version
-from io import BytesIO
-from pathlib import Path
-
-from IPython.display import Image as DisplayImage, Markdown, display
-from PIL import Image as PILImage, ImageDraw
-from typesafe_sdk import Box, Image, Noul, RetryPolicy, SystemOneResponse, TypeSafeClient
-
-MODE = os.environ.get("JEV_RUN_MODE", "live")
-MODEL = "jev-1.14.0"
-if MODE not in {"live", "offline"}:
-    raise ValueError("JEV_RUN_MODE 只能是 live 或 offline")
-KEY = os.environ.get("TYPESAFE_API_KEY", "")
-if MODE == "live" and not KEY:
-    raise RuntimeError("缺少 TYPESAFE_API_KEY；演示代码请显式设置 JEV_RUN_MODE=offline")
-client = (TypeSafeClient(api_key=KEY, model=MODEL, timeout=45,
-                         retry=RetryPolicy(max_retries=0)) if MODE == "live" else None)
-DANGER_HEADERS = {"TypeSafe-Danger-Zone-Images": "true"}
-CALLS = []
-print(f"来源={MODE} | 请求模型={MODEL} | SDK={version('typesafe-sdk')}")"""),
+        md(prep_md),
+        code(init_code),
         md("""### 0.1 固定数据、问题与策略
 
 受控图为 800×600 PNG；两个场景图沿用第六册的仓库素材。场景图是生成的照片风格素材，
@@ -100,11 +144,12 @@ def locate_chapter():
 CHAPTER = locate_chapter()
 ANNOTATIONS = json.loads((CHAPTER / "scenes/box_annotations.json").read_text())
 print("参考标注版本：", ANNOTATIONS["version"])"""),
-        md("""### 0.2 示例答案集中放置
+        *([
+            md("""### 0.2 示例答案集中放置
 
 下面所有小数都是人工构造的离线答案，包含“高 confidence 但框偏宽”和“目标不存在仍返回框”。
-它们不是旧版实测的替代品，也没有用于评价 Jev 的能力。实时模式完全不使用这些答案。"""),
-        code("""def demo_box(edges, confidence):
+它们不是旧版实测的替代品，也没有用于评价 Jev 的能力。"""),
+            code("""def demo_box(edges, confidence):
     return {"type": "box", "box": dict(zip(("left", "top", "right", "bottom"), edges)),
             "confidence": confidence}
 
@@ -126,22 +171,29 @@ OFFLINE = {
         "left_visible": {"type": "noul", "noul": .96},
         "right_visible": {"type": "noul", "noul": .95}},
 }"""),
+        ] if is_offline else []),
         md("""### 0.3 统一调用，并留下来源记录
 
 同一个请求可混用 Box 与 Noul；每个问题都读取同一个 state。返回一个低存在性概率不会取消同请求中的 Box 计算。
 若想在不存在时省掉定位请求，需要另做“先 Noul、再条件调用 Box”的两阶段流程。"""),
         code("""def call(label, image, questions):
     started = datetime.now(timezone.utc).isoformat()
-    if MODE == "offline":
-        response = SystemOneResponse.model_validate({
-            "model": "offline-demo", "answers": OFFLINE[label],
-            "usage": {"input_tokens": 0, "output_tokens": 0}})
-    else:
-        buffer = BytesIO()
-        image.save(buffer, format="PNG")
-        response = client.system_one(
-            state={"photo": Image(buffer.getvalue())}, questions=questions,
-            extra_headers=DANGER_HEADERS)
+    response = SystemOneResponse.model_validate({
+        "model": "offline-demo", "answers": OFFLINE[label],
+        "usage": {"input_tokens": 0, "output_tokens": 0}})
+    if set(response.answers) != set(questions):
+        raise ValueError("答案 ID 与问题不一致")
+    CALLS.append({"label": label, "source": MODE, "started_at_utc": started,
+                  "image_sha256": hashlib.sha256(image.tobytes()).hexdigest(),
+                  "questions": {k: q.model_dump(mode="json") for k, q in questions.items()},
+                  "response": response.model_dump(mode="json")})
+    return response.answers""" if is_offline else """def call(label, image, questions):
+    started = datetime.now(timezone.utc).isoformat()
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    response = client.system_one(
+        state={"photo": Image(buffer.getvalue())}, questions=questions,
+        extra_headers=DANGER_HEADERS)
     if set(response.answers) != set(questions):
         raise ValueError("答案 ID 与问题不一致")
     CALLS.append({"label": label, "source": MODE, "started_at_utc": started,
@@ -226,28 +278,94 @@ assert to_pixels((0, 0, 1, 1), SIZE) == (0, 0, *SIZE)
 print("几何与取整检查通过")"""),
         md("""### 画框时保留原图比例
 
-红框是参考，绿框是预测，蓝框是扩边或合并后的候选裁剪。
+品红虚线是参考框，橙色虚线是第二个参考框，亮青色实线是模型预测，黄色点划线是候选裁剪（扩边或合并后的框）。
+线型也与颜色一起区分，不只靠颜色辨认。图顶部的图例只列出本图出现的框，标题写明样本或方案。
 预览只做等比缩放；模型始终接收原始测试尺寸，避免拉伸预览掩盖位置误差。"""),
         code("""def encoded(image):
     buffer = BytesIO()
     image.save(buffer, format="JPEG", quality=85)
     return DisplayImage(data=buffer.getvalue(), format="jpeg")
 
-def overlay(image, reference=None, prediction=None, candidate=None):
-    shown = image.copy()
-    draw = ImageDraw.Draw(shown)
-    for box, color in ((reference, "#e63946"), (prediction, "#16a34a"),
-                       (candidate, "#2563eb")):
-        if box is not None:
-            l, t, r, b = to_pixels(box, image.size)
-            draw.rectangle((l, t, r-1, b-1), outline=color, width=4)
-    shown.thumbnail((560, 480))
-    return encoded(shown)
+STROKES = {  # 名称 →（颜色，虚线节奏，线宽，图例文字）；节奏里的数依次是“画、空、画、空…”的像素长度
+    "reference": ("#d946ef", (14, 8), 5, "参考框"),
+    "reference 2": ("#ff9f1c", (14, 8), 5, "第二参考框"),
+    "proposal": ("#22d3ee", None, 3, "构造的原框"),
+    "prediction": ("#22d3ee", None, 3, "模型预测"),
+    "candidate": ("#ffd60a", (12, 5, 2, 5), 3, "候选裁剪"),
+}
+
+def legend_font(size):
+    # 返回（字体，能否显示中文）
+    for name in ("msyh.ttc", "simhei.ttf", "PingFang.ttc", "Hiragino Sans GB.ttc",
+                 "NotoSansCJK-Regular.ttc", "wqy-microhei.ttc"):
+        try:
+            return ImageFont.truetype(name, size), True
+        except OSError:
+            pass
+    try:
+        return ImageFont.load_default(size=size), False
+    except TypeError:  # Pillow 10.0 的内置字体不能缩放
+        return ImageFont.load_default(), False
+
+FONT, CJK = legend_font(15)  # 没有中文字体时，图例改用英文名称并省略标题"""),
+        md("""#### 虚线、实线与衬边
+
+`stroke` 沿矩形的四条边按固定节奏画线：参考框是虚线，候选裁剪是点划线，模型预测是实线。
+每条线先画一层深色衬边再画彩色线，所以在浅灰背景和蓝色目标上都看得清。"""),
+        code("""def box_edges(box):
+    l, t, r, b = box  # 半开像素区间 [left, right) × [top, bottom) 的四条边
+    return ((l, t, r - 1, t), (r - 1, t, r - 1, b - 1), (r - 1, b - 1, l, b - 1), (l, b - 1, l, t))
+
+def stroke(draw, segments, color, pattern, width):
+    # pattern 为 None 是实线，否则按“画、空、画、空…”的像素长度循环
+    for x0, y0, x1, y1 in segments:
+        length = max(abs(x1 - x0), abs(y1 - y0))
+        position = index = 0
+        while position < length:
+            end = min(position + (length if pattern is None else pattern[index % len(pattern)]), length)
+            if pattern is None or index % 2 == 0:
+                draw.line((x0 + (x1 - x0) * position / length, y0 + (y1 - y0) * position / length,
+                           x0 + (x1 - x0) * end / length, y0 + (y1 - y0) * end / length),
+                          fill=color, width=width)
+            position, index = end, index + 1
+
+def draw_stroke(draw, segments, name):
+    color, pattern, width, _ = STROKES[name]
+    stroke(draw, segments, "#101418", pattern, width + 2)  # 深色衬边
+    stroke(draw, segments, color, pattern, width)
 
 def show_crop(image, box):
     cropped = image.crop(to_pixels(box, image.size))
     cropped.thumbnail((560, 400))
-    display(encoded(cropped))
+    display(encoded(cropped))"""),
+        md("""#### 先缩放，再画框
+
+`overlay` 先把图等比缩到不超过 560×480，再按预览尺寸画框，所以各图的线宽一致。
+实线预测先画、虚线参考后画，贴边重合时两种线都露出来。"""),
+        code("""def overlay(image, reference=None, prediction=None, candidate=None, other_reference=None,
+            title=None, proposal=None):
+    shown = image.copy()
+    shown.thumbnail((560, 480))
+    given = {"reference": reference, "reference 2": other_reference, "proposal": proposal,
+             "prediction": prediction, "candidate": candidate}
+    present = [(name, box) for name, box in given.items() if box is not None]
+    draw = ImageDraw.Draw(shown)
+    for name, box in reversed(present):
+        draw_stroke(draw, box_edges(to_pixels(box, shown.size)), name)
+    title = title if CJK else None
+    labels = [STROKES[name][3] if CJK else name for name, _ in present]
+    spans = [math.ceil(draw.textlength(text, font=FONT)) for text in labels + [title or ""]]
+    width = max(shown.width, 20 + spans[-1], 20 + sum(spans[:-1]) + 68 * len(labels))
+    canvas = PILImage.new("RGB", (width, shown.height + 28 * (1 + bool(title))), "white")
+    canvas.paste(shown, ((width - shown.width) // 2, canvas.height - shown.height))
+    strip, x, top = ImageDraw.Draw(canvas), 10, 6 + 28 * bool(title)
+    if title:  # 标题独占第一行，图例另起一行
+        strip.text((x, 6), title, fill=(20, 20, 20), font=FONT)
+    for (name, _), text, span in zip(present, labels, spans):  # 图例只列本图出现的框
+        draw_stroke(strip, ((x, top + 8, x + 36, top + 8),), name)
+        strip.text((x + 44, top), text, fill=(20, 20, 20), font=FONT)
+        x += 44 + span + 24
+    return encoded(canvas)
 
 def table(rows):
     keys = list(rows[0])
@@ -281,7 +399,7 @@ IMAGES = {name: make_scene(rect) for name, rect in RECTANGLES.items()}
 REFERENCES = {name: (l/800, t/600, r/800, b/600)
               for name, rect in RECTANGLES.items() if rect is not None
               for l, t, r, b in [rect]}
-display(overlay(IMAGES["base"], REFERENCES["base"]))"""),
+display(overlay(IMAGES["base"], REFERENCES["base"], title="基准图 base 的参考框"))"""),
         md("""### 2.1 问题保持不变
 
 图片只通过 photo 字段给模型。样本名称、绘图坐标、参考框与难度描述均不发送。
@@ -310,7 +428,8 @@ for name, reference in REFERENCES.items():
                      "P(存在)": RECT_ANSWERS[name]["visible"].noul})
 table(RECT_ROWS)
 display(overlay(IMAGES["boundary"], REFERENCES["boundary"],
-                as_box(RECT_ANSWERS["boundary"]["target"].box)))"""),
+                as_box(RECT_ANSWERS["boundary"]["target"].box),
+                title="贴边图 boundary：参考框与预测框"))"""),
         md("""### 怎样解释结果
 
 位置改变后误差变大，只能说本次平移样本观察到变化；小目标读数更差，也不能只凭一对图推断通用的小目标规律。
@@ -373,10 +492,10 @@ print("负例仍返回合法框：", as_box(RECT_ANSWERS["absent"]["target"].box
 
 RING_IMAGE, RING_REF = load_photo("ring_box.jpg")
 COUPLE_IMAGE, PERSON_REFS = load_photo("couple_photo.jpg")
-display(overlay(RING_IMAGE, RING_REF["ring"]))"""),
+display(overlay(RING_IMAGE, RING_REF["ring"], title="参考框：整个打开的戒指盒"))"""),
         md("""### 4.1 在请求前核对参考框
 
-红框应包含盒盖和底座。接着运行固定问题，画回绿框并裁出特写。
+品红虚线框应包含盒盖和底座。接着运行固定问题，画回亮青色实线的预测框并裁出特写。
 场景条件与受控矩形实验不同，两个任务分别报告，不混成“照片 vs 干净图”的能力排行。"""),
         code("""RING_QUESTIONS = {
     "visible": Noul(instructions="照片 photo 中是否有打开的戒指盒？"),
@@ -396,7 +515,8 @@ table([{"IoU": round(RING_METRICS["iou"], 3),
 框偏紧会切掉盒盖或底座；框偏宽会多带背景。
 即使 IoU≥0.5，也可能不满足特写助手的“尽量完整保留”要求，因此继续检查框覆盖率。
 只有离线可见的参考标签能计算这些评测指标；部署时无法直接用未知真值作守卫。"""),
-        code("""display(overlay(RING_IMAGE, RING_REF["ring"], RING_PRED))
+        code("""display(overlay(RING_IMAGE, RING_REF["ring"], RING_PRED,
+                title=f"戒指盒预测：IoU {RING_METRICS['iou']:.3f}，框覆盖率 {RING_METRICS['coverage']:.3f}"))
 ring_action = crop_action(RING_ANSWERS["visible"].noul, ring_answer.confidence)
 print("应用动作：", ring_action)
 if ring_action == "crop":
@@ -417,8 +537,8 @@ else:
 先画两个框确认范围，再计算组框的最小外包矩形。"""),
         code("""GROUP_REF = union_box(*PERSON_REFS.values())
 display(overlay(COUPLE_IMAGE, PERSON_REFS["left_person"],
-                PERSON_REFS["right_person"]))
-print("红=左侧人物参考，绿=右侧人物参考；不是模型预测")"""),
+                other_reference=PERSON_REFS["right_person"],
+                title="两个人工参考框：都不是模型预测"))"""),
         md("""### 5.2 固定整体与分别定位的问法
 
 分别描述位置和衣着，避免把远处的人也纳入目标。
@@ -465,8 +585,8 @@ table(CROP_ROWS)"""),
         "confidence": COUPLE_ANSWERS[key].confidence}
        for key, box in PERSON_PREDS.items()])
 for name, box in CROP_CANDIDATES.items():
-    print(name)
-    display(overlay(COUPLE_IMAGE, GROUP_REF, box))"""),
+    display(overlay(COUPLE_IMAGE, GROUP_REF, candidate=box,
+                    title=f"{name}：组框 IoU {metrics(box, GROUP_REF)['iou']:.3f}"))"""),
         md("""### 5.4 应用动作与离线评测分开看
 
 应用只能看到存在性和 confidence：任一人物低存在性就跳过；任一定位低 confidence 就复核；
@@ -489,7 +609,7 @@ else:
 
 先把策略与模型分开：给同一个受控真值构造三个候选框——偏紧、偏宽、完全错位。
 它们都是人工几何例子，没有模型调用，也不代表模型错误分布。
-逐一比较扩边前后的 IoU、框覆盖率、面积比。"""),
+逐一比较扩边前后的 IoU、框覆盖率、面积比；下图画出偏紧的原框（亮青色实线）和加边后的框（黄色点划线）。"""),
         code("""PROPOSALS = {
     "偏紧": (.15, .30, .35, .52),
     "偏宽": (.04, .20, .46, .64),
@@ -504,8 +624,8 @@ for name, proposal in PROPOSALS.items():
                              "框覆盖率": round(values["coverage"], 3),
                              "面积比": round(values["area_ratio"], 2)})
 table(PADDING_ROWS)
-display(overlay(IMAGES["base"], REFERENCES["base"], PROPOSALS["偏紧"],
-                padded(PROPOSALS["偏紧"])))"""),
+display(overlay(IMAGES["base"], REFERENCES["base"], proposal=PROPOSALS["偏紧"],
+                candidate=padded(PROPOSALS["偏紧"]), title="偏紧候选：原框与加边框"))"""),
         md("""### 可由几何关系支持的结论
 
 向外扩边不会降低参考框覆盖率，但它会增大裁剪面积，IoU 可能上升也可能下降。
@@ -591,20 +711,21 @@ display(Markdown(
     f"框覆盖率={RING_METRICS['coverage']:.3f}。\\n"
     f"- 双人方案是否完整见第 5 节逐框覆盖表，不预设哪种胜出。\\n"
     f"- 低 confidence 扩边触发 {len(LOW_CONF_ROWS)} 次。"))"""),
-        md("""### 2026-10-17 已归档的实测观察
+        md("""### 2026-12-14 实测观察
 
-本段对应[已归档的真实记录](box_records/live-20261017.json)：7 次请求、17 个问题、实际模型均为 jev-1.14.0，
-无离线回退。它描述这次固定样本；重新运行时，应同时阅读上面的动态汇总。
+本段对应[本次归档的真实记录](box_records/live-20261214.json)：7 次请求、17 个问题、实际模型均为 jev-1.14.0，
+无离线回退；输入 token 合计 15,796。它描述这次固定样本；重新运行时，应同时阅读上面的动态汇总。
+上一版 2026-10-17 的记录仍保存在 [live-20261017.json](box_records/live-20261017.json)，两次的定性观察一致，逐图数值略有不同。
 
 | 检查 | 本次观察 | 能支持的解释 |
 |---|---|---|
-| 四张几何正例 | 平均 IoU 0.869；各图 0.779–0.937，均达到预设的 0.5 | 本次位置与尺度探针可定位，不是总体准确率 |
-| 配对缺失守卫 | 正例 P(存在)=0.99；负例=0.00，动作分别为 crop/skip | 这对样本正确分流；负例仍返回了一个 Box |
-| 戒指盒特写 | IoU、框覆盖率均为 0.938；confidence=0.95 | 高 confidence 未保证达到框覆盖率≥0.98 的完整性要求 |
-| 双人整体问法 | 组框 IoU=0.428，预测主要覆盖左侧人物 | 当前问法遗漏右侧人物，不能归因为输出形状限制 |
-| 分问并集 → 加边 | 组框 IoU 0.915 → 0.857；右框覆盖率 0.917 → 1.000；面积比 0.92 → 1.17 | 本样本以更大裁剪面积换来参考框覆盖，但 IoU 下降 |
-| 实际双人裁剪动作 | 右侧人物 confidence=0.22，程序进入 review | 加边候选在离线判分中覆盖参考框，应用仍按预设策略等待复核 |
-| 第 6.1 节低置信扩边 | 四张受控正例没有 confidence<0.6 的样本 | 本次未覆盖这一模型输出分支，不调整阈值制造命中 |
+| 四张几何正例 | 平均 IoU 0.882；各图 0.827–0.937，均达到预设的 0.5 | 本次位置与尺度探针可定位，不是总体准确率 |
+| 配对缺失守卫 | 正例 P(存在)=0.99；负例=0.00，动作分别为 crop/skip；负例返回的框落在红色干扰圆形附近 | 这对样本正确分流；负例仍返回了一个 Box |
+| 戒指盒特写 | IoU、框覆盖率均为 0.938；confidence=0.95，应用动作为 crop | 高 confidence 未保证达到框覆盖率≥0.98 的完整性要求 |
+| 双人整体问法 | 组框 IoU=0.433，预测主要覆盖左侧人物 | 当前问法遗漏右侧人物，不能归因为输出形状限制 |
+| 分问并集 → 加边 | 组框 IoU 0.929 → 0.846；右框覆盖率 0.930 → 1.000；面积比 0.93 → 1.18 | 本样本以更大裁剪面积换来参考框覆盖，但 IoU 下降 |
+| 实际双人裁剪动作 | 右侧人物 confidence=0.26，程序进入 review | 加边候选在离线判分中覆盖参考框，应用仍按预设策略等待复核 |
+| 第 6.1 节低置信扩边 | 四张受控正例没有 confidence<0.6 的样本（最低 0.85） | 本次未覆盖这一模型输出分支，不调整阈值制造命中 |
 
 本次逐格核对了真实响应、指标表、画框预览与应用分支；参考框仍是教学人工标注，没有增加独立金标或统计校准证据。"""),
         md("""### 哪些结论还不能下
@@ -650,8 +771,9 @@ print(json.dumps(AUDIT, ensure_ascii=False, indent=2))""", tags=["box-execution-
     nb.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     nb.metadata["language_info"] = {"name": "python"}
     nb.metadata["jev_cookbook"] = {
-        "chapter": "box", "generated_by": "generators/build_box_notebook.py",
-        "live_validation": "pending", "annotation_version": "2026-10-17-v1",
+        "chapter": "box", "variant": variant, "generated_by": "generators/build_box_notebook.py",
+        "live_validation": "offline_only_not_model_evidence" if is_offline else "pending",
+        "annotation_version": "2026-10-17-v1",
     }
     return nb
 
@@ -661,16 +783,23 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force", action="store_true", help="覆盖已有输出；历史记录需先保存")
+    parser.add_argument("--variant", choices=["online", "offline", "both"], default="both")
     args = parser.parse_args()
-    destination = Path(__file__).resolve().parents[1] / "02_核心概念/07_box定位.ipynb"
-    if destination.exists() and not args.force:
-        existing = nbf.read(destination, as_version=4)
-        if any(c.get("outputs") for c in existing.cells):
-            parser.error("已有执行输出；请先归档，再用 --force 重新生成。")
-    notebook = build_box_notebook()
-    nbf.validate(notebook)
-    nbf.write(notebook, destination)
-    codes = [c for c in notebook.cells if c.cell_type == "code"]
-    markdown_count = sum(c.cell_type == "markdown" for c in notebook.cells)
-    print(f"{destination.name}: {markdown_count} md / {len(codes)} code, "
-          f"最长 {max(len(c.source.splitlines()) for c in codes)} 行")
+    main_dir = Path(__file__).resolve().parents[1]
+    variants = ["online", "offline"] if args.variant == "both" else [args.variant]
+    for variant in variants:
+        destination = (main_dir / "offline/02_核心概念/07_box定位.ipynb" if variant == "offline"
+                       else main_dir / "02_核心概念/07_box定位.ipynb")
+        if variant == "online" and destination.exists() and not args.force:
+            existing = nbf.read(destination, as_version=4)
+            if any(c.get("outputs") for c in existing.cells):
+                parser.error("已有执行输出；请先归档，再用 --force 重新生成。")
+        notebook = build_box_notebook(variant=variant)
+        nbf.validate(notebook)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with open(destination, "w", encoding="utf-8", newline="\n") as handle:
+            nbf.write(notebook, handle)
+        codes = [c for c in notebook.cells if c.cell_type == "code"]
+        markdown_count = sum(c.cell_type == "markdown" for c in notebook.cells)
+        print(f"[{variant}] {destination.name}: {markdown_count} md / {len(codes)} code, "
+              f"最长 {max(len(c.source.splitlines()) for c in codes)} 行")

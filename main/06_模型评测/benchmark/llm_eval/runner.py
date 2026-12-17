@@ -84,6 +84,25 @@ def _bar(done: int, total: int, width: int = 30) -> str:
     return "[" + "█" * filled + "·" * (width - filled) + f"] {done}/{total}"
 
 
+def _worst_case_tokens(adapter, task, max_input_tokens: int, max_output_tokens: int) -> tuple[int, int]:
+    """Per-request (input, output) token bounds used for the reservation.
+
+    `max_input_tokens` and `max_output_tokens` are floors. An adapter that
+    implements `worst_case_tokens(task)` raises them from the request it is
+    about to send; one that does not leaves the floors as the whole bound.
+    """
+    in_bound, out_bound = max_input_tokens, max_output_tokens
+    bound = getattr(adapter, "worst_case_tokens", None)
+    if bound is None:
+        return in_bound, out_bound
+    est_in, est_out = bound(task)
+    if est_in:
+        in_bound = max(in_bound, int(est_in))
+    if est_out:
+        out_bound = max(out_bound, int(est_out))
+    return in_bound, out_bound
+
+
 def run(
     tasks: list[Task],
     adapter,
@@ -105,14 +124,18 @@ def run(
       "ok"      : adapter returned a parseable distribution
       "invalid" : adapter returned but distribution is malformed
       "error"   : adapter raised or returned non-2xx
-      "unattempted": stopped before reaching this task (rate-limit etc.)
+      "unattempted": stopped before reaching this task (rate-limit etc.);
+                    dropped on the next run over the same results file, so
+                    those tasks are sent then
     """
     ledger = Ledger(ledger_path, cap_usd=cap_usd)
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     if raw_dir:
         Path(raw_dir).mkdir(parents=True, exist_ok=True)
 
-    # Resume support: append to existing file if present.
+    # Resume support: append to existing file if present. "unattempted" rows
+    # are placeholders an earlier stop left behind, not results: they are
+    # dropped so those tasks are sent this time, in place of the old rows.
     existing_records: list[dict] = []
     try:
         with open(out_path, "r", encoding="utf-8") as f_in:
@@ -122,6 +145,14 @@ def run(
                     existing_records.append(json.loads(ln))
     except FileNotFoundError:
         pass
+    if any(r.get("status") == "unattempted" for r in existing_records):
+        existing_records = [r for r in existing_records if r.get("status") != "unattempted"]
+        rewrite = Path(out_path).with_name(Path(out_path).name + ".tmp")
+        rewrite.write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in existing_records),
+            encoding="utf-8",
+        )
+        os.replace(rewrite, out_path)
     done_ids = {r.get("task_id") for r in existing_records}
 
     out_f = open(out_path, "a", encoding="utf-8")
@@ -136,6 +167,10 @@ def run(
     progress_every = _env_int("LBEVAL_PROGRESS_EVERY", 10)
     show_prompt = os.environ.get("LBEVAL_VERBOSE_PROMPT", "").strip() == "1"
     show_output = os.environ.get("LBEVAL_VERBOSE_OUTPUT", "").strip() == "1"
+    priced = price_in_per_m is not None and price_out_per_m is not None
+    # A failed request is settled at $0 in the ledger; its record says the same
+    # thing on a priced route, and stays unknown on an unpriced one.
+    cost_on_error = 0.0 if priced else None
 
     # === Live progress: print the full scope up front so learners know what's queued ===
     if verbose:
@@ -199,14 +234,18 @@ def run(
                 )
             continue
 
-        # Worst-case reserve
-        if price_in_per_m is not None and price_out_per_m is not None:
-            worst = (
-                max_input_tokens * price_in_per_m / 1e6
-                + max_output_tokens * price_out_per_m / 1e6
+        # Worst-case reserve. A route without a published tariff reserves
+        # nothing: its cost is unknown, and an unknown price cannot be capped.
+        # On a priced route the size comes from the adapter when it can bound
+        # its own request: a fixed guess is too small for the long tasks, and
+        # a real charge above the reservation halts the run (Ledger.settle).
+        if priced:
+            in_bound, out_bound = _worst_case_tokens(
+                adapter, task, max_input_tokens, max_output_tokens
             )
+            worst = in_bound * price_in_per_m / 1e6 + out_bound * price_out_per_m / 1e6
         else:
-            worst = 0.0  # free / unmetered route; settlement will be 0 too
+            worst = 0.0
         try:
             rid = ledger.reserve(worst, meta={"task": task.id})
         except BudgetExceeded as e:
@@ -268,6 +307,7 @@ def run(
                     "status": "error",
                     "error": str(e),
                     "latency_s": latency,
+                    "cost_usd": cost_on_error,
                 }
                 out_f.write(json.dumps(record, ensure_ascii=False) + "\n")
                 out_f.flush()
@@ -293,6 +333,7 @@ def run(
                     "status": "error",
                     "error": str(e),
                     "latency_s": latency,
+                    "cost_usd": cost_on_error,
                 }
                 out_f.write(json.dumps(record, ensure_ascii=False) + "\n")
                 out_f.flush()
@@ -314,6 +355,7 @@ def run(
                 "status": "error",
                 "error": str(e),
                 "latency_s": latency,
+                "cost_usd": cost_on_error,
             }
             out_f.write(json.dumps(record, ensure_ascii=False) + "\n")
             out_f.flush()
@@ -341,7 +383,7 @@ def run(
             out_tok = int(usage.get("completion_tokens") or 0)
         except (TypeError, ValueError):
             out_tok = 0
-        if price_in_per_m is not None and price_out_per_m is not None:
+        if priced:
             # Also coerce prices to float, just in case a PROVIDER_TABLE entry
             # accidentally shipped a string price.
             try:
@@ -349,11 +391,11 @@ def run(
                 pout = float(price_out_per_m)
                 cost = in_tok * pin / 1e6 + out_tok * pout / 1e6
             except (TypeError, ValueError):
-                cost = 0.0
+                cost = None
         else:
-            cost = 0.0
+            cost = None  # no published tariff: unknown, not free
         try:
-            ledger.settle(rid, cost, meta={"task": task.id})
+            ledger.settle(rid, cost or 0.0, meta={"task": task.id})
         except BudgetExceeded:
             # settlement larger than reserved — bad assumption, stop
             stopped = True
@@ -375,6 +417,8 @@ def run(
             "cost_usd": cost,
             **scored,
         }
+        if resp.get("adapter_note"):
+            record["adapter_note"] = resp["adapter_note"]
         out_f.write(json.dumps(record, ensure_ascii=False) + "\n")
         out_f.flush()
         results.append(record)
@@ -408,11 +452,12 @@ def run(
                 correct_mark = " 🎯 correct"
             elif scored.get("correct_value") is False:
                 correct_mark = " ✗ wrong"
+            cost_text = "unpriced" if cost is None else f"${cost:.4f}"
             print(
                 f"{tag}● task {i+1}/{n_total}  {task.id}  "
                 f"status={record['status']}{valid_mark}  "
                 f"top={top_label}({top_p:.2f})  {expected_str}  "
-                f"({latency:.1f}s, ${cost:.4f}, {in_tok}↓{out_tok}↑){correct_mark}",
+                f"({latency:.1f}s, {cost_text}, {in_tok}↓{out_tok}↑){correct_mark}",
                 flush=True,
             )
             if show_output:

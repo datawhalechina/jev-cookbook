@@ -18,7 +18,8 @@ from .typesafe import TypesafeAdapter
 
 # Provider presets. base_url is the OpenAI-compatible chat completions endpoint.
 # Models default to the latest known general-purpose model; override via --model.
-# Prices are USD per 1M tokens (input, output). null == unmetered.
+# Prices are USD per 1M tokens (input, output). null == no published price,
+# so the cost of that route is unknown; 0.0 == priced at zero (self-hosted).
 # `mode` flags whether the model returns its OWN probability distribution
 # ('native', Jev-class) or is a generic LLM we ask to WRITE one out
 # ('verbalized', JSON-schema constrained). The two are labelled separately
@@ -112,13 +113,15 @@ PROVIDERS: dict[str, dict[str, Any]] = {
     # Native Laya typed-decision endpoint, exposed by `python -m laya.serve`
     # on the loopback interface. Wire format identical to Jev's /v1/systemone,
     # so this points at the same `TypesafeAdapter` decoding logic.
+    # Self-hosted means a known zero tariff (0.0), which is not the same as
+    # an unknown price (null).
     "laya_local": {
         "base_url": "http://127.0.0.1:8811",
         "default_model": "laya-multilingual",
-        "price_in_per_m": None,
-        "price_out_per_m": None,
+        "price_in_per_m": 0.0,
+        "price_out_per_m": 0.0,
         "mode": "native",
-        "notes": "Local Laya serve (Python -m laya.serve). Same /v1/systemone wire format as Jev.",
+        "notes": "Local Laya serve (Python -m laya.serve). Same /v1/systemone wire format as Jev. Self-hosted: priced at zero.",
     },
 }
 

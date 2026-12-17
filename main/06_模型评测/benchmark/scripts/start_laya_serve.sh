@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
-# start_laya_serve.sh — launch `python -m laya.serve` in the background.
+# start_laya_serve.sh — launch the local Laya server (`python -m laya.serve`) in the background.
+#
+# The server code and its virtualenv live with the model materials:
+#   main/11_知识库/jev-cookbook/laya-model/     (override with LAYA_HOME)
+# The checkpoint is downloaded separately; see that directory's README.md.
 #
 # Writes PID to runs/laya_serve.pid and logs to runs/laya_serve.log.
-# Waits up to 60 s for /healthz to respond before exiting.
+# Waits up to 180 s for /healthz to respond before exiting (the checkpoint is
+# loaded once at startup).
 #
 # Env knobs (also read from .env if present):
-#   LAYA_MODEL_DIR  default: ../models/multilingual
-#   LAYA_DEVICE     default: mps (cuda | mps | cpu)
+#   LAYA_MODEL_DIR  required: directory of the downloaded checkpoint,
+#                   e.g. .../laya/models/multilingual
+#   LAYA_DEVICE     optional: cuda | mps | cpu; unset lets the server pick
+#                   CUDA, then MPS, then CPU
 #   LAYA_HOST       default: 127.0.0.1
 #   LAYA_PORT       default: 8811
 
 set -euo pipefail
 
 PROJ="$(cd "$(dirname "$0")/.." && pwd)"
-# ROOT = parent of PROJ = laya/, where the laya/ package lives
-# UP   = parent of ROOT = jev-docs-zh-upstream/, where `python -m laya.serve` finds the package
-ROOT="$(cd "$PROJ/.." && pwd)"
-UP="$(cd "$ROOT/.." && pwd)"
+LAYA_HOME="${LAYA_HOME:-"$PROJ/../../11_知识库/jev-cookbook/laya-model"}"
 mkdir -p "$PROJ/runs"
 
 PID="$PROJ/runs/laya_serve.pid"
@@ -36,21 +40,32 @@ if [ -f "$PROJ/.env" ]; then
     set +a
 fi
 
-export LAYA_MODEL_DIR="${LAYA_MODEL_DIR:-$ROOT/models/multilingual}"
-export LAYA_DEVICE="${LAYA_DEVICE:-mps}"
+if [ ! -f "$LAYA_HOME/code/laya/serve.py" ]; then
+    echo "[laya_serve] Laya server code not found at $LAYA_HOME/code/laya/serve.py" >&2
+    echo "            set LAYA_HOME to the directory that holds code/ and .venv/" >&2
+    exit 1
+fi
+if [ -z "${LAYA_MODEL_DIR:-}" ]; then
+    echo "[laya_serve] LAYA_MODEL_DIR is not set: download the checkpoint first" >&2
+    echo "            instructions: $LAYA_HOME/README.md" >&2
+    exit 1
+fi
 export LAYA_HOST="${LAYA_HOST:-127.0.0.1}"
 export LAYA_PORT="${LAYA_PORT:-8811}"
 export USE_TF=0
 
-PY="$PROJ/venv/bin/python"
-if [ ! -x "$PY" ]; then
-    echo "[laya_serve] venv not found at $PY — falling back to system python3" >&2
+if [ -x "$LAYA_HOME/.venv/bin/python" ]; then
+    PY="$LAYA_HOME/.venv/bin/python"
+elif [ -x "$LAYA_HOME/.venv/Scripts/python.exe" ]; then
+    PY="$LAYA_HOME/.venv/Scripts/python.exe"
+else
+    echo "[laya_serve] venv not found under $LAYA_HOME/.venv — falling back to python3" >&2
     PY="$(command -v python3)"
 fi
 
 echo "[laya_serve] launching:"
 echo "    LAYA_MODEL_DIR=$LAYA_MODEL_DIR"
-echo "    LAYA_DEVICE=$LAYA_DEVICE"
+echo "    LAYA_DEVICE=${LAYA_DEVICE:-auto (cuda, mps, cpu)}"
 echo "    LAYA_HOST=$LAYA_HOST  LAYA_PORT=$LAYA_PORT"
 echo "    python=$PY"
 
@@ -61,22 +76,21 @@ if [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; then
     sleep 1
 fi
 
-# The serve.py adds `../models` to sys.path so that `from rl_agent_api import RLAgent`
-# works at startup. We emulate that by exporting PYTHONPATH too. We also need
-# the parent directory of the laya/ package on PYTHONPATH so that
-# `python -m laya.serve` resolves.
-export PYTHONPATH="$UP:$ROOT/models:${PYTHONPATH:-}"
-
-nohup "$PY" -m laya.serve \
-    --host "$LAYA_HOST" --port "$LAYA_PORT" \
-    > "$LOG" 2>&1 &
-echo $! > "$PID"
+# `python -m laya.serve` needs the directory that holds the laya/ package on
+# PYTHONPATH, as described in laya-model/README.md.
+(
+    cd "$LAYA_HOME"
+    PYTHONPATH="code:${PYTHONPATH:-}" nohup "$PY" -m laya.serve \
+        --host "$LAYA_HOST" --port "$LAYA_PORT" \
+        > "$LOG" 2>&1 &
+    echo $! > "$PID"
+)
 
 echo "[laya_serve] started pid=$(cat "$PID") log=$LOG"
 
-# Wait up to 90 s for /healthz
+# Wait up to 180 s for /healthz
 READY_URL="http://$LAYA_HOST:$LAYA_PORT/healthz"
-for i in $(seq 1 90); do
+for i in $(seq 1 180); do
     if curl -sf "$READY_URL" > /dev/null 2>&1; then
         echo "[laya_serve] ready in ${i}s"
         curl -s "$READY_URL"; echo

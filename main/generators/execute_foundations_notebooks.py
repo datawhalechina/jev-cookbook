@@ -1,4 +1,4 @@
-"""在干净内核顺序执行章节；离线输出单独存放，真实验收拒绝回退。"""
+"""在干净内核顺序执行第一至三章的七本 Notebook；离线输出单独存放，真实验收拒绝回退。"""
 from __future__ import annotations
 
 import argparse
@@ -14,9 +14,11 @@ from jupyter_client import KernelManager
 from nbclient import NotebookClient
 
 from build_foundations_notebooks import CHAPTERS
-from notebook_support import PENDING_STATUS, FILENAMES
+from notebook_support import FILENAMES, FOUNDATIONS_LIVE_STATUS, PENDING_STATUS
 
 ROOT = Path(__file__).resolve().parents[1]
+OFFLINE_PREVIEW_HEADER = "# 离线预览：人工答案，不是 Jev 实测\n\n"
+OFFLINE_MARKERS = ("离线示例", "离线替身")
 
 
 def structure_report(nb):
@@ -49,7 +51,8 @@ def assert_no_key(text, key):
 
 
 def execute_one(slug, mode, key):
-    source = ROOT / f"{FILENAMES.get(slug, slug + '_experiments')}.ipynb"
+    rel = f"{FILENAMES.get(slug, slug + '_experiments')}.ipynb"
+    source = (ROOT / "offline" / rel) if mode == "offline" else (ROOT / rel)
     nb = nbformat.read(source, as_version=4)
     dimensions = structure_report(nb)
     for cell in nb.cells:
@@ -76,62 +79,83 @@ def execute_one(slug, mode, key):
             manager.cleanup_resources()
     dimensions = structure_report(nb)
     audit = get_audit(nb)
+    output_text = "\n".join(str(c.get("outputs", [])) for c in nb.cells if c.cell_type == "code")
     if mode == "live":
         if audit["offline_calls"] or audit["ping"]["source"] != "live" or not audit["real_calls"]:
             raise ValueError("真实验收出现离线结果或没有真实请求")
-        output_text = "\n".join(str(c.get("outputs", [])) for c in nb.cells if c.cell_type == "code")
-        if "离线示例" in output_text:
+        if any(marker in output_text for marker in OFFLINE_MARKERS):
             raise ValueError("真实执行输出含离线回退标记")
         destination = source
         # 封面是生成器写出的未执行状态，在真实执行后同步更新；内容仍来自生成器。
-        nb.cells[0].source = nb.cells[0].source.replace(
-            PENDING_STATUS,
-            "**本文件已执行真实 API。** 具体模型、日期、调用次数及分支缺口见末尾记录；仍需人工核对语义结论。")
+        if PENDING_STATUS not in nb.cells[0].source:
+            raise ValueError("封面缺少待验收状态，无法标记为已执行")
+        nb.cells[0].source = nb.cells[0].source.replace(PENDING_STATUS, FOUNDATIONS_LIVE_STATUS)
     else:
         if audit["real_calls"] or audit["ping"]["source"] != "offline":
             raise ValueError("离线执行不应发起真实调用")
-        destination = ROOT / "validation" / "offline_previews" / source.name
-        nb.cells[0].source = "# 离线预览：人工答案，不是 Jev 实测\n\n" + nb.cells[0].source
+        destination = source
     nb.metadata["jev_cookbook"]["live_validation"] = audit["validation_status"]
     serialized = nbformat.writes(nb)
     assert_no_key(serialized, key)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(serialized, encoding="utf-8")
-    return {"chapter": slug, "file": str(destination.relative_to(ROOT)), **dimensions, **audit}
+    destination.write_text(serialized, encoding="utf-8", newline="\n")
+    return {"chapter": slug, "file": str(destination.relative_to(ROOT)).replace("\\", "/"),
+            **dimensions, **audit}
+
+
+def saved_chapters(report_path, mode, replaced):
+    """已有的记录里，这次不重跑的那些章。只执行几章时，其余各章的记录原样保留。"""
+    if not report_path.exists():
+        return {}
+    try:
+        previous = json.loads(report_path.read_text(encoding="utf-8"))
+        rows = previous["chapters"] if previous["mode"] == mode else []
+    except (ValueError, KeyError, TypeError):
+        return {}
+    return {row["chapter"]: row for row in rows if row["chapter"] not in replaced}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["offline", "live"], default="live")
-    parser.add_argument("--chapter", choices=[slug for slug, _ in CHAPTERS])
+    parser.add_argument("--chapter", action="append", choices=[slug for slug, _ in CHAPTERS],
+                        help="只执行指定的章（可重复）；其余各章的记录保留")
     args = parser.parse_args(argv)
     key = os.environ.get("TYPESAFE_API_KEY", "")
     if args.mode == "live" and not key:
         parser.error("未配置 TYPESAFE_API_KEY；没有执行或改写任何 Notebook。可先用 --mode offline。")
-    selected = [slug for slug, _ in CHAPTERS if not args.chapter or slug == args.chapter]
-    report = {"generated_at_utc": datetime.now(timezone.utc).isoformat(), "mode": args.mode,
-              "status": "running", "chapters": []}
-    failed = False
+    selected = [slug for slug, _ in CHAPTERS if not args.chapter or slug in args.chapter]
+    report_path = ROOT / "validation" / f"foundations-{args.mode}.json"
+    report_path.parent.mkdir(exist_ok=True)
+    rows = saved_chapters(report_path, args.mode, set(selected))
+    failure = None
     for slug in selected:
         print(f"执行 {slug}（{args.mode}）", flush=True)
         try:
-            report["chapters"].append(execute_one(slug, args.mode, key))
+            row = execute_one(slug, args.mode, key)
         except Exception as error:
             # 不把可能含认证上下文的异常字符串写入报告。
-            report["failure"] = {"chapter": slug, "type": type(error).__name__}
-            report["status"] = "failed"
-            print(f"执行失败：{type(error).__name__}；请在本地检查该章，未保存本次失败输出。", file=sys.stderr)
-            failed = True
+            failure = {"chapter": slug, "type": type(error).__name__}
+            print(f"执行失败：{type(error).__name__}；请在本地检查该章，未保存本次失败的输出。", file=sys.stderr)
             break
-    if not failed:
-        report["status"] = "offline_verified_live_pending" if args.mode == "offline" else "live_executed_manual_review_pending"
-    report_path = ROOT / "validation" / f"foundations-{args.mode}{'-' + args.chapter if args.chapter else ''}.json"
-    report_path.parent.mkdir(exist_ok=True)
+        rows[slug] = row
+        print(f"  {row['file']}  real_calls={row['real_calls']}  input_tokens={row['input_tokens']}", flush=True)
+    complete = [slug for slug, _ in CHAPTERS if slug in rows] == [slug for slug, _ in CHAPTERS]
+    if failure:
+        status = "failed"
+    elif not complete:
+        status = "partial"
+    else:
+        status = "offline_verified_live_pending" if args.mode == "offline" else "live_executed_manual_review_pending"
+    report = {"generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mode": args.mode,
+              "status": status, "chapters": [rows[slug] for slug, _ in CHAPTERS if slug in rows]}
+    if failure:
+        report["failure"] = failure
     serialized = json.dumps(report, ensure_ascii=False, indent=2)
     assert_no_key(serialized, key)
-    report_path.write_text(serialized + "\n", encoding="utf-8")
+    report_path.write_text(serialized + "\n", encoding="utf-8", newline="\n")
     print(f"记录：{report_path}")
-    return 1 if failed else 0
+    return 1 if failure else 0
 
 
 if __name__ == "__main__":

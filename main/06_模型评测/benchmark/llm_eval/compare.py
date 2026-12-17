@@ -10,10 +10,15 @@ from pathlib import Path
 
 from .task import load_tasks
 
-# Per-runner headline fields surfaced in the comparison table.
+# Per-runner headline fields surfaced in the comparison table. Accuracy is
+# conditional on scored answers, so coverage travels with it.
 _KEY_FIELDS = (
     "n_scorable",
+    "n_valid",
+    "valid_coverage",
+    "n_correct",
     "accuracy",
+    "all_task_accuracy",
     "majority_class_accuracy",
     "schema_validity",
     "schema_validity_strict",
@@ -23,6 +28,7 @@ _KEY_FIELDS = (
     "p50_s",
     "p95_s",
     "cost_usd_total",
+    "cost_usd_complete",
 )
 
 
@@ -111,14 +117,17 @@ def write_markdown_table(compare: dict, path: str) -> None:
     rows = compare.get("rows", {})
     if not rows:
         return
-    cols = ["runner", "model", "accuracy", "n_scorable", "brier", "ece", "p50_s", "p95_s", "cost_usd_total"]
+    cols = ["runner", "model", "n_valid", "valid_coverage", "accuracy", "all_task_accuracy",
+            "brier", "ece", "p50_s", "p95_s", "cost_usd_total"]
     lines = ["| " + " | ".join(cols) + " |",
              "|" + "|".join(["---"] * len(cols)) + "|"]
     for name, row in rows.items():
         vals = [name]
         for c in cols[1:]:
             v = row.get(c)
-            if isinstance(v, float):
+            if isinstance(v, bool):
+                vals.append("yes" if v else "no")
+            elif isinstance(v, float):
                 vals.append(f"{v:.4f}" if c not in ("p50_s", "p95_s") else f"{v:.2f}s")
             else:
                 vals.append(str(v) if v is not None else "")

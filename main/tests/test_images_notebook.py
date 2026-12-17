@@ -21,10 +21,10 @@ from execute_foundations_notebooks import structure_report
 def offline_scope():
     scope = {}
     captured = []
-    with patch.dict(os.environ, {"JEV_RUN_MODE": "offline", "TYPESAFE_API_KEY": "",
+    with patch.dict(os.environ, {"TYPESAFE_API_KEY": "",
                                 "JEV_IMAGES_DIR": str(ROOT / "02_核心概念")}), \
             contextlib.redirect_stdout(io.StringIO()):
-        for cell in build_images_notebook().cells:
+        for cell in build_images_notebook(variant="offline").cells:
             if cell.cell_type != "code":
                 continue
             exec(compile(cell.source, f"images:{cell.id}", "exec"), scope)
@@ -33,18 +33,35 @@ def offline_scope():
                 original = scope["call"]
 
                 def captured_call(label, state, questions):
-                    if scope["MODE"] == "offline":
-                        captured.append((label, state, questions))
+                    captured.append((label, state, questions))
                     return original(label, state, questions)
 
                 scope["call"] = captured_call
     return scope, captured
 
 
+def online_helper_scope():
+    """加载在线版 notebook 的 0.x 准备单元和 probe 定义（不发真实网络请求）。"""
+    scope = {"preview": lambda *args, **kwargs: None, "display": lambda *args, **kwargs: None}
+    with patch.dict(os.environ, {"TYPESAFE_API_KEY": "local-test",
+                                "JEV_IMAGES_DIR": str(ROOT / "02_核心概念")}), \
+            contextlib.redirect_stdout(io.StringIO()):
+        for cell in build_images_notebook(variant="online").cells:
+            if cell.cell_type != "code":
+                continue
+            src = cell.source
+            if any(k in src for k in ("MODE = \"live\"", "def call(label,", "def probe(label,", "def validate(", "def find_chapter(", "def asset(", "PHOTO_QUESTIONS =")):
+                exec(compile(src, f"images-online:{cell.id}", "exec"), scope)
+            scope["display"] = lambda *args, **kwargs: None
+        scope["PHOTO_ASSETS"] = {k: scope["asset"](v, k) for k, v in scope["PHOTOS"].items()}
+    return scope
+
+
 class ImagesNotebookChecks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.scope, cls.captured = offline_scope()
+        cls.online = online_helper_scope()
 
     def test_complete_offline_coverage_and_probabilities(self):
         s = self.scope
@@ -96,8 +113,8 @@ class ImagesNotebookChecks(unittest.TestCase):
             with TypeSafeClient(api_key="local-test", model="jev-1.14.0",
                     transport=httpx2.MockTransport(handler),
                     retry=RetryPolicy(max_retries=0)) as client, \
-                    patch.dict(s, {"MODE": "live", "client": client, "CALLS": []}):
-                response = s["call"](label, state, questions)
+                    patch.dict(self.online, {"client": client, "CALLS": [], "ASSET_INFO": s["ASSET_INFO"]}):
+                response = self.online["call"](label, state, questions)
                 self.assertEqual(response.model, "sdk-contract-test")
         self.assertEqual(len(seen), 15)
 
@@ -122,13 +139,13 @@ class ImagesNotebookChecks(unittest.TestCase):
             s["validate"](response, s["PHOTO_QUESTIONS"])
 
     def test_auth_and_server_errors_do_not_become_demo_or_expected_rejection(self):
-        s = self.scope
+        s = self.online
         for status, expected in ((401, TypeSafeAuthenticationError), (500, TypeSafeError)):
             with self.subTest(status=status), TypeSafeClient(api_key="local-test",
                     transport=httpx2.MockTransport(
                         lambda request: httpx2.Response(status, json={"detail": "failure"})),
                     retry=RetryPolicy(max_retries=0)) as client, \
-                    patch.dict(s, {"MODE": "live", "client": client, "CALLS": [], "PROBES": []}):
+                    patch.dict(s, {"client": client, "CALLS": [], "PROBES": []}):
                 with self.assertRaises(expected):
                     s["call"]("cafe_selfie", {"photo": s["PHOTO_ASSETS"]["cafe_selfie"]},
                               s["PHOTO_QUESTIONS"])
@@ -138,11 +155,11 @@ class ImagesNotebookChecks(unittest.TestCase):
                 self.assertEqual(s["PROBES"], [])
 
     def test_only_matching_http_rejection_is_accepted(self):
-        s = self.scope
+        s = self.online
         with TypeSafeClient(api_key="local-test", transport=httpx2.MockTransport(
                 lambda request: httpx2.Response(400, json={"detail": "Invalid image dimensions"})),
                 retry=RetryPolicy(max_retries=0)) as client, \
-                patch.dict(s, {"MODE": "live", "client": client, "PROBES": []}), \
+                patch.dict(s, {"client": client, "PROBES": []}), \
                 contextlib.redirect_stdout(io.StringIO()):
             s["probe"]("size", s["PHOTO_ASSETS"]["cafe_selfie"], s["HEADERS"], "dimensions")
             self.assertEqual(s["PROBES"][0]["status"], 400)
@@ -151,11 +168,13 @@ class ImagesNotebookChecks(unittest.TestCase):
 
     def test_structure_and_matching_source(self):
         import nbformat
-        generated = build_images_notebook()
-        self.assertLessEqual(structure_report(generated)["max_code_lines"], 30)
-        formal = nbformat.read(ROOT / "02_核心概念/06_图像输入.ipynb", as_version=4)
-        self.assertEqual([c.source for c in generated.cells if c.cell_type == "code"],
-                         [c.source for c in formal.cells if c.cell_type == "code"])
+        for variant, rel in (("online", "02_核心概念/06_图像输入.ipynb"),
+                             ("offline", "offline/02_核心概念/06_图像输入.ipynb")):
+            generated = build_images_notebook(variant=variant)
+            self.assertLessEqual(structure_report(generated)["max_code_lines"], 30)
+            formal = nbformat.read(ROOT / rel, as_version=4)
+            self.assertEqual([c.source for c in generated.cells if c.cell_type == "code"],
+                             [c.source for c in formal.cells if c.cell_type == "code"], variant)
 
 
 if __name__ == "__main__":

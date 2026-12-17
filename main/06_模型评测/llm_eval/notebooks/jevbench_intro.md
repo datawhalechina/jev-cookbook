@@ -60,7 +60,7 @@ print("matplotlib backend:", matplotlib.get_backend())
 
     platform: jupyter_local
     python:   3.14.6
-    cd -> /Users/micheal/knowledgebase/知识/工作区/jev/llm_eval
+    cd -> <your-repo>/main/06_模型评测/llm_eval
       ok: llm_eval already installed
       ok: matplotlib already installed
     matplotlib backend: Agg
@@ -109,7 +109,7 @@ JevBench 评测的不是"模型有多能说"，而是"模型能不能稳定地�
 | **reliable** | 输出能不能信任 | schema_validity、paraphrase consistency、置信度可不可信 |
 | **open** | 权重 / 代码能不能用 | 三项独立事实：代码 license、权重是否可下、权重 license |
 
-合成方式（v1.3）：**JevBench Score = 几何平均(Intelligence 30%, Calibration 25%, Speed 25%, Cost 25%)**，Intelligence < 50 时按 `(I/50)²` 折扣。
+合成方式（v1.3）：**JevBench Score = 等权几何平均(Intelligence, Calibration, Speed, Cost)**，Intelligence < 50 时按 `(I/50)²` 折扣。
 
 ### 六族题
 

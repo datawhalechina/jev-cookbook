@@ -46,6 +46,32 @@
 </head>
 <body class="bg-[#090d16] text-slate-100 font-sans h-screen flex flex-col overflow-hidden select-none">
 
+  <!-- 外部资源检查：上面的样式与 3D 脚本来自三个 CDN。任一 3D 脚本没加载时，页面主脚本会在第一处
+       THREE 引用中断，输入框和追踪面板都不会出现；这段提示不依赖任何外部资源。 -->
+  <div id="cdnNotice" role="alert" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;padding:12px 16px;background:#422006;color:#fef3c7;border-bottom:1px solid #b45309;font:13px/1.7 system-ui,-apple-system,'Segoe UI',sans-serif">
+    <strong id="cdnEffect"></strong>
+    <span id="cdnMissing"></span>
+    <span id="cdnAdvice"></span>
+  </div>
+  <script>
+    (function () {
+      var threeMissing = !window.THREE ? 'Three.js（cdnjs.cloudflare.com，3D 场景）'
+        : (!window.THREE.OrbitControls ? 'OrbitControls（cdn.jsdelivr.net，视角拖拽）' : '');
+      var missing = [];
+      if (!window.tailwind) missing.push('Tailwind（cdn.tailwindcss.com，样式）');
+      if (threeMissing) missing.push(threeMissing);
+      if (!missing.length) return;
+      document.getElementById('cdnMissing').textContent = '未加载：' + missing.join('、') + '。';
+      document.getElementById('cdnEffect').textContent = threeMissing
+        ? '3D 场景与指令面板没有启动。'
+        : '页面缺少样式，3D 场景与指令面板照常工作。';
+      document.getElementById('cdnAdvice').textContent = threeMissing
+        ? '通常是当前网络访问不了这些 CDN。确认能打开所列域名后刷新页面；也可以先在配套 Notebook 的第 3 节用文字完成一次投机调用，那一步不依赖本页面。'
+        : '通常是当前网络访问不了该 CDN。确认能打开所列域名后刷新页面即可恢复样式。';
+      document.getElementById('cdnNotice').style.display = 'block';
+    })();
+  </script>
+
   <header class="h-14 border-b border-slate-800 bg-slate-900/90 px-4 flex items-center justify-between shrink-0 z-30">
     <div class="flex items-center gap-3">
       <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-600 to-blue-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">

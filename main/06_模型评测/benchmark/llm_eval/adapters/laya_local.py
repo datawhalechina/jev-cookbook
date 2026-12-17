@@ -5,10 +5,11 @@ Wire format is identical to TypeSafe's Jev (`{state, questions} → {answers}`),
 so this adapter inherits `TypesafeAdapter` entirely and only overrides the
 default endpoint / model / key. No new HTTP or decoding code lives here.
 
-Cost basis is "local self-hosted, no provider tariff" — `price_in_per_m=None`,
-`price_out_per_m=None`. The framework reports `cost_usd_total = 0` for this
-runner and excludes it from the Cost axis in the geometric mean (axes with
-null values are skipped, never fabricated; see `summarize.py`).
+Cost basis is "local self-hosted": there is no provider bill, which is a
+*known* zero tariff, so `price_in_per_m=0.0`, `price_out_per_m=0.0` and the
+Cost axis scores 100. That is deliberately different from `None`, which
+means the price is unknown and leaves the Cost axis (and with it the
+composite) unset. Electricity and machine time are not costed either way.
 """
 from __future__ import annotations
 
@@ -45,6 +46,7 @@ class LayaLocalAdapter(TypesafeAdapter):
         )
 
 
-# Defaults consumed by the runner / factory.
-DEFAULT_PRICE_IN = None
-DEFAULT_PRICE_OUT = None
+# Defaults consumed by the runner / factory: self-hosted, so a known zero
+# tariff rather than an unknown price.
+DEFAULT_PRICE_IN = 0.0
+DEFAULT_PRICE_OUT = 0.0

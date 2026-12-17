@@ -1,0 +1,243 @@
+{
+  "source": "2026-12-13 用同一份问题包对 Jev（jev-1.14.0）的真实响应归档；供没有密钥的离线模式回放，不代表之后任何一次调用的结果",
+  "archived_at": "2026-12-13",
+  "model": "jev-1.14.0",
+  "answers": {
+    "把咖啡烧上": {
+      "intent": {
+        "type": "choice",
+        "choice": "smart_home_command",
+        "confidence": 1.0,
+        "probabilities": {
+          "smart_home_command": 1.0,
+          "information_request": 0.0,
+          "smart_home_query": 0.0
+        }
+      },
+      "is_compound": {
+        "type": "noul",
+        "noul": 0.11
+      },
+      "category": {
+        "type": "choice",
+        "choice": "appliance",
+        "confidence": 1.0,
+        "probabilities": {
+          "lighting": 0.0,
+          "appliance": 1.0,
+          "lock": 0.0,
+          "fan": 0.0,
+          "speaker": 0.0,
+          "not_device_specific": 0.0
+        }
+      },
+      "appliance_action": {
+        "type": "choice",
+        "choice": "turn_on",
+        "confidence": 0.98,
+        "probabilities": {
+          "turn_on": 0.99,
+          "turn_off": 0.0,
+          "leave_unchanged": 0.01
+        }
+      },
+      "light_action": {
+        "type": "choice",
+        "choice": "leave_unchanged",
+        "confidence": 0.92,
+        "probabilities": {
+          "turn_on": 0.04,
+          "turn_off": 0.01,
+          "leave_unchanged": 0.95
+        }
+      },
+      "lock_action": {
+        "type": "choice",
+        "choice": "leave_unchanged",
+        "confidence": 0.92,
+        "probabilities": {
+          "lock": 0.02,
+          "unlock": 0.03,
+          "leave_unchanged": 0.95
+        }
+      }
+    },
+    "打开客厅灯": {
+      "intent": {
+        "type": "choice",
+        "choice": "smart_home_command",
+        "confidence": 1.0,
+        "probabilities": {
+          "smart_home_command": 1.0,
+          "information_request": 0.0,
+          "smart_home_query": 0.0
+        }
+      },
+      "is_compound": {
+        "type": "noul",
+        "noul": 0.05
+      },
+      "category": {
+        "type": "choice",
+        "choice": "lighting",
+        "confidence": 1.0,
+        "probabilities": {
+          "lighting": 1.0,
+          "appliance": 0.0,
+          "lock": 0.0,
+          "fan": 0.0,
+          "speaker": 0.0,
+          "not_device_specific": 0.0
+        }
+      },
+      "appliance_action": {
+        "type": "choice",
+        "choice": "turn_on",
+        "confidence": 0.98,
+        "probabilities": {
+          "turn_on": 0.99,
+          "turn_off": 0.0,
+          "leave_unchanged": 0.01
+        }
+      },
+      "light_action": {
+        "type": "choice",
+        "choice": "turn_on",
+        "confidence": 0.98,
+        "probabilities": {
+          "turn_on": 0.99,
+          "turn_off": 0.0,
+          "leave_unchanged": 0.01
+        }
+      },
+      "lock_action": {
+        "type": "choice",
+        "choice": "leave_unchanged",
+        "confidence": 0.94,
+        "probabilities": {
+          "lock": 0.02,
+          "unlock": 0.02,
+          "leave_unchanged": 0.96
+        }
+      }
+    },
+    "客厅灯开着吗": {
+      "intent": {
+        "type": "choice",
+        "choice": "smart_home_query",
+        "confidence": 1.0,
+        "probabilities": {
+          "smart_home_command": 0.0,
+          "information_request": 0.0,
+          "smart_home_query": 1.0
+        }
+      },
+      "is_compound": {
+        "type": "noul",
+        "noul": 0.06
+      },
+      "category": {
+        "type": "choice",
+        "choice": "lighting",
+        "confidence": 1.0,
+        "probabilities": {
+          "lighting": 1.0,
+          "appliance": 0.0,
+          "lock": 0.0,
+          "fan": 0.0,
+          "speaker": 0.0,
+          "not_device_specific": 0.0
+        }
+      },
+      "appliance_action": {
+        "type": "choice",
+        "choice": "leave_unchanged",
+        "confidence": 0.83,
+        "probabilities": {
+          "turn_on": 0.07,
+          "turn_off": 0.04,
+          "leave_unchanged": 0.89
+        }
+      },
+      "light_action": {
+        "type": "choice",
+        "choice": "leave_unchanged",
+        "confidence": 0.74,
+        "probabilities": {
+          "turn_on": 0.11,
+          "turn_off": 0.06,
+          "leave_unchanged": 0.83
+        }
+      },
+      "lock_action": {
+        "type": "choice",
+        "choice": "leave_unchanged",
+        "confidence": 0.92,
+        "probabilities": {
+          "lock": 0.03,
+          "unlock": 0.02,
+          "leave_unchanged": 0.95
+        }
+      }
+    },
+    "关厨房灯，然后锁书房门": {
+      "intent": {
+        "type": "choice",
+        "choice": "smart_home_command",
+        "confidence": 1.0,
+        "probabilities": {
+          "smart_home_command": 1.0,
+          "information_request": 0.0,
+          "smart_home_query": 0.0
+        }
+      },
+      "is_compound": {
+        "type": "noul",
+        "noul": 0.96
+      },
+      "category": {
+        "type": "choice",
+        "choice": "lighting",
+        "confidence": 0.77,
+        "probabilities": {
+          "lighting": 0.81,
+          "appliance": 0.0,
+          "lock": 0.11,
+          "fan": 0.0,
+          "speaker": 0.0,
+          "not_device_specific": 0.08
+        }
+      },
+      "appliance_action": {
+        "type": "choice",
+        "choice": "turn_off",
+        "confidence": 0.92,
+        "probabilities": {
+          "turn_on": 0.0,
+          "turn_off": 0.95,
+          "leave_unchanged": 0.05
+        }
+      },
+      "light_action": {
+        "type": "choice",
+        "choice": "turn_off",
+        "confidence": 1.0,
+        "probabilities": {
+          "turn_on": 0.0,
+          "turn_off": 1.0,
+          "leave_unchanged": 0.0
+        }
+      },
+      "lock_action": {
+        "type": "choice",
+        "choice": "lock",
+        "confidence": 0.94,
+        "probabilities": {
+          "lock": 0.96,
+          "unlock": 0.0,
+          "leave_unchanged": 0.04
+        }
+      }
+    }
+  }
+}

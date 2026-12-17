@@ -8,19 +8,69 @@ crash mid-request is recorded as 'spent', not 'never happened'.
 
 A settlement larger than its reservation raises (an assumption is
 wrong, stop). Non-finite or negative amounts are rejected, not coerced.
+
+Every read-modify-write cycle holds an exclusive lock on the ledger file:
+`fcntl.flock` where available, a byte-range `msvcrt.locking` lock on Windows.
+The lock is what stops two runners from spending the same budget, so a
+platform without either primitive is rejected instead of run unlocked.
 """
 from __future__ import annotations
 
-import fcntl
 import json
 import math
 import os
 import time
 import uuid
+from contextlib import contextmanager
+
+try:  # POSIX
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    try:
+        import msvcrt
+    except ImportError:
+        msvcrt = None
 
 
 class BudgetExceeded(RuntimeError):
     pass
+
+
+LOCK_TIMEOUT_S = 30.0
+"""How long a ledger operation waits for the lock another process holds."""
+
+
+@contextmanager
+def _exclusive_lock(f):
+    """Hold an exclusive lock on the open ledger file `f` for the block."""
+    if fcntl is not None:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+        return
+    if msvcrt is None:
+        raise BudgetExceeded("no file-lock primitive on this platform; ledger refuses to run unlocked")
+    # Windows locks a byte range at the file pointer. Locking the first byte
+    # serialises readers and writers alike (there is no shared mode), and the
+    # range may extend past end-of-file, so an empty new ledger locks too.
+    deadline = time.monotonic() + LOCK_TIMEOUT_S
+    f.seek(0)
+    while True:
+        try:
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            break
+        except OSError:
+            if time.monotonic() >= deadline:
+                raise BudgetExceeded("ledger lock timed out; another process still holds the ledger")
+            time.sleep(0.05)
+    try:
+        yield
+    finally:
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def _finite(x) -> float:
@@ -76,15 +126,13 @@ class Ledger:
 
     @property
     def charged(self) -> float:
-        with open(self.path, "a+") as f:
-            fcntl.flock(f, fcntl.LOCK_SH)
+        with open(self.path, "a+", encoding="utf-8") as f, _exclusive_lock(f):
             _, r, s = self._read(f)
             return self._charge(r, s)
 
     def reserve(self, amount_usd: float, meta: dict | None = None) -> str:
         amount = _finite(amount_usd)
-        with open(self.path, "a+") as f:
-            fcntl.flock(f, fcntl.LOCK_EX)
+        with open(self.path, "a+", encoding="utf-8") as f, _exclusive_lock(f):
             rows, r, s = self._read(f)
             caps = [x["cap_usd"] for x in rows if x["event"] == "cap"]
             cap = min(caps) if caps else self.cap_usd
@@ -107,8 +155,7 @@ class Ledger:
 
     def settle(self, reservation_id: str, actual_usd: float, meta: dict | None = None) -> None:
         actual = _finite(actual_usd)
-        with open(self.path, "a+") as f:
-            fcntl.flock(f, fcntl.LOCK_EX)
+        with open(self.path, "a+", encoding="utf-8") as f, _exclusive_lock(f):
             _, r, s = self._read(f)
             if reservation_id not in r or reservation_id in s:
                 raise BudgetExceeded("missing or duplicate reservation")

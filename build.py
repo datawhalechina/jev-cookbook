@@ -358,7 +358,7 @@ def read(path):
 
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:  # 各平台都写 LF
         f.write(text)
 
 def slugify(text):
@@ -1660,7 +1660,7 @@ def knowledge_links(body, source, page):
         else:
             missing.append(raw)
             if upstream:
-                relative = os.path.relpath(resolved, os.path.join(KB_ROOT, item["directory"]))
+                relative = os.path.relpath(resolved, os.path.join(KB_ROOT, item["directory"])).replace(os.sep, "/")
                 url = upstream + "/blob/HEAD/" + quote(relative, safe="/")
             else:
                 url = course_repo_url(os.path.relpath(source, ROOT).replace(os.sep, "/"))
@@ -1798,7 +1798,7 @@ def course_repo_url(path):
 
 def course_links(body, source):
     """把 README 的相对链接接到课程页或仓库，仅复制文中引用的本地图片。"""
-    chapter_pages = {os.path.relpath(course_source(c), ROOT): "course/" + c["number"]
+    chapter_pages = {os.path.relpath(course_source(c), ROOT).replace(os.sep, "/"): "course/" + c["number"]
                      for c in COURSES}
     source_dir = os.path.dirname(source)
 
@@ -2016,7 +2016,7 @@ def validate(pages):
             if not fn.endswith(".html"):
                 continue
             full = os.path.join(dirpath, fn)
-            rel = os.path.relpath(full, DIST)
+            rel = os.path.relpath(full, DIST).replace(os.sep, "/")  # 统一成 POSIX 分隔符，Windows 下 posixpath 才能取到目录
             text = read(full)
             cur_dir = posixpath.dirname(rel)
             for m in re.finditer(r'href="([^"]+)"', text):
