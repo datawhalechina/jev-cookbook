@@ -6,10 +6,12 @@ GitHub Pages 首页以 Jev Cookbook 课程为主，配套 TypeSafe 中文参考�
 |---|---|---|
 | `/` | `site/home.html`、`site/course.json` | 首页介绍、学习路线与十一章概览 |
 | `/course/01/` 至 `/course/11/` | `main/` 各章 `README.md` 与章节元数据 | 在线导读随 README 重建；Notebook、工程和补充文档链接到仓库 |
+| `/course/00/` | `main/00_开始之前/README.md`，交付前用 `site/setup-guide.md` | 第零章准备入口 |
+| `/course/mm/` | `main/MM_多模态决策实验室/README.md` | 第五与第六章之间的视觉选修 |
 | `/introduction/` 等文档路径 | `content/` | 保留社区翻译、原文入口、实验室与配套材料 |
 | `/materials/` | `site/reading.json`、`main/11_知识库/jev-cookbook/` | 全部知识库按主题展示，Markdown 自动挂载并进入全站搜索 |
 
-增加或调整章节时，修改 `course.json` 中的标题、目录、摘要、主题与学习目标，再同步首页的课程说明。章节页完整渲染当前 README；课程搜索也使用这些内容。Notebook 默认从章节目录读取，第八章和第十章使用元数据指定的子目录。
+增加或调整章节时，修改 `course.json` 中的标题、目录、摘要、主题与学习目标，再同步首页的课程说明。主线计数为 01–11。00、MM 通过各自的 label 显示。章节页完整渲染当前 README；课程搜索也使用这些内容。Notebook 默认从章节目录读取，第八章和第十章使用元数据指定的子目录。
 
 拓展阅读覆盖 01–34 与 `laya-model` 全部板块：当前共 251 份 Markdown（含总览和来源清单）。各板块的子文档、研究笔记与目录自动发现，官方中文文档复用现有阅读地址；六篇早期拓展文章地址保持兼容。首页按主题折叠展示全部入口，知识库总页展开全部板块。增加板块时更新 `reading.json` 的目录、标题、分类和摘要；新增板块内的 Markdown 无需逐项登记。构建会检查目录清单一致性，避免新增板块遗漏。
 

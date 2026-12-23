@@ -29,7 +29,7 @@ SITE = os.path.join(ROOT, "site")
 with open(os.path.join(SITE, "course.json"), encoding="utf-8") as course_file:
     COURSES = json.load(course_file)
 
-COURSE_NAV = [("course/" + c["number"], c["number"] + " · " + c["title"]) for c in COURSES]
+COURSE_NAV = [("course/" + c["number"], c["number"].upper() + " · " + c["title"]) for c in COURSES]
 
 # ---------------------------------------------------------------- 页面集合
 
@@ -1787,7 +1787,10 @@ def render_knowledge():
 # ---------------------------------------------------------------- 外壳
 
 def course_source(course):
-    return os.path.join(ROOT, "main", course["directory"], "README.md")
+    source = os.path.join(ROOT, "main", course["directory"], "README.md")
+    if "fallback_source" in course and not os.path.isfile(source):
+        return os.path.join(ROOT, course["fallback_source"])
+    return source
 
 
 def course_repo_url(path):
@@ -1847,30 +1850,39 @@ def render_course(course):
     body = course_links(fix_img_tags(body), source)
     toc = [(int(m.group(1)), re.sub(r"<[^>]+>", "", m.group(3)).strip(), m.group(2))
            for m in TOC_SCAN_RE.finditer(body)]
-    notebook_dir = os.path.join(os.path.dirname(source), course.get("notebook_directory", ""))
-    notebooks = sorted(fn for fn in os.listdir(notebook_dir) if fn.endswith(".ipynb"))
+    chapter_dir = os.path.join(ROOT, "main", course["directory"])
+    notebook_dir = os.path.join(chapter_dir, course.get("notebook_directory", ""))
+    notebooks = []
+    if os.path.isdir(notebook_dir):
+        notebooks = sorted(fn for fn in os.listdir(notebook_dir) if fn.endswith(".ipynb"))
     resources = []
     for fn in notebooks:
         path = os.path.relpath(os.path.join(notebook_dir, fn), ROOT).replace(os.sep, "/")
         resources.append(f'<a href="{course_repo_url(path)}" target="_blank" rel="noopener">'
                          f'{esc(fn[:-6])} <span aria-hidden="true">↗</span></a>')
-    if not resources:
+    if not resources and os.path.isdir(chapter_dir):
         path = f'main/{course["directory"]}'
         resources.append(f'<a href="{course_repo_url(path)}" target="_blank" rel="noopener">'
                          '查看本章工程与资料 <span aria-hidden="true">↗</span></a>')
+    label = course.get("label") or f'第 {int(course["number"])} 章'
     breadcrumb = (f'<p class="course-breadcrumb"><a href="../../">课程首页</a> / '
-                  f'{esc(course["stage"])} / 第 {int(course["number"])} 章</p>')
+                  f'{esc(course["stage"])} / {esc(label)}</p>')
+    resource_html = ""
+    if resources:
+        resource_html = (
+            '<p class="chapter-hint">本页为章节导读。Notebook 和工程在 GitHub 查阅、按各自说明在本地运行。</p>'
+            f'<div class="chapter-resources">{"".join(resources)}</div>'
+        )
     intro = (f'<div class="chapter-overview"><p class="chapter-summary">{esc(course["summary"])}</p>'
              f'<p><strong>学习目标</strong> · {esc(course["outcome"])}</p>'
-             '<p class="chapter-hint">本页为章节导读。Notebook 和工程在 GitHub 查阅、按各自说明在本地运行。</p>'
-             f'<div class="chapter-resources">{"".join(resources)}</div></div>')
+             f'{resource_html}</div>')
     # 标题之后给出实际材料入口，随后完整呈现当前章节 README。
     body = re.sub(r'(<h1[^>]*>.*?</h1>)', lambda m: breadcrumb + m.group(1) + intro,
                   body, count=1, flags=re.S)
     write(os.path.join(DIST, page, "index.html"),
           render_shell(page, course["title"], body, toc, "../../"))
     text = re.sub(r"<[^>]+>", " ", body)
-    return {"p": page, "t": f'第 {int(course["number"])} 章 · {course["title"]}',
+    return {"p": page, "t": f'{label} · {course["title"]}',
             "g": "课程", "b": re.sub(r"\s+", " ", text).strip()[:12000]}
 
 
@@ -1881,7 +1893,7 @@ def render_home():
         for course in (c for c in COURSES if c["stage"] == stage):
             topics = "".join(f'<span>{esc(t)}</span>' for t in course["topics"])
             rows.append(f'<a class="chapter-row" href="course/{course["number"]}/">'
-                        f'<span class="chapter-number">{course["number"]}</span>'
+                        f'<span class="chapter-number">{course["number"].upper()}</span>'
                         f'<div><h3>{esc(course["title"])}</h3><p>{esc(course["summary"])}</p></div>'
                         f'<div class="chapter-topics">{topics}</div>'
                         '<span class="chapter-arrow" aria-hidden="true">↗</span></a>')
@@ -1954,7 +1966,7 @@ def render_shell(page, title, body, toc, base):
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{esc(title)} · {SITE_TITLE}</title>
-<meta name="description" content="{esc('Jev Cookbook：Datawhale 十一章中文开源课程，从三种问题原语到架构模式、实战应用、模型评测、Agent 集成与 Laya 本地模型。' if is_home else title + ' · Jev Cookbook 中文课程与参考文档')}" />
+<meta name="description" content="{esc('Jev Cookbook：Datawhale 十一章中文开源课程，附第零章准备指南与多模态决策实验室。' if is_home else title + ' · Jev Cookbook 中文课程与参考文档')}" />
 <link rel="stylesheet" href="{base}assets/style.css" />
 <link rel="stylesheet" href="{base}assets/course.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23286852'/%3E%3Ctext x='21' y='46' font-size='44' font-family='sans-serif' fill='white'%3EJ%3C/text%3E%3C/svg%3E" />

@@ -1,5 +1,20 @@
 [
   {
+    "number": "00",
+    "label": "第零章",
+    "title": "开始之前",
+    "directory": "00_开始之前",
+    "stage": "入门与核心",
+    "fallback_source": "site/setup-guide.md",
+    "summary": "选择无密钥模拟、Jev 在线实验或历史归档。",
+    "topics": [
+      "运行环境",
+      "会员额度",
+      "API 用量"
+    ],
+    "outcome": "选一条适合自己的学习路线，在对应入口开始实验。"
+  },
+  {
     "number": "01",
     "title": "认识 Jev",
     "directory": "01_认识Jev",
@@ -7,7 +22,7 @@
     "summary": "从一次多问题调用开始，理解类型化判断如何接入程序。",
     "topics": [
       "Jev 与 LLM",
-      "三种问题原语",
+      "Choice / Score / Noul",
       "赛事指挥台"
     ],
     "outcome": "辨认有限答案空间，写出 state，并用代码处理模型答案。"
@@ -17,7 +32,7 @@
     "title": "核心概念",
     "directory": "02_核心概念",
     "stage": "入门与核心",
-    "summary": "五册核心 Notebook 讲状态、原语、概率与置信度；两册选修做图像输入与 Box 定位实验（Jev 1.14 预览特性）。",
+    "summary": "五册核心 Notebook 讲状态、原语、概率与置信度；两册以 Jev 1.14 为例练习图像输入与 Box 定位。",
     "topics": [
       "System One",
       "State",
@@ -68,6 +83,21 @@
       "成本观察"
     ],
     "outcome": "走通从用户意图到模拟设备派发的应用链路。"
+  },
+  {
+    "number": "mm",
+    "label": "视觉选修",
+    "title": "多模态决策实验室",
+    "directory": "MM_多模态决策实验室",
+    "stage": "实战与实验",
+    "summary": "用图片、单据与界面核对视觉证据，比较三家历史记录。",
+    "topics": [
+      "视觉评测",
+      "候选点击",
+      "Box 定位",
+      "补证"
+    ],
+    "outcome": "区分视觉决策和业务验收，遇到证据不足时停下、复核或请求补证。"
   },
   {
     "number": "06",

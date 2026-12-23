@@ -1,0 +1,26 @@
+category,group,task,questions,jev,openai,google
+V1,vehicles,车辆有无,20,20,20,20
+V1,person,人物有无,20,20,19,20
+V1,tiny,小人物有无,20,20,18,19
+V1,count,人数统计,20,14,15,18
+V1,attribute_recognition,属性识别,20,20,19,20
+V1,spatial_relationship,空间关系,20,19,16,18
+V2,pose,人体姿态,20,20,19,19
+V2,action_recognition,动作理解,20,19,19,20
+V2,cue,闭眼或大幅张口,20,19,15,18
+V2,image_emotion,画面情绪,17,12,12,12
+V3,qa,现场可见验收,20,20,18,20
+V3,packing,模拟装箱核对,20,20,17,20
+V3,device,设备进度条,20,20,20,20
+V4,ocr,OCR 候选识别,20,20,20,20
+V4,multi,四语状态读取,20,20,20,20
+V4,structuralized_imagetext_understanding,结构化图文,20,20,20,20
+V5,image_quality,亮度与清晰度等,20,17,16,15
+V5,image_style,图像风格,20,17,19,18
+V5,taste,主观审美,20,,,
+V6,pc,桌面九宫格,20,16,15,19
+V6,web,网页九宫格,20,16,11,14
+V6,mobile,手机九宫格,20,14,11,15
+V6,click_pc,桌面候选点,20,20,19,20
+V6,click_web,网页候选点,20,20,20,20
+V6,click_mobile,手机候选点,20,20,18,20

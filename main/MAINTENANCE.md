@@ -302,3 +302,40 @@ python -m pytest tests                      # 工程自带的回归
 原简介、快速开始、AI 入门、System One、状态、应用构建及应用场景七章由**荞麦**编写，来源于 `jev-cookbook-qiaomai`；
 其中简介、快速开始与 AI 入门已合并为第一章“认识 Jev”。
 合入后统一使用本仓库的目录与章节样式，保留原有教学案例、学习目标、练习和来源引用。
+
+## 多模态实验室的生成与站点交接
+
+课程基线为 `46f8bad`。00 由 `site/course.json` 预留给 `main/00_开始之前/README.md`，
+作者交付前读取 `site/setup-guide.md`。MM 位于第五与第六章之间，01–11 的正式编号按原路径保留。
+
+| 任务 | 文件责任 |
+|---|---|
+| G | 多模态入口、M1/M2/M5、`build_mm_lessons.py`、验收规则与素材 |
+| H | M2B、`build_mm_computer_use.py`、定位计算、几何与屏幕练习 |
+| J | 根和教程总览、课程站配置与构建、中文参考页、整合与发布检查 |
+
+在仓库根执行两个生成器，再使用 Python 3.10+ 的 Jupyter 内核执行四册，工作目录设为各 Notebook 所在目录。
+作者上次生成使用 Python 3.11 和 Pillow 12.3；复算 PNG 字节时使用相同 Pillow 版本。
+
+```bash
+python main/generators/build_mm_lessons.py
+python main/generators/build_mm_computer_use.py
+(cd main/MM_多模态决策实验室 && shasum -a 256 -c data/assets.sha256)
+python -m pytest main/tests/test_mm_lessons.py main/tests/test_mm_grounding.py
+python build.py --check
+python -m pytest main/tests/test_course_routes.py
+```
+
+[多模态实验室](MM_多模态决策实验室/README.md)区分历史摘要与人工练习。
+统一调用须等 B 冻结 `decision_lab` 的安装、运行模式和输入标识，并由 C、D、E 完成链接的适配与联调；
+已核验的历史摘要不可替作统一接口的回放命中。00 的开通与第六章的新版归档整合分别由 A 与 I 维护。
+发布时对照组级表、Notebook 和站点，另确认所引归档统计和图形的对外范围。
+
+### 与前期 OpenSpec 草案的关系
+
+| 提案 | 本期对应 |
+|---|---|
+| `add-jev-gemini-decision-comparison` | 双家对照扩为 Jev、OpenAI、Google 三家，文本与单图保持独立判据。当前多模态四册只使用历史统计和自制练习，统一 API 接入由各适配作者联调后接续。 |
+| `add-jev-multimodal-lessons` | M1、M2、M2B、M5 作为视觉选修。M3 原音、M4 视频、原生 PDF 与跨媒体时间序列保留在后续路线图。 |
+
+旧草案名称来自 2026-12-17 任务包，当前课程基线未收录这两份原文。

@@ -1,6 +1,6 @@
 # 原语（问题）
 
-> TypeSafe 的三种问题类型（Choice、Score、Noul）、它们返回的类型化答案、如何在它们之间进行选择，以及如何一次提出多个问题。
+> TypeSafe 的基础问题类型（Choice、Score、Noul）与视觉扩展 Box、它们返回的类型化答案、如何在它们之间进行选择，以及如何一次提出多个问题。
 
 export function TypesafeExample({example, display, title}) {
   const keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
@@ -231,13 +231,14 @@ export function TypesafeExample({example, display, title}) {
     </div>;
 }
 
-TypeSafe 的原语是你在代码中组合的小型、类型化构建块。它们成对出现：一个问题定义了 [System One 模型](/concepts/system-one)要对某个[状态](/concepts/state)做出的一项判断，而它的答案则是返回的那个类型化值。你在代码中组合这些答案来做出决策。共有三种问题类型，每种返回不同形状的答案。
+TypeSafe 的原语是你在代码中组合的小型、类型化构建块。它们成对出现：一个问题定义了 [System One 模型](/concepts/system-one)要对某个[状态](/concepts/state)做出的一项判断，而它的答案则是返回的那个类型化值。你在代码中组合这些答案来做出决策。Choice、Score、Noul 是课程入门使用的三种基础类型。Jev 1.14 起可在启用图像功能后用 Box 做定位。
 
 | 类型                         | 它回答什么              | 返回                                             |
 | ---------------------------- | ----------------------- | ------------------------------------------------ |
 | [Choice](/primitives/choice) | 这些选项中的哪一个？    | `choice`, `probabilities`, `confidence`          |
 | [Score](/primitives/score)   | 哪个级别？              | `score`, `legend`, `probabilities`, `confidence` |
 | [Noul](/primitives/noul)     | 这是否为真？            | `noul`（0 到 1）                                 |
+| [Box](https://docs.typesafe.ai/primitives/box) | 目标在图像的哪里？ | `box`（归一化四边坐标） |
 
 你可以只问一个问题，也可以一次发送多个。请求中的每个问题都看到相同的状态，被独立评估，并以你选择的 ID 返回一个类型化答案。
 
@@ -281,6 +282,8 @@ questions = {
 * **Score** 适用于答案落在一个连续谱上、且你能描述该谱上每个点含义的情况：bug 严重程度、客户沮丧程度、技能水平。级别由你定义，模型返回沿这些级别的位置。
 
 * **Noul** 适用于干净的"是/否"问题，且概率本身就是有用的信号：这条消息是否包含个人身份信息、客户是否在请求退款、简历是否提到了分布式系统。
+
+* **Box** 用于自由框定位；若业务已经给出若干候选区域或坐标，可用 Choice 选候选。应用用参考框复核重叠和中心坐标。
 
 <Note>
   用 Noul 做"是/否"判断，用 Score 衡量连续谱上的位置。"这位候选人的 Python 是否很强？"需要对"强"有清晰的定义。Noul 值为 0.5 意味着模型给"是"和"否"赋予相等的概率。它并不意味着候选人具有中等技能水平。定义不清晰会使这个概率难以解读。
