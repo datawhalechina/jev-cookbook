@@ -52,9 +52,10 @@ EXP_QUESTIONS = {
     "frustration": Score(instructions="用户的受挫程度如何？", criteria=[
         "平静，仅陈述事实", "有些不满", "强烈不满，有流失风险"]),
 }''')
-    c.offline_code('''# 本章的离线示例：键是输入的原文。改了输入，sample_for 会报出取不到示例。
+    c.offline_code('''# 本章的离线示例：键是原始输入字面量（不绑定可变变量 EXP_STATE）。改了输入，sample_for 会报出取不到示例。
 OFFLINE = {
-    EXP_STATE: {
+    ("用户：我连续三天没能把 Stripe 账户连上，集成一直失败，"
+     "每耽误一天都在丢订单，请尽快处理！"): {
         "urgency": fake_noul(0.94),
         "intent": fake_choice({"troubleshoot": 0.82, "refund": 0.03, "inquiry": 0.15}),
         "frustration": fake_score({0: 0.05, 1: 0.35, 2: 0.6},
@@ -67,7 +68,7 @@ show(resp_a)''',
         '''resp_a = ts.call(EXP_STATE, EXP_QUESTIONS, sample_for(OFFLINE, EXP_STATE), "实验A·三原语一次调用")
 show(resp_a)''',
     )
-    c.md("**观察与理解：** 三份答案来自**同一次网络往返**；`Choice`/`Score` 带 confidence，`Noul` 的不确定性直接体现在概率靠近 0.5。三个问题相互独立——如果改 `intent` 的措辞会牵动 `urgency` 的数值，说明问题写得不够原子。真实运行时以实际输出为准，离线示例只说明三种答案的形状。")
+    c.md("**观察与理解：** 三份答案来自**同一次网络往返**；`Choice`/`Score` 带 confidence，`Noul` 的不确定性直接体现在概率靠近 0.5。三个问题相互独立——如果改 `intent` 的措辞会牵动 `urgency` 的数值，说明问题写得不够原子。调用时记得同时记录请求的 `MODEL`（别名或具体版本）与响应回显的 `resp_a.model`：别名会随发布前移，只有响应的 `model` 才标明实际作答版本。真实运行时以实际输出为准，离线示例只说明三种答案的形状。")
 
     # ── 2. Jev 是什么 ──────────────────────────────────────────────
     c.md("""## 2. Jev 是什么
@@ -88,23 +89,25 @@ show(resp_a)''',
 几个边界（以官方 [Models](https://docs.typesafe.ai/models) 与 [Images](https://docs.typesafe.ai/images) 页为准，2026-12 查看）：
 
 - **输入**：state 可以是字符串、JSON 对象或文本数组，也可以放 PNG/JPEG 图像。图像和 Box 定位问题默认关闭，
-  每个带图像的请求都要加 `TypeSafe-Danger-Zone-Images: true` 请求头，Box 还要求 Jev 1.14；
+  每个带图像的请求都要加 `TypeSafe-Danger-Zone-Images: true` 请求头，Box 要求 Jev 1.14 及以后（含 Jev 1.16）；
   官方把这两项标为预览功能，格式和限制可能随版本变化。音频、视频不支持。图像实验见
   """ + notebook_link("images", "图像输入") + " 与 " + notebook_link("box", "Box 定位") + """。
 - **上下文**：默认每个请求 64k token（state 加全部问题）、单个问题连 state 32k。需要更长输入时，
-  每个请求加 `TypeSafe-Danger-Zone-Long-Context: true` 请求头，两项上限都提到 262k；Jev 1.13 和 1.14 都支持，
+  每个请求加 `TypeSafe-Danger-Zone-Long-Context: true` 请求头，两项上限都提到 262k；Jev 1.13、1.14 和 1.16 均支持，
   请求越长越慢，准确率也可能下降。
+- **版本与长期支持**：截至 2026-12-23，官方提供 `jev-1.13.0`、`jev-1.14.0` 与首个 LTSafe 版本 `jev-1.16.0`（2026-12-16 发布，至少支持至 2028-12-16，退役前至少提前 12 个月通知）。长期支持不保证每次推理输出逐位相同，也不保证实验性请求头接口长期不变；调好业务阈值或做评测时请显式传具体版本号，并核对响应的 `model` 字段。
 - **名字**借自《思考，快与慢》的「系统 1」——快速直觉判断，不是对人类思考的科学复现。
 
-### 三种原语 = 全部词汇
+### 先学三种通用判断，图像定位另用 Box
 
 | 原语 | 问题类型 | 示例输出 |
 |---|---|---|
 | `Choice` | 从选项中选一个 | `choice: "billing"` + 各选项概率 + `confidence` |
 | `Score` | 按有序标准打分 | `score: 1.4`（0=平静, 1=沮丧, 2=非常沮丧）+ 各级概率 + `confidence` |
 | `Noul` | 某陈述是否为真 | `noul: 0.95`（“是”的概率本身，没有单独的 confidence） |
+| `Box`（图像扩展） | 目标在图像的哪里 | 归一化四边坐标 + `confidence`（需 Jev 1.14+ 与图像开关） |
 
-三种问题可以在**一次调用里混用**，每个问题并行、相互独立地对照同一 state 求值——加问题几乎不增加延迟，也没有长上下文「越读越糊」的问题。
+三种通用问题可以在**一次调用里混用**，每个问题并行、相互独立地对照同一 state 求值——加问题几乎不增加延迟，但输入过长仍可能变慢或降低准确率，因此仍要裁剪出判断所需的最小 `state`。
 
 **提问纪律：每个问题只问一件专家几秒内能下结论的事（原子判断）。** 复杂判断拆成多个独立问题，在代码里用自有逻辑加权组合——优先级变了只改代码系数，不用改提示词。
 

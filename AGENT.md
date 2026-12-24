@@ -44,7 +44,7 @@ jev-cookbook/
 3. **笔记本必须走「生成器脚本 → 生成 → 执行」三段式**，不要直接手改 `.ipynb`。
    结构模板照抄 `build_patterns_notebook.py`。
 4. 官方 SDK 要求 **Python ≥ 3.10**（macOS 系统自带 3.9 装不上）。环境用
-   `cd notebooks && ./setup_env.sh`，之后所有 python/jupyter 命令走 `.venv/bin/`。
+   `cd main && ./setup_env.sh`，之后所有 python/jupyter 命令走 `.venv/bin/`。
 5. **子代理并发每波 ≤ 3 个**（账户级限流 1302；翻译/批量抓取时按波次派发）。
 
 ---
@@ -109,7 +109,7 @@ jev-cookbook/
 ### A4 生成并执行
 
 ```bash
-cd notebooks
+cd main
 .venv/bin/python generators/build_<章节>_notebook.py   # 生成 ipynb（输出到 main/，可从任意目录运行）
 TYPESAFE_API_KEY=$TYPESAFE_API_KEY .venv/bin/python - <<'EOF'
 import nbformat
@@ -180,14 +180,14 @@ Pages 工作流会执行 `python build.py --check`，然后部署 `dist/`。修�
 | 原语 primitives | 同一个中文 state 分别用 Choice/Score/Noul 提问，对比三种答案形状；`other` 选项的作用 | 一秒判断原则、问题解剖 | ✅ 已完成 |
 | 置信度 confidence | 同一问题的 probabilities 形状 vs confidence 的关系；构造高/中/低置信输入 | 分布形状、三路径 | ✅ 已完成 |
 | 实战指南 cookbooks | 官方 18 篇逐篇一个笔记本（前 8 篇由 `build_cookbook_notebooks.py` 统一生成） | 按篇章 | ✅ 18/18 已完成 |
-| 状态 state | 字符串 vs 结构化对象 state 的效果对比；「只给所需上下文」 | 状态格式表 | 已合入，离线验证通过，真实 API 待验收 |
-| 快速开始 quickstart | 跟着官方 Playground 流程走一遍 API 最小实验 | 请求模型 | 已合入，离线验证通过，真实 API 待验收 |
-| 简介 introduction | 多维判断与加权组合 | 判断与程序控制 | 已合入，离线验证通过，真实 API 待验收 |
-| AI 入门 ai_primer | 明确、否定与模糊表达的概率对照 | 概率信号与校准边界 | 已合入，离线验证通过，真实 API 待验收 |
-| System One system_one | 退款三问、组合路径、问题 ID 对照 | 共享 state 与独立判断 | 已合入，离线验证通过，真实 API 待验收 |
-| 如何构建 build_with_typesafe | 客服分支与五个小配方 | 代码掌握控制权 | 已合入，离线验证通过，真实 API 待验收 |
-| 应用场景地图 use_case_map | 相关性排序与空结果出口 | 可验证配方与效果边界 | 已合入，离线验证通过，真实 API 待验收 |
-| 模型 models | 各模型别名与行为差异（如可得） | 校准概念 | ⬜ 待做 |
+| 状态 state | 字符串 vs 结构化对象 state 的效果对比；「只给所需上下文」 | 状态格式表 | ✅ 已完成（2026-12-14 实时验收 + 在线/离线分离） |
+| 快速开始 quickstart | 跟着官方 Playground 流程走一遍 API 最小实验 | 请求模型 | ✅ 已完成（并入第一章与准备说明） |
+| 简介 introduction | 多维判断与加权组合 | 判断与程序控制 | ✅ 已完成（2026-12-14 实时验收 + 在线/离线分离） |
+| AI 入门 ai_primer | 明确、否定与模糊表达的概率对照 | 概率信号与校准边界 | ✅ 已完成（2026-12-14 实时验收 + 在线/离线分离） |
+| System One system_one | 退款三问、组合路径、问题 ID 对照 | 共享 state 与独立判断 | ✅ 已完成（2026-12-14 实时验收 + 在线/离线分离） |
+| 如何构建 build_with_typesafe | 客服分支与五个小配方 | 代码掌握控制权 | ✅ 已完成（2026-12-14 实时验收 + 在线/离线分离） |
+| 应用场景地图 use_case_map | 相关性排序与空结果出口 | 可验证配方与效果边界 | ✅ 已完成（2026-12-14 实时验收 + 在线/离线分离） |
+| 模型 models | 各模型别名与行为差异（可与跨模型对比路线统筹） | 校准概念 | ⬜ 待做 |
 
 做完一章后：更新本清单状态、`main/README.md`、推送。
 

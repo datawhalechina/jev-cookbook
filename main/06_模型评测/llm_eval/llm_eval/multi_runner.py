@@ -26,7 +26,7 @@ from pathlib import Path
 
 from .adapters import get_adapter
 from .multi_config import MultiRunConfig, RunnerConfig
-from .runner import run
+from .runner import SCORER_VERSION, run
 from .summarize import public_export
 from .task import dataset_hash, load_tasks
 
@@ -35,12 +35,25 @@ def _slug(name: str) -> str:
     return "".join(c if (c.isalnum() or c in "-_") else "_" for c in name)
 
 
-def _already_done(out_dir: str, task_ids: set[str]) -> bool:
-    """True when every task has a row that is a result.
+def _already_done(
+    out_dir: str,
+    task_ids: set[str],
+    expected_meta: dict | None = None,
+) -> bool:
+    """True when every task has a row that is a result and metadata matches.
 
     An "unattempted" row is a placeholder an earlier stop left behind, not a
-    result: those tasks are still to be sent.
+    result: those tasks are still to be sent. If `run_meta.json` disagrees with
+    `expected_meta`, return False so `runner.run()` raises explicitly instead
+    of silently skipping a mismatched directory.
     """
+    if expected_meta is not None:
+        meta_path = Path(out_dir) / "run_meta.json"
+        if meta_path.exists():
+            saved_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            for key, expected in expected_meta.items():
+                if expected is not None and saved_meta.get(key) != expected:
+                    return False
     p = Path(out_dir) / "results.jsonl"
     if not p.exists():
         return False
@@ -105,7 +118,12 @@ def run_multi(cfg: MultiRunConfig) -> dict:
             print(f"[skip] {runner.name}: {entry['reason']}", flush=True)
             continue
 
-        if runner.skip_if_done and _already_done(out_dir, task_ids):
+        expected_meta = {
+            "dataset_hash": manifest["dataset_hash"],
+            "model": runner.model,
+            "scorer": SCORER_VERSION,
+        }
+        if runner.skip_if_done and _already_done(out_dir, task_ids, expected_meta=expected_meta):
             entry["status"] = "skipped_already_done"
             manifest["runners"].append(entry)
             print(f"[skip] {runner.name}: already complete in {out_dir}", flush=True)

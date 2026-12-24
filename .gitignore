@@ -1,28 +1,28 @@
+# Local scratch, drafts, private logs, and archived scaffolds
+ignore/
 _orig/
+
+# Python / Jupyter / test caches
 __pycache__/
-nohup.out
+*.py[cod]
+**/.pytest_cache/
+**/.venv/
+**/.ipynb_checkpoints/
+**/__pycache__/
+
+# OS / process noise
 .DS_Store
-.venv/
-notebooks/.venv/
-.ipynb_checkpoints/
-**/data_generation/generated/
+Thumbs.db
+nohup.out
+**/run-live.log
 
-# llm_eval / laya/benchmark are self-contained and ship their own .gitignore,
-# but the root .gitignore is the safety net for editor / OS noise that
-# escapes the submodule-level rules.
-llm_eval/.pytest_cache/
-llm_eval/**/__pycache__/
-llm_eval/.DS_Store
-laya/benchmark/.pytest_cache/
-laya/benchmark/**/__pycache__/
-laya/benchmark/.DS_Store
-
-main/07_实战应用/app/browser-use/.env
-main/07_实战应用/app/jev-games/games/*/.env
+# Secrets / local environment files
 **/.env
 !**/.env.example
 
+# Generated data, temp runs, and experiment artifacts
+**/data_generation/generated/
+main/06_模型评测/benchmark/runs/**/_tmp/
 main/07_实战应用/logs/
 main/07_实战应用/app/typesafe-mario-repro/artifacts/viz/
-
 main/10_本地模型/experiments/

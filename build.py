@@ -1448,6 +1448,31 @@ def _clean_outputs(outputs):
     return out
 
 
+def _natural_key(name):
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", name)]
+
+
+def rewrite_lesson_links(html_text, nb_full_path):
+    """把内嵌 Notebook Markdown 里的相对仓库链接改成 GitHub 地址，避免静态站 404。"""
+    nb_dir = os.path.dirname(nb_full_path)
+
+    def replace(match):
+        raw = html.unescape(match.group(1))
+        target = urlsplit(raw)
+        if target.scheme or target.netloc or not target.path or raw.startswith(("#", "/")):
+            return match.group(0)
+        resolved = os.path.abspath(os.path.join(nb_dir, unquote(target.path)))
+        if os.path.commonpath([ROOT, resolved]) != ROOT or not os.path.exists(resolved):
+            return match.group(0)
+        rel = os.path.relpath(resolved, ROOT).replace(os.sep, "/")
+        url = course_repo_url(rel)
+        if target.fragment:
+            url += "#" + target.fragment
+        return f'href="{esc(url)}" target="_blank" rel="noopener"'
+
+    return re.sub(r'href="([^"]*)"', replace, html_text)
+
+
 def lesson_extract(nb_path):
     """把章节 notebook 提取为内嵌课程数据（md 渲染 + code 与净化后的输出）。"""
     nb = json.loads(read(nb_path))
@@ -1457,7 +1482,7 @@ def lesson_extract(nb_path):
             src_ = c.get("source", "")
             if isinstance(src_, list):
                 src_ = "".join(src_)
-            html_ = render_markdown(src_, Renderer("@lesson"))
+            html_ = rewrite_lesson_links(render_markdown(src_, Renderer("@lesson")), nb_path)
             item = {"k": "md", "h": html_}
         elif c.get("cell_type") == "code":
             code_src = c.get("source", "")
@@ -1854,7 +1879,7 @@ def render_course(course):
     notebook_dir = os.path.join(chapter_dir, course.get("notebook_directory", ""))
     notebooks = []
     if os.path.isdir(notebook_dir):
-        notebooks = sorted(fn for fn in os.listdir(notebook_dir) if fn.endswith(".ipynb"))
+        notebooks = sorted((fn for fn in os.listdir(notebook_dir) if fn.endswith(".ipynb")), key=_natural_key)
     resources = []
     for fn in notebooks:
         path = os.path.relpath(os.path.join(notebook_dir, fn), ROOT).replace(os.sep, "/")

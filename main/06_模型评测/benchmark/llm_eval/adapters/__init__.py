@@ -31,10 +31,14 @@ PROVIDERS: dict[str, dict[str, Any]] = {
     "jev": {
         "base_url": "https://api.typesafe.ai",   # /v1/systemone is appended by adapter
         "default_model": "jev-latest",
-        "price_in_per_m": 0.042,   # $0.042 per 1M input tokens
+        "price_in_per_m": 0.042,   # standard rate USD per 1M input tokens
         "price_out_per_m": 0.0,    # output tokens are free
         "mode": "native",
-        "notes": "TypeSafe AI's Jev (System One). https://docs.typesafe.ai/models",
+        "notes": (
+            "TypeSafe AI's Jev (System One). Standard $0.042/M input; jev-1.16.0 promo "
+            "$0.021/M through 2026-12-31 UTC; api.us.typesafe.ai is 1.1x. "
+            "See resolve_jev_price_in_per_m() and https://docs.typesafe.ai/models"
+        ),
     },
     "typesafe": {  # alias kept for backward compatibility
         "base_url": "https://api.typesafe.ai",
@@ -42,7 +46,11 @@ PROVIDERS: dict[str, dict[str, Any]] = {
         "price_in_per_m": 0.042,
         "price_out_per_m": 0.0,
         "mode": "native",
-        "notes": "Alias of `jev`. See https://docs.typesafe.ai/models",
+        "notes": (
+            "Alias of `jev`. Standard $0.042/M input; jev-1.16.0 promo $0.021/M "
+            "through 2026-12-31 UTC; api.us.typesafe.ai is 1.1x. "
+            "https://docs.typesafe.ai/models"
+        ),
     },
     # ── Chinese-model evaluation set (verbalized via JSON schema) ──────
     "deepseek": {

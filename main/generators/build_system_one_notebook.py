@@ -2,8 +2,9 @@
 from notebook_support import Chapter, notebook_link, sources
 
 INPUT_BOUNDARY = """两个边界注意：① 输入：state 可以是字符串、JSON 对象或文本数组，也可以放 PNG/JPEG 图像。
-图像和 Box 定位问题默认关闭，每个带图像的请求都要加 `TypeSafe-Danger-Zone-Images: true` 请求头，Box 还要求 Jev 1.14；
+图像和 Box 定位问题默认关闭，每个带图像的请求都要加 `TypeSafe-Danger-Zone-Images: true` 请求头，Box 要求 Jev 1.14 及以后（含首个 LTSafe 版本 Jev 1.16，至少支持至 2028-12-16）；
 官方把这两项标为预览功能（见官方 [Images](https://docs.typesafe.ai/images) 页）。音频、视频不支持。
+评测或固定阈值时建议显式传带版本 ID，并保存响应里的 `model` 字段。
 ② 名字借自《思考，快与慢》里的「系统 1」——比喻快速直觉判断，并非复现人脑机制。"""
 
 

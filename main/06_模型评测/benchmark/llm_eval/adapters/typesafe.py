@@ -16,6 +16,7 @@ Pricing:  $0.042 / 1M input tokens; output free
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 import time
 import urllib.error
@@ -225,10 +226,14 @@ class TypesafeAdapter:
                 + int(usage.get("output_tokens", 0) or 0)
             ),
         }
+        actual_model = parsed.get("model", self.model)
         result = {
             "probs": probs,
             "source": "native",
-            "model": parsed.get("model", self.model),
+            "model": actual_model,
+            "resolved_price_in_per_m": resolve_jev_price_in_per_m(
+                actual_model, self.base_url
+            ),
             "usage": norm_usage,
             "request_body": body,
             "raw": parsed,
@@ -243,5 +248,28 @@ class TypesafeAdapter:
 # Defaults — used by the runner when no explicit value is given.
 DEFAULT_PRICE_IN = 0.042
 DEFAULT_PRICE_OUT = 0.0
+PROMO_PRICE_IN_116 = 0.021
+PROMO_END_116_UTC = datetime(2027, 1, 1, 0, 0, tzinfo=timezone.utc)
+US_REGIONAL_HOST = "api.us.typesafe.ai"
+US_REGIONAL_MULTIPLIER = 1.1
 DEFAULT_BASE_URL = "https://api.typesafe.ai"
 DEFAULT_MODEL = "jev-latest"
+
+
+def resolve_jev_price_in_per_m(
+    model: str,
+    base_url: str = DEFAULT_BASE_URL,
+    at_utc: datetime | None = None,
+) -> float:
+    """Resolve input price (USD / 1M tokens) by actual model, date, and endpoint."""
+    now = at_utc or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    rate = (
+        PROMO_PRICE_IN_116
+        if str(model).startswith("jev-1.16") and now < PROMO_END_116_UTC
+        else DEFAULT_PRICE_IN
+    )
+    if US_REGIONAL_HOST in str(base_url).lower():
+        rate = round(rate * US_REGIONAL_MULTIPLIER, 6)
+    return rate

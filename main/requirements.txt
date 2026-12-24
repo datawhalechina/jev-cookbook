@@ -1,6 +1,8 @@
 # 教程 Notebook 运行依赖（要求 Python >= 3.10）；精确版本范围见 generators/constraints-foundations.txt
 typesafe-sdk>=0.7
-Pillow>=10
+Pillow>=10.1
+numpy>=1.24
+matplotlib>=3.8
 jupyterlab>=4.0
 ipykernel>=6.0
 nbformat>=5.9

@@ -4,21 +4,25 @@ Jev 是 TypeSafe 的旗舰模型，也是首个 [System One 模型](/concepts/sy
 
 ## 当前模型
 
-截至 2026-12-23，课程三家对照固定使用 Jev 1.16.0。已有 Notebook 按记录使用对应版本。[TypeSafe 当前模型](https://docs.typesafe.ai/models)
+截至 2026-12-23 官方模型页快照，各版本主要规格如下（以服务端当前返回为准）。[TypeSafe 当前模型](https://docs.typesafe.ai/models)
 
-| 项目 | Jev 1.16 | Jev 1.14 | Jev 1.13 |
+| 项目 | Jev 1.16（首个 LTSafe） | Jev 1.14 | Jev 1.13 |
 |---|---|---|---|
 | 模型 ID | `jev-1.16.0` | `jev-1.14.0` | `jev-1.13.0` |
+| 支持期限 | 长期支持至 2028-12-16（退役前至少提前 12 个月通知） | 未随 1.16 退役 | 未随 1.16 退役 |
 | 标准价（美元 / 百万输入 token） | 0.042 | 0.042 | 0.042 |
 | 默认上下文 | 请求 64k / 单问题 32k | 请求 64k / 单问题 32k | 请求 64k / 单问题 32k |
+| 扩展上下文（需请求头） | 请求 262k / 单问题 262k | 请求 262k / 单问题 262k | 请求 262k / 单问题 262k |
 | 输入 | 文本、PNG/JPEG | 文本、PNG/JPEG | 文本、PNG/JPEG |
 | 问题类型 | Choice、Score、Noul、Box | Choice、Score、Noul、Box | Choice、Score、Noul |
 
-* **价格**按输入 token 计费，输出 token 免费。到 2026-12-31（UTC）结束前，Jev 1.16 的首发价为每百万输入 token 0.021 美元。
-* **输入**可为字符串、JSON 对象或数组，也可引用 PNG/JPEG。图像与 Box 请求需显式启用 `TypeSafe-Danger-Zone-Images: true`。音频、视频和原生 PDF 可先提取文本、关键帧或页图，再按接口认可的形态输入。[状态](/concepts/state) · [图像协议](https://docs.typesafe.ai/images)。
-* **Box** 自 Jev 1.14 起支持，给出图像坐标中的矩形。框可供定位和裁剪，应用负责检查尺寸、补白、坐标系与操作权限。[Box 协议](https://docs.typesafe.ai/primitives/box)。
-* **速率限制**以当前服务端文档为准。超过限额会返回 `429 Too Many Requests`。[处理速率限制](/api#handling-rate-limits)。
-* **历史版本**的语料、上下文和效果可在 [Jev 1.13 的参差之处](/model-jaggedness/jev-1.13)查阅。
+* **价格与区域端点**：按输入 token 计费，输出 token 免费。截至 `2026-12-31`（UTC），`jev-1.16.0` 首发促销价为每百万输入 token `0.021` 美元，`2027-01-01 00:00 UTC` 起恢复标准价 `0.042` 美元。使用美国限定区域端点 `api.us.typesafe.ai` 时，按适用费率的 `1.1` 倍计费。
+* **长上下文开关**：三个版本默认均限制为每个请求 64k token、单个问题连同 `state` 32k token。需要更长输入时，为请求添加 `TypeSafe-Danger-Zone-Long-Context: true` 请求头，可将两项上限均提升至 `262k`；超长输入可能变慢或降低准确率。
+* **输入**：可为字符串、JSON 对象或数组，也可引用 PNG/JPEG。图像与 Box 请求需显式启用 `TypeSafe-Danger-Zone-Images: true`。音频、视频和原生 PDF 可先提取文本、关键帧或页图，再按接口认可的形态输入。[状态](/concepts/state) · [图像协议](https://docs.typesafe.ai/images)。
+* **Box**：自 Jev 1.14 起支持，给出图像坐标中的矩形与 `confidence`。框可供定位和裁剪，应用负责检查尺寸、补白、坐标系与操作权限。[Box 协议](https://docs.typesafe.ai/primitives/box)。
+* **速率限制**：以当前服务端文档与工作区配置为准。超过限额会返回 `429 Too Many Requests`。[处理速率限制](/api#handling-rate-limits)。
+* **长期支持（LTSafe）**：`jev-1.16.0` 于 2026-12-16 发布，是首个长期支持版本，至少支持至 `2028-12-16`。长期支持不保证每次推理输出逐位相同，也不保证实验性请求头接口长期不变。
+* **历史版本**：早期语料、上下文和效果可在 [Jev 1.13 的参差之处](/model-jaggedness/jev-1.13)查阅。
 
 ## 别名
 

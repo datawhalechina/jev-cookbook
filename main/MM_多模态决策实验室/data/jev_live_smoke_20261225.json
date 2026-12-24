@@ -1,0 +1,132 @@
+{
+  "measured_at_utc": "2026-12-24T23:11:28.203327+00:00",
+  "measured_at_cst": "2026-12-25T07:11:28+08:00",
+  "requested_model": "jev-1.16.0",
+  "image": "assets/workstation.png",
+  "image_size": [640, 300],
+  "totals": {
+    "system_one_calls": 3,
+    "input_tokens": 2400,
+    "output_tokens": 228
+  },
+  "models_list": {
+    "http_status": 200,
+    "latency_ms": 738,
+    "body": {
+      "models": [
+        {
+          "name": "jev-latest",
+          "description": "The latest iteration of TypeSafe's System One Model: Jev",
+          "release_date": "2026-10-22T02:00:00+00:00"
+        },
+        {
+          "name": "jev-preview",
+          "description": "Preview the next version of Jev before it gets promoted to jev-latest. Most of the time this is the same as jev-latest",
+          "release_date": "2026-10-14T20:14:00+00:00"
+        }
+      ]
+    }
+  },
+  "text_multi_question": {
+    "http_status": 200,
+    "latency_ms": 663,
+    "requested_model": "jev-1.16.0",
+    "response_model": "jev-1.16.0",
+    "usage": {
+      "input_tokens": 518,
+      "output_tokens": 86
+    },
+    "answers": {
+      "dept": {
+        "choice": "billing",
+        "confidence": 1.0,
+        "probabilities": {
+          "billing": 1.0,
+          "shipping": 0.0,
+          "returns": 0.0,
+          "account": 0.0,
+          "other": 0.0
+        }
+      },
+      "duplicate_charge": {
+        "noul": 0.98
+      },
+      "evidence_level": {
+        "score": 1.0,
+        "confidence": 1.0,
+        "probabilities": {
+          "0": 0.0,
+          "1": 1.0,
+          "2": 0.0
+        }
+      }
+    }
+  },
+  "image_choice": {
+    "http_status": 200,
+    "latency_ms": 424,
+    "requested_model": "jev-1.16.0",
+    "response_model": "jev-1.16.0",
+    "usage": {
+      "input_tokens": 986,
+      "output_tokens": 87
+    },
+    "answers": {
+      "progress": {
+        "choice": "half_or_more",
+        "confidence": 1.0,
+        "probabilities": {
+          "empty": 0.0,
+          "below_half": 0.0,
+          "half_or_more": 1.0,
+          "complete": 0.0
+        }
+      },
+      "lamp_on": {
+        "noul": 0.78
+      },
+      "laptop_open": {
+        "noul": 0.84
+      }
+    }
+  },
+  "image_box": {
+    "http_status": 200,
+    "latency_ms": 334,
+    "requested_model": "jev-1.16.0",
+    "response_model": "jev-1.16.0",
+    "usage": {
+      "input_tokens": 896,
+      "output_tokens": 55
+    },
+    "boxes": {
+      "progress_bar": {
+        "reference_xyxy": [455, 114, 579, 135],
+        "predicted_xyxy_norm": [0.71, 0.37, 0.9, 0.46],
+        "predicted_xyxy_px": [454.4, 111.0, 576.0, 138.0],
+        "predicted_center_px": [515.2, 124.5],
+        "confidence": 0.95,
+        "center_inside_reference": true,
+        "iou": 0.7594
+      },
+      "lamp": {
+        "reference_xyxy": [286, 89, 329, 170],
+        "predicted_xyxy_norm": [0.45, 0.3, 0.52, 0.51],
+        "predicted_xyxy_px": [288.0, 90.0, 332.8, 153.0],
+        "predicted_center_px": [310.4, 121.5],
+        "confidence": 0.92,
+        "center_inside_reference": true,
+        "iou": 0.6939
+      },
+      "laptop": {
+        "reference_xyxy": [60, 90, 214, 185],
+        "predicted_xyxy_norm": [0.08, 0.29, 0.33, 0.62],
+        "predicted_xyxy_px": [51.2, 87.0, 211.2, 186.0],
+        "predicted_center_px": [131.2, 136.5],
+        "confidence": 0.94,
+        "center_inside_reference": true,
+        "iou": 0.8918
+      }
+    }
+  }
+}

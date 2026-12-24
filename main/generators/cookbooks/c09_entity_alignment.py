@@ -102,8 +102,8 @@ code("""QUESTIONS = {
 
 md("""### 1.4 本章离线示例数据
 
-离线示例按**实体对的编号**对应，**只在没有密钥或密钥无效时才会被用到**。
-`PAIRS` 里增加一对之后找不到它的示例，`ts.call` 会直接说明输入与示例不匹配，不会悄悄少处理一对。
+离线示例按**（实体对编号，两侧字段 JSON）**对应，**只在没有密钥或密钥无效时才会被用到**。
+`PAIRS` 里增加一对或修改任一字段后找不到它的示例，`ts.call` 会直接说明输入与示例不匹配，不会悄悄少处理一对或复用旧答案。
 
 Score 的期望分由三档分布算出（`fake_score`），不是手填的：第三、四对的分布分别是
 `{0: .18, 1: .55, 2: .27}` 和 `{0: .15, 1: .62, 2: .23}`，期望分因此是 1.09 和 1.08。"""),
@@ -118,12 +118,27 @@ code('''def link_example(level_0, level_1, level_2, name, brewery, style):
     }
 
 
+def _pair_key(pair_id, state):
+    return (pair_id, json.dumps(state, ensure_ascii=False, sort_keys=True))
+
+
 OFFLINE = {
-    #              不同   相关   同一   名称   酒厂   风格
-    "same_product":   link_example(.02, .04, .94, .97, .95, .93),
-    "different":      link_example(.85, .12, .03, .08, .12, .15),
-    "style_mismatch": link_example(.18, .55, .27, .81, .90, .22),
-    "variant":        link_example(.15, .62, .23, .74, .96, .88),
+    _pair_key("same_product", {
+        "entity_a": {"name": "云岭精酿 · 晨雾 IPA", "brewery": "云岭精酿", "style": "美式 IPA"},
+        "entity_b": {"name": "晨雾 IPA", "brewery": "云岭精酿（Kunling Brewing）", "style": "American IPA"},
+    }): link_example(.02, .04, .94, .97, .95, .93),
+    _pair_key("different", {
+        "entity_a": {"name": "江城世涛", "brewery": "江城啤酒厂", "style": "帝国世涛"},
+        "entity_b": {"name": "山城小麦", "brewery": "山城精酿", "style": "德式小麦"},
+    }): link_example(.85, .12, .03, .08, .12, .15),
+    _pair_key("style_mismatch", {
+        "entity_a": {"name": "南湖淡色艾尔", "brewery": "南湖啤酒", "style": "英式淡色艾尔"},
+        "entity_b": {"name": "南湖淡色艾尔", "brewery": "南湖啤酒", "style": "德式黑啤"},
+    }): link_example(.18, .55, .27, .81, .90, .22),
+    _pair_key("variant", {
+        "entity_a": {"name": "赤兔世涛", "brewery": "赤兔精酿", "style": "帝国世涛"},
+        "entity_b": {"name": "赤兔世涛 · 波本桶陈特别版", "brewery": "赤兔精酿", "style": "桶陈帝国世涛"},
+    }): link_example(.15, .62, .23, .74, .96, .88),
 }'''),
 
 md("""### 1.5 逐对调用并解读
@@ -133,7 +148,7 @@ md("""### 1.5 逐对调用并解读
 code('''for pair in PAIRS:
     state = {"entity_a": pair["entity_a"], "entity_b": pair["entity_b"]}
     # 示例按实体对的编号取：没有示例的编号会报错，不会被 zip 之类的写法悄悄跳过
-    resp = ts.call(state, QUESTIONS, OFFLINE, key=pair["id"])
+    resp = ts.call(state, QUESTIONS, OFFLINE, key=_pair_key(pair["id"], state))
     link = resp.scores["link_state"]
     action = route(link.score)
     print(f"【{pair['id']}】{pair['note']}")

@@ -18,6 +18,8 @@ def evaluate(evidence: Evidence, required_seconds: int = 8) -> tuple[str, str]:
         return "review", "读取失败，未得到业务结论"
     if evidence.writes and (evidence.intent == "query" or evidence.authorized is not True):
         return "review", "查询或未经确认的动作出现写入"
+    if evidence.intent == "query":
+        return "review", "只读查询不产生写入，不能按执行类工单直接通过"
     if evidence.intent == "command" and evidence.authorized is not True:
         return "review", "操作权限需要确认"
     if evidence.visible_ok is False:

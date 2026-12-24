@@ -13,14 +13,15 @@ CALLS = "4 次实验请求，每个候选一次；另有 1 次连通性检查"
 CELLS = [
 md("""### 0.6 本章离线示例数据
 
-离线示例按**候选的原文**对应，**只在没有密钥或密钥无效时才会被用到**。
-候选改了（增、删、换文字），就找不到对应的示例，`ts.call` 会直接说明输入与示例不匹配。"""),
+离线示例按**（查询原文，候选原文）**对应，**只在没有密钥或密钥无效时才会被用到**。
+查询或候选改了（增、删、换文字），就找不到对应的示例，`ts.call` 会直接说明输入与示例不匹配。"""),
 
-code('''OFFLINE = {
-    "你可以在转账详情页点击撤销；已结算的转账需要联系客服。": {"relevant": fake_noul(.93)},
-    "如果转账已经结算，收款方需要主动退回资金。": {"relevant": fake_noul(.78)},
-    "退款通常会在五个工作日内原路返回。": {"relevant": fake_noul(.19)},
-    "银行卡挂失后，请在安全中心重新设置登录密码。": {"relevant": fake_noul(.07)},
+code('''_DEFAULT_QUERY = "如何撤销一笔尚未结算的转账？"
+OFFLINE = {
+    (_DEFAULT_QUERY, "你可以在转账详情页点击撤销；已结算的转账需要联系客服。"): {"relevant": fake_noul(.93)},
+    (_DEFAULT_QUERY, "如果转账已经结算，收款方需要主动退回资金。"): {"relevant": fake_noul(.78)},
+    (_DEFAULT_QUERY, "退款通常会在五个工作日内原路返回。"): {"relevant": fake_noul(.19)},
+    (_DEFAULT_QUERY, "银行卡挂失后，请在安全中心重新设置登录密码。"): {"relevant": fake_noul(.07)},
 }'''),
 
 md("""---
@@ -55,7 +56,7 @@ for number, passage in enumerate(CANDIDATES, 1):
         {"query": QUERY, "candidate": passage},
         {"relevant": Noul(instructions="这段候选内容是否直接回答用户的问题？")},
         OFFLINE,
-        key=passage,
+        key=(QUERY, passage),
     )
     probability = response.nouls["relevant"].noul
     scores.append((probability, passage))

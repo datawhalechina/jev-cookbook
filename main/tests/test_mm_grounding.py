@@ -1,4 +1,4 @@
-"""H：检查坐标还原、半开边界和历史反例。"""
+"""多模态定位：检查坐标还原、半开边界和历史反例。"""
 import json
 import sys
 from pathlib import Path
@@ -12,7 +12,7 @@ from grounding import (center, contains, disposition, grid_region, iou, normaliz
 
 
 def test_grid_and_box_metrics_answer_different_questions():
-    data = json.loads((LAB / "data/box_examples.json").read_text())
+    data = json.loads((LAB / "data/box_examples.json").read_text(encoding="utf-8"))
     pc = data["pc-12"]
     x, y, w, h = pc["reference_xywh"]
     target = (x, y, x+w, y+h)

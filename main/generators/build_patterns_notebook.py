@@ -300,7 +300,7 @@ print("离线示例没有 token 计量（记为 0 表示未测量），不做比
 | confidence < 0.6（任何意图） | 转人工 | 模型真的不确定，别猜 |
 | `check_balance`，≥ 0.6 | 直接执行 | 低风险：错了不过是再听一遍余额 |
 | `approve_transfer`，0.6 – 0.85 | 请用户确认 | 高风险 + 中等置信度，先核实 |
-| `approve_transfer`，> 0.85 | 自动批准 | 高风险 + 高置信度 |
+| `approve_transfer`，> 0.85 | 确认后执行 | 高风险 + 高置信度 |
 | `other` | 转人工 | 不是可以自动执行的银行操作 |
 
 **核心思想：阈值跟着操作的风险走，而不是一个全局数字。** 同一个置信度，对“播报余额”足够行动，对“转出钱”就必须再确认。
@@ -316,13 +316,12 @@ print("离线示例没有 token 计量（记为 0 表示未测量），不做比
            '''BANK_QUESTIONS = {"intent": Choice(
     instructions="用户想执行什么操作？",
     criteria={"check_balance": "查询账户余额", "approve_transfer": "批准待确认的转账", "other": "其他事情"})}''')
-    c.offline_step("离线示例：低风险高置信、高风险中等置信、无关、含糊各一例。", '''for text, probabilities in zip(BANK_COMMANDS, [
-        {"check_balance": 1.0, "approve_transfer": 0.0, "other": 0.0},
-        {"approve_transfer": 0.88, "other": 0.08, "check_balance": 0.04},   # confidence 0.82：落在“请确认”一档
-        {"other": 1.0, "check_balance": 0.0, "approve_transfer": 0.0},
-        {"other": 0.55, "approve_transfer": 0.43, "check_balance": 0.02},   # confidence 0.33：低于下限
-]):
-    OFFLINE[text] = {"intent": fake_choice(probabilities)}''')
+    c.offline_step("离线示例：低风险高置信、高风险中等置信、无关、含糊各一例（键为原始指令文本）。", '''OFFLINE.update({
+    "帮我查一下储蓄卡余额": {"intent": fake_choice({"check_balance": 1.0, "approve_transfer": 0.0, "other": 0.0})},
+    "请批准那笔待确认的转账": {"intent": fake_choice({"approve_transfer": 0.88, "other": 0.08, "check_balance": 0.04})},
+    "来点爵士乐吧": {"intent": fake_choice({"other": 1.0, "check_balance": 0.0, "approve_transfer": 0.0})},
+    "行，就按你说的办": {"intent": fake_choice({"other": 0.55, "approve_transfer": 0.43, "check_balance": 0.02})},
+})''')
     c.step("### 2.3 定义门控函数\n\n把上面的阈值表逐行翻译成代码。函数只依赖两个东西：分类结果与置信度，并把走这条路的理由一起返回。",
            '''def handle_bank_command(answer):
     if answer.confidence < 0.6:
@@ -331,7 +330,7 @@ print("离线示例没有 token 计量（记为 0 表示未测量），不做比
         return "直接播报余额", "低风险，置信度 0.6 足够"
     if answer.choice == "approve_transfer":
         if answer.confidence > 0.85:
-            return "自动批准转账", "高风险，置信度 > 0.85"
+            return "确认后执行", "高风险，置信度 > 0.85"
         return "请用户确认", f"高风险，置信度 {answer.confidence:.2f} 未超过 0.85"
     return "转人工", "不是可以自动执行的银行操作"''')
     c.mode_step("### 2.4 运行：每条指令是一个独立的 state，各发一次请求。",
@@ -358,7 +357,7 @@ for label, answer in [
     ("check_balance，最大概率 0.74", bank("check_balance", 0.74)),    # confidence 0.61 → 直接播报
     ("approve_transfer，最大概率 0.74", bank("approve_transfer", 0.74)),   # 0.61 → 请用户确认
     ("approve_transfer，最大概率 0.90", bank("approve_transfer", 0.90)),   # 0.85 → 请用户确认
-    ("approve_transfer，最大概率 0.91", bank("approve_transfer", 0.91)),   # 0.865 → 自动批准
+    ("approve_transfer，最大概率 0.91", bank("approve_transfer", 0.91)),   # 0.865 → 确认后执行
     ("other，最大概率 0.99", bank("other", 0.99)),
 ]:
     print(f"{label}: confidence={answer.confidence:.4f} → {handle_bank_command(answer)[0]}")''',
@@ -373,7 +372,7 @@ for label, answer in [
     ("check_balance，最大概率 0.74", bank("check_balance", 0.74)),    # confidence 0.60 → 直接播报
     ("approve_transfer，最大概率 0.74", bank("approve_transfer", 0.74)),   # 0.60 → 请用户确认
     ("approve_transfer，最大概率 0.90", bank("approve_transfer", 0.90)),   # 0.85 → 请用户确认
-    ("approve_transfer，最大概率 0.91", bank("approve_transfer", 0.91)),   # 0.86 → 自动批准
+    ("approve_transfer，最大概率 0.91", bank("approve_transfer", 0.91)),   # 0.86 → 确认后执行
     ("other，最大概率 0.99", bank("other", 0.99)),
 ]:
     print(f"{label}: confidence={answer.confidence:.4f} → {handle_bank_command(answer)[0]}")''', tags=["fixed-responses"])
@@ -433,12 +432,17 @@ for action, count in sorted(Counter(handle_bank_command(a)[0] for a in bank_answ
         "很强的多面手，任何方向都能快速上手", "在 4 个以上不同领域交付过成果"]),
 }
 DIMS = list(RUBRIC_QUESTIONS)''')
-    c.offline_step("离线示例：每维给一份分布（未列出的级别为 0），期望分为演示评分；键是简历原文。", '''for resume, rows in zip(RESUMES.values(), [
-    [{4: 1.0}, {1: 1.0}, {2: 0.2, 3: 0.8}, {1: 0.9, 2: 0.1}],        # 4.0 / 1.0 / 2.8 / 1.1
-    [{1: 1.0}, {4: 1.0}, {3: 0.5, 4: 0.5}, {1: 0.2, 2: 0.8}],        # 1.0 / 4.0 / 3.5 / 1.8
-    [{2: 0.1, 3: 0.9}, {1: 0.6, 2: 0.4}, {1: 0.8, 2: 0.2}, {2: 1.0}],  # 2.9 / 1.4 / 1.2 / 2.0
-]):
-    OFFLINE[resume] = {dim: fake_score(p, RUBRIC_QUESTIONS[dim].criteria) for dim, p in zip(DIMS, rows)}''')
+    c.offline_step("离线示例：每维给一份分布（未列出的级别为 0），期望分为演示评分；键是原始简历文本。", '''OFFLINE.update({
+    ("资深后端工程师，某被广泛使用的 Python ORM 的核心贡献者；设计过跨区域支付平台的分片架构。非正式地指导初级工程师，比起做管理更倾向亲自写架构方案。"): {
+        dim: fake_score(p, RUBRIC_QUESTIONS[dim].criteria) for dim, p in zip(DIMS, [{4: 1.0}, {1: 1.0}, {2: 0.2, 3: 0.8}, {1: 0.9, 2: 0.1}])
+    },
+    ("工程经理，管理经验 6 年，目前带 3 个团队。入行时是 Python 开发，现在仍每周参与代码评审。主导过单体应用向微服务的迁移，横跨两个业务域。"): {
+        dim: fake_score(p, RUBRIC_QUESTIONS[dim].criteria) for dim, p in zip(DIMS, [{1: 1.0}, {4: 1.0}, {3: 0.5, 4: 0.5}, {1: 0.2, 2: 0.8}])
+    },
+    ("4 年经验。Python 是她的主力语言，写过多个服务和内部工具。3 人功能小组的技术负责人。参与设计过内部的事件驱动流水线，喜欢身兼多职。"): {
+        dim: fake_score(p, RUBRIC_QUESTIONS[dim].criteria) for dim, p in zip(DIMS, [{2: 0.1, 3: 0.9}, {1: 0.6, 2: 0.4}, {1: 0.8, 2: 0.2}, {2: 1.0}])
+    },
+})''')
     c.mode_step("### 3.3 逐人评分：每位候选人一次请求（4 道题并行），收集 4 个维度的原始分（0–4）。",
                 '''raw_scores = {}
 for index, (name, resume) in enumerate(RESUMES.items(), 1):

@@ -1579,12 +1579,41 @@ depends_on：必须先于本条执行的前置子指令下标数组（无依赖�
        6. 本地模拟引擎（无 TYPESAFE_API_KEY 时自动兜底，逻辑同参考版）
        ========================================================================= */
     class LocalSimulator {
+      static _detectCategoryAndRoom(text) {
+        let category = null;
+        if (text.includes('coffee') || text.includes('咖啡') || text.includes('咖啡机')) {
+          category = 'appliance';
+        } else if (text.includes('lock') || text.includes('door') || text.includes('锁') || text.includes('门')) {
+          category = 'lock';
+        } else if (text.includes('fan') || text.includes('风扇') || text.includes('吊扇')) {
+          category = 'fan';
+        } else if (text.includes('speaker') || text.includes('music') || text.includes('音响') || text.includes('音乐')) {
+          category = 'speaker';
+        } else if (text.includes('light') || text.includes('lamp') || text.includes('灯')) {
+          category = 'lighting';
+        }
+        const isAll = text.includes('all') || text.includes('所有') || text.includes('全部') || text.includes('全屋');
+        let roomChoice = null;
+        if (!isAll) {
+          if (text.includes('living') || text.includes('客厅')) roomChoice = 'living_room';
+          else if (text.includes('kitchen') || text.includes('厨房')) roomChoice = 'kitchen';
+          else if (text.includes('office') || text.includes('study') || text.includes('书房')) roomChoice = 'office';
+          else if (text.includes('bedroom') || text.includes('卧室')) roomChoice = 'bedroom';
+          else if (text.includes('entrance') || text.includes('front door') || text.includes('玄关') || text.includes('入户') || text.includes('大门')) roomChoice = 'entrance';
+        }
+        return { category, roomChoice, isAll };
+      }
       static async evaluate(commandText) {
         const text = commandText.trim().toLowerCase();
+        const isQuery =
+          /开着吗|关着吗|亮着吗|锁着吗|锁了吗|在工作吗|有没有开|有没有关|是不是开|是不是关|是否开启|是否上锁|开没开|关没关|状态/.test(text) ||
+          /\b(is|are)\b.*\b(on|off|locked|unlocked|open|closed|running)\b/.test(text) ||
+          /\bstatus\b/.test(text);
         const isInfoRequest = text.includes('who won') || text.includes('world series') || text.includes('weather') || text.includes('capital of') || text.includes('1989') || text.includes('冠军');
         const isCompound = (text.includes(' and ') || text.includes('然后') || text.includes('，') || text.includes(' & ') || text.includes('同时') || text.includes('并且')) &&
                            (text.includes('light') || text.includes('灯') || text.includes('door') || text.includes('lock') || text.includes('锁') || text.includes('coffee'));
         if (isInfoRequest) return this.simulateInfoRequest(commandText);
+        if (isQuery && !isCompound) return this.simulateQueryRequest(commandText);
         if (isCompound) return this.simulateCompoundRequest(commandText);
         return this.simulateSingleRequest(commandText);
       }
@@ -1597,6 +1626,36 @@ depends_on：必须先于本条执行的前置子指令下标数组（无依赖�
           compound: { isCompound: false, probability: 1.8 }
         };
       }
+      static async simulateQueryRequest(cmd) {
+        const text = cmd.trim().toLowerCase();
+        const latency = 95 + Math.floor(Math.random() * 25);
+        const { category, roomChoice } = this._detectCategoryAndRoom(text);
+        const answer = describeDeviceState({ category, roomChoice });
+        const catTarget = {
+          lighting: roomChoice ? `${ROOM_ZH[roomChoice]}灯光` : '全屋灯光',
+          lock: roomChoice === 'office' ? '书房门锁' : roomChoice === 'entrance' ? '入户大门锁' : '全部门锁',
+          appliance: '厨房咖啡机',
+          fan: '客厅吊扇',
+          speaker: '客厅智能音响'
+        };
+        const target = catTarget[category] || '全屋设备状态';
+        const trace = this._base(cmd, 'smart_home_query', [
+          { label: '模拟: 状态查询(本地直读)', ms: latency, color: 'bg-purple-500' }
+        ]);
+        trace.intent = { selected: 'smart_home_query', probabilities: [
+          { name: 'smart_home_query', prob: 98.8 }, { name: 'smart_home_command', prob: 0.9 }, { name: 'info_request', prob: 0.3 }] };
+        trace.compound.probability = 0.5;
+        trace.speculativeBundle = [{ question: '控制动作', action: 'PRUNED', prob: 100, distribution: {}, pertinent: false }];
+        trace.resolution = {
+          scope: 'local_state_read',
+          target,
+          answer,
+          dispatchedActions: {},
+          note: '本地模拟：设备状态查询直接读取 3D 状态，未改动设备'
+        };
+        trace.usage = {};
+        return trace;
+      }
       static async simulateSingleRequest(cmd) {
         const latency = 160 + Math.floor(Math.random() * 35);
         const text = cmd.toLowerCase();
@@ -1607,12 +1666,17 @@ depends_on：必须先于本条执行的前置子指令下标数组（无依赖�
         let lightP = { question: 'light_action', action: 'turn_off', prob: 95, distribution: { turn_off: 0.95, turn_on: 0.05 }, pertinent: false };
         const spkP = { question: 'speaker_action', action: 'turn_off', prob: 52, distribution: { turn_off: 0.52, turn_on: 0.48 }, pertinent: false };
         let target = '客厅灯光';
+        const isAllLights = (text.includes('all') || text.includes('所有') || text.includes('全部') || text.includes('全屋')) &&
+                            (text.includes('light') || text.includes('lamp') || text.includes('灯'));
         if (text.includes('coffee') || text.includes('咖啡') || text.includes('烧上') || text.includes('boiling')) {
           appP.action = 'turn_on'; appP.prob = 99.2; appP.distribution = { turn_on: 0.992, turn_off: 0.008 }; appP.pertinent = true;
           actions = { coffee: true }; target = '厨房咖啡机';
-        } else if (text.includes('all') && (text.includes('light') || text.includes('灯'))) {
-          lightP.action = 'turn_off'; lightP.prob = 99.7; lightP.distribution = { turn_off: 0.997, turn_on: 0.003 }; lightP.pertinent = true;
-          actions = { light_living: false, light_kitchen: false, light_office: false, light_bedroom: false, light_entrance: false };
+        } else if (isAllLights) {
+          const turnOn = (text.includes('on') || text.includes('开')) && !text.includes('off') && !text.includes('关');
+          lightP.action = turnOn ? 'turn_on' : 'turn_off'; lightP.prob = 99.7;
+          lightP.distribution = turnOn ? { turn_on: 0.997, turn_off: 0.003 } : { turn_off: 0.997, turn_on: 0.003 };
+          lightP.pertinent = true;
+          actions = { light_living: turnOn, light_kitchen: turnOn, light_office: turnOn, light_bedroom: turnOn, light_entrance: turnOn };
           target = '全屋灯光';
         } else if (text.includes('客厅') || text.includes('living')) {
           const turnOn = !text.includes('off') && !text.includes('关');

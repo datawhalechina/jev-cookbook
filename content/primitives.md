@@ -238,7 +238,7 @@ TypeSafe 的原语是你在代码中组合的小型、类型化构建块。它�
 | [Choice](/primitives/choice) | 这些选项中的哪一个？    | `choice`, `probabilities`, `confidence`          |
 | [Score](/primitives/score)   | 哪个级别？              | `score`, `legend`, `probabilities`, `confidence` |
 | [Noul](/primitives/noul)     | 这是否为真？            | `noul`（0 到 1）                                 |
-| [Box](https://docs.typesafe.ai/primitives/box) | 目标在图像的哪里？ | `box`（归一化四边坐标） |
+| [Box](https://docs.typesafe.ai/primitives/box) | 目标在图像的哪里？ | `box`（归一化四边坐标）, `confidence` |
 
 你可以只问一个问题，也可以一次发送多个。请求中的每个问题都看到相同的状态，被独立评估，并以你选择的 ID 返回一个类型化答案。
 

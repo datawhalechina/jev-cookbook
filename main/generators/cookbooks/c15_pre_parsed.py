@@ -139,22 +139,25 @@ print("金额候选 :", amounts)'''),
 
 md("""### 1.3 本章离线示例数据
 
-离线示例按（**请求名、文档原文**）对应，**只在没有密钥或密钥无效时才会被用到**。
-`ts.call` 取不到对应的一项时，会直接说明输入与示例不匹配。
+离线示例按（**请求名、文档原文**）对应，使用冻结的原始候选集合，**只在没有密钥或密钥无效时才会被用到**。
+`ts.call` 取不到对应的一项时，会直接说明输入与示例不匹配（修改文档不会先在构造示例阶段报错）。
 每个挑选题的分布用准备段的 `spread()` 构造，覆盖全部候选和 `none`，`confidence` 按公式从分布算出。"""),
 
-code('''OFFLINE = {
+code('''_DEFAULT_EMAILS = ["dana.whit@xinghe.cn", "billing@xinghe.cn", "orders@xinghe.cn", "dana.personal@gmail.com"]
+_DEFAULT_PHONES = ["(021) 5555-0199", "(021) 5555-0142", "138-0013-8000"]
+_DEFAULT_AMOUNTS = ["¥1,200.00", "¥115.50", "¥1,315.50", "¥50.00"]
+OFFLINE = {
     ("邮件：收据地址与发件地址", EMAIL_DOC): {
-        "receipt": fake_choice(spread(emails + [NONE], "dana.personal@gmail.com", .98)),
-        "sender": fake_choice(spread(emails + [NONE], "dana.whit@xinghe.cn", .99)),
+        "receipt": fake_choice(spread(_DEFAULT_EMAILS + [NONE], "dana.personal@gmail.com", .98)),
+        "sender": fake_choice(spread(_DEFAULT_EMAILS + [NONE], "dana.whit@xinghe.cn", .99)),
     },
     ("电话：经办人手机", PHONE_DOC): {
-        "mobile": fake_choice(spread(phones + [NONE], "138-0013-8000", .97)),
+        "mobile": fake_choice(spread(_DEFAULT_PHONES + [NONE], "138-0013-8000", .97)),
     },
     ("发票：币种与两个金额", MONEY_DOC): {
         "currency": fake_choice(spread(CURRENCIES, "CNY", .92)),
-        "total": fake_choice(spread(amounts + [NONE], "¥1,315.50", .96)),
-        "credit": fake_choice(spread(amounts + [NONE], "¥50.00", .95)),
+        "total": fake_choice(spread(_DEFAULT_AMOUNTS + [NONE], "¥1,315.50", .96)),
+        "credit": fake_choice(spread(_DEFAULT_AMOUNTS + [NONE], "¥50.00", .95)),
     },
     ("发票：扣款还是贷记", MONEY_DOC): {
         "total_due": fake_noul(.03),

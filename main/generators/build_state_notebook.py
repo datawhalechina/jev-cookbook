@@ -21,9 +21,9 @@ state 放内容、事实和相关记录；questions 放评判任务。需要比�
 state 的数组表达一组材料，不代表多条输入的批量 API。同一请求仍是一个 state，所有问题共享它。
 
 输入形态：字符串、JSON 对象、文本数组，以及 PNG/JPEG 图像（图像放在 `state`、问题的 `instructions` 或 `criteria` 里都可以）。
-图像和 Box 定位问题默认关闭，每个带图像的请求都要加 `TypeSafe-Danger-Zone-Images: true` 请求头，Box 还要求 Jev 1.14，
+图像和 Box 定位问题默认关闭，每个带图像的请求都要加 `TypeSafe-Danger-Zone-Images: true` 请求头，Box 要求 Jev 1.14 及以后（含 Jev 1.16），
 官方把这两项标为预览功能；音频、视频不支持。默认上下文是每个请求 64k token、单个问题连 state 32k，
-加 `TypeSafe-Danger-Zone-Long-Context: true` 请求头后两项都是 262k（Jev 1.13 和 1.14 都支持）。第 4 节演示开关的写法。
+加 `TypeSafe-Danger-Zone-Long-Context: true` 请求头后两项都是 262k（Jev 1.13、1.14 和 1.16 均支持）。第 4 节演示开关的写法。
 中文输入的效果需要在本任务上验证。
 
 """ + "\n\n" + sources("concepts/state") + " · " + sources("models") + " · " + sources("images"))
@@ -143,8 +143,10 @@ assert "split" not in filtered_state''',
 
 | 开关 | 请求头 | 作用 | 限制 |
 |---|---|---|---|
-| 图像 | `TypeSafe-Danger-Zone-Images: true` | 允许请求里出现 PNG/JPEG 图像，或提出 Box 问题 | Box 需要 Jev 1.14；缺开关时返回 400 |
-| 长上下文 | `TypeSafe-Danger-Zone-Long-Context: true` | 两项上下文上限都提到 262k token | Jev 1.13 和 1.14 都支持；越长越慢，准确率也可能下降 |
+| 图像 | `TypeSafe-Danger-Zone-Images: true` | 允许请求里出现 PNG/JPEG 图像，或提出 Box 问题 | Box 需要 Jev 1.14 及以后（含 Jev 1.16）；缺开关时返回 400 |
+| 长上下文 | `TypeSafe-Danger-Zone-Long-Context: true` | 两项上下文上限都提到 262k token | Jev 1.13、1.14 和 1.16 均支持；越长越慢，准确率也可能下降 |
+
+> **2026-12-17 实测案例 C（为什么 36k 输入仍会报错？）**：在长上下文中部放入“唯一的订单编号 K708 的送达城市是福州”，两端各重复 18,000 次 ` blue`，仅问一道城市选择题。开启 `TypeSafe-Danger-Zone-Long-Context: true` 后，`jev-1.14.0` 与 `jev-1.16.0` 均计 **36,373 输入 token** 并答对福州；`jev-1.16.0` 关闭开关时返回 **HTTP 400（`max_tokens_exceeded`）**——虽然总量低于整请求 64k 上限，但**单题连同 state** 已超过默认的 32k 上限。该样本仅验证开关与单条检索，不代表 262k 上限或长文普遍准确率。
 """)
     c.code('''IMAGE_HEADERS = {"TypeSafe-Danger-Zone-Images": "true"}
 LONG_CONTEXT_HEADERS = {"TypeSafe-Danger-Zone-Long-Context": "true"}

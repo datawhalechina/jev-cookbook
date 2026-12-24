@@ -149,13 +149,13 @@ TICKETS = [
     ("三件事都提到", "账号登不上，鞋子也晚到，还重复扣了款"),
     ("问候", "你好"),
 ]''')
-    c.offline_step("离线示例：三条明确、一条双峰、一条问候。", '''for text, probabilities in zip([t for _, t in TICKETS], [
-        {"returns": 1.0, "shipping": 0.0, "billing": 0.0, "account": 0.0, "other": 0.0},
-        {"shipping": 1.0, "returns": 0.0, "billing": 0.0, "account": 0.0, "other": 0.0},
-        {"billing": 1.0, "returns": 0.0, "shipping": 0.0, "account": 0.0, "other": 0.0},
-        {"account": 0.54, "billing": 0.43, "shipping": 0.03, "returns": 0.0, "other": 0.0},
-        {"other": 0.90, "account": 0.06, "billing": 0.02, "returns": 0.01, "shipping": 0.01}]):
-    OFFLINE[text] = {"dept": fake_choice(probabilities)}''')
+    c.offline_step("离线示例：三条明确、一条双峰、一条问候（键为原始工单文本）。", '''OFFLINE.update({
+    "我跑鞋寄错尺码了，换一双": {"dept": fake_choice({"returns": 1.0, "shipping": 0.0, "billing": 0.0, "account": 0.0, "other": 0.0})},
+    "我的订单还没到，能帮我查一下吗": {"dept": fake_choice({"shipping": 1.0, "returns": 0.0, "billing": 0.0, "account": 0.0, "other": 0.0})},
+    "上周扣了我两次款，能退一次吗": {"dept": fake_choice({"billing": 1.0, "returns": 0.0, "shipping": 0.0, "account": 0.0, "other": 0.0})},
+    "账号登不上，鞋子也晚到，还重复扣了款": {"dept": fake_choice({"account": 0.54, "billing": 0.43, "shipping": 0.03, "returns": 0.0, "other": 0.0})},
+    "你好": {"dept": fake_choice({"other": 0.90, "account": 0.06, "billing": 0.02, "returns": 0.01, "shipping": 0.01})},
+})''')
     c.mode_step("对每条工单发起调用，记下 confidence、最大概率、第二名和熵。",
                 '''ticket_answers = [
     (tag, text, ts.call(text, DEPT_QUESTIONS, f"部门路由·{index}").answers["dept"])
@@ -235,7 +235,9 @@ for label, answer in [
     c.md("""**观察与理解：** 五个选项时，confidence 0.9 相当于最大概率 0.92，0.5 相当于 0.6——选项数变了，同一个 confidence 对应的最大概率就变了。
 所以阈值要么按题目分别定，要么直接定在「要执行的那个选项的概率」上（第 3 节就是这么做的）。
 真实运行里，五条工单不一定把四条分支都走到（例如一条都没有落进「待审核」）：这是这批样本在当前阈值下的分布，
-上面的固定答案才负责验证每条分支。代码层面，三路分流只是 `if-elif-else`；难点不在代码，而在阈值要用自己数据上的错误代价来定。""")
+上面的固定答案才负责验证每条分支。代码层面，三路分流只是 `if-elif-else`；难点不在代码，而在阈值要用自己数据上的错误代价来定。
+
+> **2026-12-17 版本迁移案例 A（换模型后，业务阈值可以直接沿用吗？）**：对同一条多意图工单“账号登不上，鞋子也晚到，还重复扣了款”，`jev-1.14.0` 与 `jev-1.16.0` 都选中 `billing`，但分布不同：`1.14` 最高概率 `0.54`、`confidence = 0.42`；`1.16` 最高概率 `0.46`、`confidence = 0.32`。在默认 `0.50` 转人工门槛下两者动作一致；若课堂演算把转人工门槛改为 `0.40`（自动分派仍为 `0.90`），旧版会“分派并待审核”，新版会“转人工”。**`0.40` 仅作教学演算，不是建议的上线值**——升级模型版本后，必须用带标注数据重新核验阈值。""")
 
     # ── 3. 风险调整阈值 ───────────────────────────────────────────
     c.md(f"""## 3. 风险调整阈值：同一个概率，在不同风险下走不同分支
@@ -270,12 +272,12 @@ THRESHOLDS = {                       # 都定在被选中选项的概率上
     ("含糊", "嗯…那个…关于我的账户"),
     ("与银行无关", "来点爵士乐吧"),
 ]''')
-    c.offline_step("离线示例：高、中、低三档各有一例。", '''for (_, text), probabilities in zip(BANK_COMMANDS, [
-        {"check_balance": 0.97, "approve_transfer": 0.01, "other": 0.02},
-        {"approve_transfer": 0.90, "check_balance": 0.04, "other": 0.06},
-        {"other": 0.45, "check_balance": 0.35, "approve_transfer": 0.20},
-        {"other": 0.96, "check_balance": 0.01, "approve_transfer": 0.03}]):
-    OFFLINE[text] = {"intent": fake_choice(probabilities)}''')
+    c.offline_step("离线示例：高、中、低三档各有一例（键为原始指令文本）。", '''OFFLINE.update({
+    "帮我查一下储蓄卡余额": {"intent": fake_choice({"check_balance": 0.97, "approve_transfer": 0.01, "other": 0.02})},
+    "确认批准那笔五万的转账": {"intent": fake_choice({"approve_transfer": 0.90, "check_balance": 0.04, "other": 0.06})},
+    "嗯…那个…关于我的账户": {"intent": fake_choice({"other": 0.45, "check_balance": 0.35, "approve_transfer": 0.20})},
+    "来点爵士乐吧": {"intent": fake_choice({"other": 0.96, "check_balance": 0.01, "approve_transfer": 0.03})},
+})''')
     c.mode_step("### 3.3 按阈值表路由。每条指令是一个独立的 state，各发一次请求。",
                 '''def handle_bank_command(answer):
     intent, p = answer.choice, answer.probabilities[answer.choice]
@@ -428,19 +430,18 @@ CATEGORY_QUESTIONS = {"category": Choice(instructions="这条客服工单属于�
     "？",
     "我之前问过的问题能帮我看看吗",
 ]''')
-    c.offline_step("离线示例：前四条有把握，中间两条中等，后四条信息太少。", '''for text, (top, p_top, rest) in zip(SUPPORT_TICKETS, [
-        ("logistics", 0.96, {"other": 0.02, "refund": 0.01, "exchange": 0.01}),
-        ("refund", 0.95, {"logistics": 0.03, "other": 0.01, "account": 0.01}),
-        ("account", 0.93, {"other": 0.04, "refund": 0.02, "product": 0.01}),
-        ("product", 0.93, {"account": 0.04, "other": 0.02, "exchange": 0.01}),
-        ("other", 0.55, {"refund": 0.20, "exchange": 0.15, "logistics": 0.10}),
-        ("exchange", 0.50, {"other": 0.30, "logistics": 0.12, "refund": 0.08}),
-        ("other", 0.46, {"account": 0.22, "refund": 0.18, "exchange": 0.14}),
-        ("other", 0.44, {"account": 0.22, "product": 0.20, "exchange": 0.14}),
-        ("other", 0.42, {"refund": 0.16, "exchange": 0.16, "account": 0.16, "logistics": 0.10}),
-        ("other", 0.60, {"account": 0.15, "logistics": 0.13, "refund": 0.12}),
-]):
-    OFFLINE[text] = {"category": spread(FINE_LABELS, top, p_top, **rest)}''')
+    c.offline_step("离线示例：前四条有把握，中间两条中等，后四条信息太少（键为原始工单文本）。", '''OFFLINE.update({
+    "我的快递已经显示派送中 5 天了但还没收到": {"category": spread(FINE_LABELS, "logistics", 0.96, other=0.02, refund=0.01, exchange=0.01)},
+    "上周扣了我两次款，请把第二次退给我": {"category": spread(FINE_LABELS, "refund", 0.95, logistics=0.03, other=0.01, account=0.01)},
+    "我账号登不上去了，提示密码错误": {"category": spread(FINE_LABELS, "account", 0.93, other=0.04, refund=0.02, product=0.01)},
+    "你们的产品 A 和产品 B 哪个更划算": {"category": spread(FINE_LABELS, "product", 0.93, account=0.04, other=0.02, exchange=0.01)},
+    "你们这个服务让我有点不满意…": {"category": spread(FINE_LABELS, "other", 0.55, refund=0.20, exchange=0.15, logistics=0.10)},
+    "能不能换个颜色": {"category": spread(FINE_LABELS, "exchange", 0.50, other=0.30, logistics=0.12, refund=0.08)},
+    "嗯…那个…": {"category": spread(FINE_LABELS, "other", 0.46, account=0.22, refund=0.18, exchange=0.14)},
+    "哦": {"category": spread(FINE_LABELS, "other", 0.44, account=0.22, product=0.20, exchange=0.14)},
+    "？": {"category": spread(FINE_LABELS, "other", 0.42, refund=0.16, exchange=0.16, account=0.16, logistics=0.10)},
+    "我之前问过的问题能帮我看看吗": {"category": spread(FINE_LABELS, "other", 0.60, account=0.15, logistics=0.13, refund=0.12)},
+})''')
     c.step("### 5.3 包成一个函数：有把握报细类，没把握报大类，选了 other 就请用户澄清", '''CONFIDENT_AT = 0.9
 
 

@@ -107,16 +107,26 @@ def get(path, timeout=2):
 def demo_dir():
     """从当前目录逐级向上找 smart_home_demo/，从仓库的哪一层启动 Notebook 都能定位。"""
     for base in [Path.cwd(), *Path.cwd().parents]:
-        for candidate in (base / "smart_home_demo", base / "05_智能家居实验" / "smart_home_demo"):
+        for candidate in (
+            base / "smart_home_demo",
+            base / "05_智能家居实验" / "smart_home_demo",
+            base / "main" / "05_智能家居实验" / "smart_home_demo",
+        ):
             if (candidate / "serve_smart_home.py").is_file():
                 return candidate
     raise FileNotFoundError("没有找到 smart_home_demo/，请把工作目录切到仓库里再运行")
 
-SERVER = None          # 本 Notebook 自己启动的服务进程；只结束它
-server_log = None
+SERVER = globals().get("SERVER")          # 本 Notebook 自己启动的服务进程；重跑时不丢失旧句柄
+server_log = globals().get("server_log")
 
 def start_server():
     global SERVER, server_log
+    if SERVER is not None and SERVER.poll() is None:
+        SERVER.terminate()
+        try:
+            SERVER.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            SERVER.kill()
     handle, server_log = tempfile.mkstemp(prefix="smart_home_server_", suffix=".log")
     with os.fdopen(handle, "w", encoding="utf-8") as log:   # 子进程继承句柄后，这里关掉自己的一份
         SERVER = subprocess.Popen([sys.executable, "-u", "serve_smart_home.py", "--port", str(PORT), "--no-open"],

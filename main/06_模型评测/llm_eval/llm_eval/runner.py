@@ -21,9 +21,22 @@ import time
 from pathlib import Path
 
 from .ledger import BudgetExceeded, Ledger
-from .task import Task
+from .task import Task, dataset_hash
 from .scorer import score_distribution
 from .adapters.base import AdapterError
+
+
+SCORER_VERSION = "v1"
+
+
+def _run_fingerprint(tasks: list[Task], adapter) -> dict:
+    """Identity of a run directory; resume refuses to mix mismatched configs."""
+    return {
+        "dataset_hash": dataset_hash(tasks),
+        "adapter": type(adapter).__name__,
+        "model": getattr(adapter, "model", None),
+        "scorer": SCORER_VERSION,
+    }
 
 
 def _env_int(name: str, default: int) -> int:
@@ -145,6 +158,34 @@ def run(
                     existing_records.append(json.loads(ln))
     except FileNotFoundError:
         pass
+    fingerprint = _run_fingerprint(tasks, adapter)
+    meta_path = Path(out_path).with_name("run_meta.json")
+    if existing_records:
+        if meta_path.exists():
+            saved_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            mismatched = [
+                f"{k}: saved={saved_meta.get(k)!r} != current={fingerprint[k]!r}"
+                for k in ("dataset_hash", "adapter", "model", "scorer")
+                if saved_meta.get(k) != fingerprint[k]
+            ]
+            if mismatched:
+                raise ValueError(
+                    f"resume config mismatch for {out_path} ({'; '.join(mismatched)}); "
+                    "use a separate output directory"
+                )
+        else:
+            known_ids = {t.id for t in tasks}
+            unknown_ids = {r.get("task_id") for r in existing_records if r.get("task_id") not in known_ids}
+            if unknown_ids:
+                raise ValueError(
+                    f"resume task mismatch for {out_path}: existing rows contain tasks not in current dataset "
+                    f"({sorted(str(x) for x in unknown_ids)[:5]}); use a separate output directory"
+                )
+    else:
+        meta_path.write_text(
+            json.dumps(fingerprint, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
     if any(r.get("status") == "unattempted" for r in existing_records):
         existing_records = [r for r in existing_records if r.get("status") != "unattempted"]
         rewrite = Path(out_path).with_name(Path(out_path).name + ".tmp")

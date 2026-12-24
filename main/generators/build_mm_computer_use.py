@@ -1,4 +1,4 @@
-"""生成 H 的定位 Notebook、合成屏幕和两张等比几何示意。"""
+"""生成 Computer Use 定位 Notebook、合成屏幕和两张等比几何示意。"""
 from __future__ import annotations
 
 import json
@@ -37,7 +37,7 @@ def make_ui():
 
 
 def make_overlays():
-    cases = json.loads((ROOT / "data" / "box_examples.json").read_text())
+    cases = json.loads((ROOT / "data" / "box_examples.json").read_text(encoding="utf-8"))
     for name, case in cases.items():
         width, height = case["size"]
         x, y, w, h = case["reference_xywh"]
@@ -69,7 +69,7 @@ def make_overlays():
 
 def lesson():
     return [
-        intro("M2B · 找到了按钮，为什么还会点错？", "在 desktop、web、mobile 上练习九宫格、候选点击和自由框。全册只处理示意图和数字。"),
+        intro("M2b · 找到了按钮，为什么还会点错？", "在 desktop、web、mobile 上练习九宫格、候选点击和自由框。全册只处理示意图和数字。"),
         SHOW_IMAGE,
         md("""## 先作答：在三个画面上找 Details
 
@@ -110,7 +110,7 @@ def lesson():
             from PIL import Image as PILImage, ImageDraw
 
             mobile_reference = (253, 75, 369, 112)
-            image = PILImage.open("assets/ui-mobile.png")
+            image = PILImage.open(LAB_DIR / "assets" / "ui-mobile.png")
             overlay = ImageDraw.Draw(image)
             for x in (213, 427):
                 overlay.line((x, 0, x, 300), fill="#67748a", width=1)
@@ -133,7 +133,7 @@ def lesson():
         code("""
             import json
 
-            examples = json.loads(Path("data/box_examples.json").read_text(encoding="utf-8"))
+            examples = json.loads((LAB_DIR / "data" / "box_examples.json").read_text(encoding="utf-8"))
             for name, case in examples.items():
                 width, height = case["size"]
                 x, y, w, h = case["reference_xywh"]
@@ -184,4 +184,4 @@ def lesson():
 if __name__ == "__main__":
     make_ui()
     make_overlays()
-    write_notebook("M2B_ComputerUse.ipynb", lesson())
+    write_notebook("M2b_ComputerUse.ipynb", lesson())

@@ -302,6 +302,10 @@ class OfflineExecution(NoKey):
         for number, (marker, change, fragment) in CHANGED_INPUT.items():
             with self.subTest(notebook=number):
                 self.assertMissing(number, marker, change, fragment)
+        # 额外回归：04 改查询、09 改字段但保持 id、15 改发票金额（不先在 spread() 崩掉）
+        self.assertMissing("04", "scores = []", 'QUERY = "换一个查询问题？"', "换一个查询问题")
+        self.assertMissing("09", "for pair in PAIRS:", 'PAIRS[0]["entity_a"]["name"] = "改动后的酒名"', "改动后的酒名")
+        self.assertMissing("15", 'if amounts:', 'MONEY_DOC = MONEY_DOC + "\\n附加费：¥99.00"', "¥99.00")
 
     def test_empty_lists_finish_without_a_request(self):
         for number, (marker, change, expected, allowed) in EMPTY_LIST.items():

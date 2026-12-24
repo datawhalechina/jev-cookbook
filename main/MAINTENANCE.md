@@ -37,7 +37,6 @@
 | [build_box_notebook.py](generators/build_box_notebook.py) | 选修·Box 定位：受控定位、缺失守卫、场景裁剪与扩边策略 |
 | [build_pi_jev_notebook.py](generators/build_pi_jev_notebook.py) | Pi + Jev 集成 |
 | [build_dsh_jev_decision_notebook.py](generators/build_dsh_jev_decision_notebook.py) | DSH 决策协作 |
-| [build_image_box_notebooks.py](generators/build_image_box_notebooks.py) | 旧的批量入口：`--chapter images` 或 `--chapter box`，调用上面两个独立生成器 |
 | 第六章 `06_模型评测/benchmark/notebooks/_build.py` | 章首评测 Notebook 与工程版 `laya_vs_jev.ipynb`，两个入口共用同一段路径探测 |
 | 第十章 `10_本地模型/` | 原 `laya/` 整目录迁入（benchmark 即第六章配套）；生成数据 `**/data_generation/generated/` 已忽略；原模型总览文档改名 `模型介绍与对比.md` |
 | 第十一章 `11_知识库/` | jev-cookbook 全量快照（28MB，来源私有仓库）；更新时从 datawhalechina/jev-cookbook 重新导出 |
@@ -190,7 +189,12 @@ Notebook 由 [build_smart_home_notebook.py](generators/build_smart_home_notebook
 cd 06_模型评测/benchmark
 python3 scripts/prepare_public_tasks.py     # 转换三档题 → tasks/public_all.jsonl，并校验 231 个唯一 ID
 ./scripts/run_notebook.sh                   # 无界面执行；加 JEV_EVAL_RUN_LIVE=1 才会真实请求（需要 TYPESAFE_API_KEY）
-python -m pytest tests                      # 工程自带的回归
+```
+
+在 `main/` 目录运行评测框架离线回归：
+
+```bash
+.venv/bin/python -m pytest tests/test_benchmark_llm_eval.py
 ```
 
 本地回归不联网，真实响应来自 `tests/fixtures/jev_recorded_answers.json`；
@@ -306,16 +310,16 @@ python -m pytest tests                      # 工程自带的回归
 ## 多模态实验室的生成与站点交接
 
 课程基线为 `46f8bad`。00 由 `site/course.json` 预留给 `main/00_开始之前/README.md`，
-作者交付前读取 `site/setup-guide.md`。MM 位于第五与第六章之间，01–11 的正式编号按原路径保留。
+完整指南交付前读取 `site/setup-guide.md`。MM 位于第五与第六章之间，01–11 的正式编号按原路径保留。
 
-| 任务 | 文件责任 |
+| 模块 | 文件责任 |
 |---|---|
-| G | 多模态入口、M1/M2/M5、`build_mm_lessons.py`、验收规则与素材 |
-| H | M2B、`build_mm_computer_use.py`、定位计算、几何与屏幕练习 |
-| J | 根和教程总览、课程站配置与构建、中文参考页、整合与发布检查 |
+| 视觉基础三册 | 多模态入口、M1/M2/M5、`build_mm_lessons.py`、验收规则与原创素材 |
+| 界面定位课 | M2b、`build_mm_computer_use.py`、定位计算、几何与屏幕练习 |
+| 课程站整合 | 根和教程总览、课程站配置与构建、中文参考页、整合与发布检查 |
 
-在仓库根执行两个生成器，再使用 Python 3.10+ 的 Jupyter 内核执行四册，工作目录设为各 Notebook 所在目录。
-作者上次生成使用 Python 3.11 和 Pillow 12.3；复算 PNG 字节时使用相同 Pillow 版本。
+在仓库根执行两个生成器，再使用 Python 3.10+ 的 Jupyter 内核执行四册（四册内置目录探测，可从仓库根、`main/` 或实验室目录运行）。
+生成与复算 PNG 字节时使用 Python 3.11 和 Pillow 12.3。
 
 ```bash
 python main/generators/build_mm_lessons.py
@@ -327,20 +331,16 @@ python -m pytest main/tests/test_course_routes.py
 ```
 
 [多模态实验室](MM_多模态决策实验室/README.md)区分历史摘要与人工练习。
-统一调用须等 B 冻结 `decision_lab` 的安装、运行模式和输入标识，并由 C、D、E 完成链接的适配与联调；
-已核验的历史摘要不可替作统一接口的回放命中。00 的开通与第六章的新版归档整合分别由 A 与 I 维护。
+后续规划将提供统一的 `decision_lab` 接口（安装、运行模式与输入标识）并接入 Jev、OpenAI、Google 三家适配；
+已核验的历史摘要不可替作统一接口的回放命中。第零章完整开通指南与第六章多模型归档整合仍在规划中。
 
-2026-12-23 原生接口联调共 7 次：OpenAI、Google 的文本多问和图像 Choice 均成功。Jev 三项返回 HTTP 451，
-不带密钥的模型列表也返回地区不可用。课堂使用 Jev 历史归档。实时验收待 TypeSafe 确认可用环境后，
-按文本、同一工位图 Choice、同一图 Box 的顺序补跑，记录 HTTP 状态、模型回显和用量。
-用已知参考框核对 Box 中心和 IoU；结果另存为新的测量记录。
-发布时对照组级表、Notebook 和站点，另确认所引归档统计和图形的对外范围。
+2026-12-23 原生接口联调共 7 次：OpenAI、Google 的文本多问和图像 Choice 均成功；当日 Jev 三项及不带密钥的模型列表返回 HTTP 451（地区不可用）。
+2026-12-25 在可用网络下完成 Jev `jev-1.16.0` 实时补跑：`GET /v1/models` 返回 HTTP 200，文本多问（518 input token）、工位图 Choice/Noul（986 input token）、同一图三目标 Box（896 input token）全部返回 HTTP 200，响应模型均为 `jev-1.16.0`，合计 2,400 input token；三个已知参考框中心 3/3 命中（`progress_bar` IoU 0.7594、`lamp` 0.6939、`laptop` 0.8918）。
+脱敏测量记录另存于 `MM_多模态决策实验室/data/jev_live_smoke_20261225.json`；发布时仍需对照组级表、Notebook 和站点，并确认所引 2026-12-17 历史归档统计和图形的对外范围。
 
-### 与前期 OpenSpec 草案的关系
+### 与后续路线图的关系
 
-| 提案 | 本期对应 |
+| 路线 | 本期对应 |
 |---|---|
-| `add-jev-gemini-decision-comparison` | 双家对照扩为 Jev、OpenAI、Google 三家，文本与单图保持独立判据。当前多模态四册只使用历史统计和自制练习，统一 API 接入由各适配作者联调后接续。 |
-| `add-jev-multimodal-lessons` | M1、M2、M2B、M5 作为视觉选修。M3 原音、M4 视频、原生 PDF 与跨媒体时间序列保留在后续路线图。 |
-
-旧草案名称来自 2026-12-17 任务包，当前课程基线未收录这两份原文。
+| 跨模型决策对比 | 由双家扩为 Jev、OpenAI、Google 三家，文本与单图保持独立判据。当前多模态四册只使用历史统计和自制练习，统一 API 接入在适配器联调后接续。 |
+| 多模态课程扩展 | M1、M2、M2b、M5 作为视觉选修。M3 原音、M4 视频、原生 PDF 与跨媒体时间序列保留在后续路线图。 |

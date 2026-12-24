@@ -362,7 +362,7 @@ class NotebookBehaviour(unittest.TestCase):
         self.assertEqual([s["handle_bank_command"](s["bank"](*case))[0] for case in [
             ("check_balance", 0.72), ("check_balance", 0.74), ("approve_transfer", 0.74),
             ("approve_transfer", 0.90), ("approve_transfer", 0.91), ("other", 0.99)]],
-            ["转人工", "直接播报余额", "请用户确认", "请用户确认", "自动批准转账", "转人工"])
+            ["转人工", "直接播报余额", "请用户确认", "请用户确认", "确认后执行", "转人工"])
         self.assertEqual([s["route"]("测试", s["router"](*case))[0] for case in [
             ("order_status", 0.99, None), ("order_status", 0.47, None), ("complaint", 0.99, None, {1: 1.0}),
             ("complaint", 0.99, None, {1: 0.18, 2: 0.82}), ("complaint", 0.99, None, {0: 0.5, 2: 0.5})]],

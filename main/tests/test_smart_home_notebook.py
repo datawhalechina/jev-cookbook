@@ -230,6 +230,56 @@ class LocalServerTests(unittest.TestCase):
         self.assertIn('id="cdnNotice"', text)
         self.assertIn("3D 场景与指令面板没有启动", text)
 
+    def test_local_simulator_handles_chinese_all_lights_and_queries(self):
+        import shutil
+        import subprocess
+        html = (DEMO / "smart_home_playground.html").read_text(encoding="utf-8")
+        self.assertIn("simulateQueryRequest", html)
+        self.assertIn("text.includes('所有')", html)
+        self.assertIn("text.includes('全部')", html)
+        self.assertIn("text.includes('全屋')", html)
+        node = shutil.which("node")
+        if node is None:
+            return
+        start = html.index("const ROOMS =")
+        end = html.index("async function runEngine")
+        js_chunk = html[start:end]
+        # 只保留纯 JS 常量与描述/模拟器部分，避免引入浏览器 DOM。
+        desc_start = html.index("function describeDeviceState(")
+        sim_end = html.index("async function runEngine")
+        script = "\n".join([
+            "const state = { devices: { light_living: true, light_kitchen: false, light_office: false, light_bedroom: false, light_entrance: false, coffee: false, lock_office: true, lock_main: false, fan_living: false, speaker_living: false } };",
+            html[start:html.index("function homeContext(")],
+            html[desc_start:sim_end],
+            "(async () => {",
+            "  const q = await LocalSimulator.evaluate('客厅灯开着吗');",
+            "  const off = await LocalSimulator.evaluate('关掉所有灯');",
+            "  const on = await LocalSimulator.evaluate('打开全屋的灯');",
+            "  console.log(JSON.stringify({ q, off, on }));",
+            "})();",
+        ])
+        proc = subprocess.run([node, "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
+        out = json.loads(proc.stdout)
+        self.assertEqual(out["q"]["type"], "smart_home_query")
+        self.assertEqual(out["q"]["resolution"]["dispatchedActions"], {})
+        self.assertIn("开启", out["q"]["resolution"]["answer"])
+        self.assertEqual(out["off"]["resolution"]["target"], "全屋灯光")
+        self.assertEqual(list(out["off"]["resolution"]["dispatchedActions"].values()), [False] * 5)
+        self.assertEqual(list(out["on"]["resolution"]["dispatchedActions"].values()), [True] * 5)
+
+    def test_online_demo_dir_finds_folder_from_repo_root(self):
+        import os
+        src = notebook_cell("def demo_dir(", path=NOTEBOOK)
+        func_src = src[:src.index("\nSERVER =")]
+        scope = {"Path": Path}
+        exec(compile(func_src, "ch5:demo_dir", "exec"), scope)
+        old_cwd = Path.cwd()
+        os.chdir(MAIN.parent)
+        try:
+            self.assertEqual(scope["demo_dir"]().resolve(), DEMO.resolve())
+        finally:
+            os.chdir(old_cwd)
+
 
 if __name__ == "__main__":
     unittest.main()

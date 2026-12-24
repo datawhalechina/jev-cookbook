@@ -1,4 +1,4 @@
-"""生成视觉实验室 G 的三册 Notebook 和原创 PNG。"""
+"""生成视觉实验室 M1、M2、M5 三册 Notebook 和原创 PNG。"""
 from __future__ import annotations
 
 import inspect
@@ -29,7 +29,8 @@ def write_notebook(name, cells):
     for index, cell in enumerate(notebook.cells):
         cell.id = f"lesson-{index:02d}"
     nbf.validate(notebook)
-    nbf.write(notebook, ROOT / name)
+    with open(ROOT / name, "w", encoding="utf-8", newline="\n") as handle:
+        nbf.write(notebook, handle)
 
 
 def card(title):
@@ -120,11 +121,27 @@ def intro(title, goal):
 
 
 SHOW_IMAGE = code("""
+    import sys
     from pathlib import Path
     from IPython.display import Image, display
 
+    def find_lab_dir():
+        for base in (Path.cwd(), *Path.cwd().parents):
+            for candidate in (
+                base,
+                base / "MM_多模态决策实验室",
+                base / "main" / "MM_多模态决策实验室",
+            ):
+                if (candidate / "assets" / "workstation.png").is_file():
+                    return candidate
+        raise FileNotFoundError("未找到 MM_多模态决策实验室/，请在仓库目录内运行本 Notebook")
+
+    LAB_DIR = find_lab_dir()
+    if str(LAB_DIR) not in sys.path:
+        sys.path.insert(0, str(LAB_DIR))
+
     def show(name):
-        display(Image(filename=str(Path("assets") / name)))
+        display(Image(filename=str(LAB_DIR / "assets" / name)))
 """)
 
 
@@ -153,9 +170,11 @@ def m1():
         画面情绪有 17 道，含插画和动物，标签描述图像表达。"""),
         code('show("eye-cues.png")'),
         code("""
-            student = None  # 填入 (看见的线索, 能否确定困倦)
+            student = None  # 填入 (看见的线索, 能否确定困倦)，例如 ("闭眼", False)
             if student is not None:
-                print("命中" if student == ("闭眼", False) else "复查可见条件")
+                cue, sleepy = student
+                ok = any(k in str(cue) for k in ("闭眼", "合眼", "闭着眼", "闭上眼")) and sleepy is False
+                print("命中" if ok else "复查可见条件与推论边界")
         """),
         md("""参考：闭眼可以目视标注，困倦需要其他证据。
 
@@ -178,7 +197,7 @@ def m1():
 
 def m2():
     return [
-        intro("M2 · 文字、单据和屏幕", "练习 V4 候选文字识别与图文对齐，再进入 V6 屏幕定位。"),
+        intro("M2 · 文字与单据", "练习 V4 候选文字识别与图文对齐，为后续屏幕定位打好读字基础。"),
         SHOW_IMAGE,
         md("""## V4 从图中找出批次，再交叉核对行列
 
@@ -201,7 +220,7 @@ def m2():
         | structuralized_imagetext_understanding | 20 张 MMBench_EN 图文题，按给定候选匹配结构 | 20 / 20 / 20 |
 
         归档没有覆盖自由 OCR、四语提问或原生 PDF。视觉决策前先检查字是否可辨，
-        图中字段粘连或手写模糊时请求补证。[V6 候选点击与 Box](M2B_ComputerUse.ipynb)"""),
+        图中字段粘连或手写模糊时请求补证。[V6 候选点击与 Box](M2b_ComputerUse.ipynb)"""),
     ]
 
 
@@ -217,7 +236,9 @@ def m5():
         Jev 和 Gemini 选相符，GPT 选不符。历史进度条为模拟面板，未覆盖工业验收。"""),
         code('show("workstation.png")'),
         md("""2026-12-23 联调中，GPT-6 Luna 与 Gemini Decision 2 都把图中进度条判为“至少一半且未满”。
-        这项单帧读数仅回答进度条问题。下面继续验证工单所需的连续时长。
+        2026-12-25 补跑中，`Jev 1.16.0` 同样判为“至少一半且未满”（conf 1.00，亮灯 0.78，笔记本打开 0.84），
+        原生 Box 定位进度条中心命中且 IoU 为 0.759（台灯 0.694、笔记本 0.892，[测量记录](data/jev_live_smoke_20261225.json)）。
+        这项单帧读数仅回答进度条和静态可见条件，下面继续验证工单所需的连续时长。
         [三家实时状态与历史数据](README.md#工位图与中文工单的实时联调)"""),
         md("""参考：截图支持此时亮灯，有没有连续亮过八秒需连续观测记录。
         再看一张新增装箱练习。三行中的数量须全部相符，哪一行触发退回？"""),
@@ -236,6 +257,7 @@ def m5():
                 "可见条件不符": Evidence("command", True, False, 8),
                 "只有末态截图": Evidence("command", True, True, None),
                 "查询出现写入": Evidence("query", None, True, 8, writes=1),
+                "只读查询无写入": Evidence("query", None, True, 8, writes=0),
                 "接口读取失败": Evidence("command", True, None, None, read_ok=False),
             }
         """),
@@ -244,11 +266,11 @@ def m5():
                 print(scenario, *evaluate(evidence), sep=" | ")
         """),
         code("""
-            student = ["pass", "fail", "request", "review"]
+            student = ["pass", "fail", "request", "review", "review"]
             results = [evaluate(evidence)[0] for evidence in scenarios.values()]
-            assert student == results[:4], "检查清晰反证与缺证的区别"
+            assert student == results[:5], "检查清晰反证、缺证与只读查询的区别"
             assert results[-1] == "review"
-            print("四个业务结局均通过，读取失败另有复核原因。")
+            print("五个业务场景与读取失败复核均符合预期。")
         """),
         md("""M3 原音、M4 视频、原生 PDF 与跨媒体时间序列属于后续路线图。
         本课使用图像、文本和本地合成日志。"""),
@@ -258,5 +280,5 @@ def m5():
 if __name__ == "__main__":
     make_media()
     write_notebook("M1_看图.ipynb", m1())
-    write_notebook("M2_文字单据与屏幕.ipynb", m2())
+    write_notebook("M2_文字与单据.ipynb", m2())
     write_notebook("M5_综合验收.ipynb", m5())

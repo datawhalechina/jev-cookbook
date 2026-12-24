@@ -395,36 +395,63 @@ class BenchmarkContractTests(unittest.TestCase):
                     return {"probs": {str(lab): 1.0 / len(task.labels) for lab in task.labels},
                             "source": "native", "model": model, "usage": {}}
 
-                class StopsAfterThree:
-                    def call(self, task):
-                        sent.append(task.id)
-                        if len(sent) == 3:
-                            raise error_type("unauthorized", fatal=True, code=401)
-                        return answer(task, "stops")
+                class FakeAdapter:
+                    def __init__(self, model_name, fail_at=None):
+                        self.model = model_name
+                        self.fail_at = fail_at
 
-                class Answers:
                     def call(self, task):
                         sent.append(task.id)
-                        return answer(task, "answers")
+                        if self.fail_at is not None and len(sent) == self.fail_at:
+                            raise error_type("unauthorized", fatal=True, code=401)
+                        return answer(task, self.model)
 
                 with tempfile.TemporaryDirectory() as workdir:
-                    def run(adapter):
+                    def run(adapter, task_list=tasks):
                         with contextlib.redirect_stdout(io.StringIO()):
                             return runner.run(
-                                tasks=tasks, adapter=adapter, ledger_path=os.path.join(workdir, "ledger.jsonl"),
+                                tasks=task_list, adapter=adapter, ledger_path=os.path.join(workdir, "ledger.jsonl"),
                                 cap_usd=1.0, out_path=os.path.join(workdir, "results.jsonl"), raw_dir=None,
                                 price_in_per_m=None, price_out_per_m=None)
 
-                    first = run(StopsAfterThree())
+                    first = run(FakeAdapter("same-model", fail_at=3))
                     self.assertEqual([r["status"] for r in first],
                                      ["ok", "ok", "error", "unattempted", "unattempted", "unattempted"])
                     self.assertFalse(multi._already_done(workdir, {t.id for t in tasks}))
                     sent.clear()
-                    second = run(Answers())
+                    second = run(FakeAdapter("same-model"))
                     self.assertTrue(multi._already_done(workdir, {t.id for t in tasks}))
+                    # 更改模型名或题集指纹时必须拒绝静默续跑或跳过。
+                    with self.assertRaisesRegex(ValueError, "model"):
+                        run(FakeAdapter("different-model"))
+                    self.assertFalse(multi._already_done(
+                        workdir, {t.id for t in tasks}, expected_meta={"model": "different-model"}
+                    ))
+                    other_tasks = list(task_bank(key).values())[:5]
+                    with self.assertRaisesRegex(ValueError, "dataset_hash"):
+                        run(FakeAdapter("same-model"), task_list=other_tasks)
+                    self.assertFalse(multi._already_done(
+                        workdir, {t.id for t in other_tasks},
+                        expected_meta={"dataset_hash": part(key, "task").dataset_hash(other_tasks)},
+                    ))
                 self.assertEqual(sent, [t.id for t in tasks[3:]], "只补发未尝试的题，已完成的题不重发")
                 self.assertEqual([r["status"] for r in second], ["ok", "ok", "error", "ok", "ok", "ok"])
                 self.assertEqual(len({r["task_id"] for r in second}), 6, "每题只留一行")
+
+    def test_jev_pricing_resolver_handles_model_date_and_regional_endpoint(self):
+        from datetime import datetime, timezone
+        for key in PACKAGES:
+            with self.subTest(package=key):
+                ts = part(key, "adapters.typesafe")
+                before = datetime(2026, 12, 25, 0, 0, tzinfo=timezone.utc)
+                after = datetime(2027, 1, 1, 0, 0, tzinfo=timezone.utc)
+                self.assertEqual(ts.resolve_jev_price_in_per_m("jev-1.14.0", at_utc=before), 0.042)
+                self.assertEqual(ts.resolve_jev_price_in_per_m("jev-1.16.0", at_utc=before), 0.021)
+                self.assertEqual(ts.resolve_jev_price_in_per_m("jev-1.16.0", at_utc=after), 0.042)
+                self.assertEqual(
+                    ts.resolve_jev_price_in_per_m("jev-1.16.0", "https://api.us.typesafe.ai", at_utc=before),
+                    0.0231,
+                )
 
     def test_adapter_sends_the_rubric_the_task_was_authored_with(self):
         for key in PACKAGES:
