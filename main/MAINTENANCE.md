@@ -309,8 +309,7 @@ python3 scripts/prepare_public_tasks.py     # 转换三档题 → tasks/public_a
 
 ## 多模态实验室的生成与站点交接
 
-课程基线为 `46f8bad`。00 由 `site/course.json` 预留给 `main/00_开始之前/README.md`，
-完整指南交付前读取 `site/setup-guide.md`。MM 位于第五与第六章之间，01–11 的正式编号按原路径保留。
+课程基线为 `46f8bad`。第零章已正式落入 `main/00_开始之前/README.md`（含 `.env.example` 与多环境隔离说明，`site/setup-guide.md` 保留为站点回退）。MM 位于第五与第六章之间，01–11 的正式编号按原路径保留。
 
 | 模块 | 文件责任 |
 |---|---|

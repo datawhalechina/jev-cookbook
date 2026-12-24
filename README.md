@@ -20,7 +20,7 @@
 - **2026-12-25 · Jev 1.16 + Gemini Decision 2 + GPT-6 Luna 多模型与视觉验证全面落地**
   - 完成 **Jev 1.16（首个 LTSafe）**、**Gemini Decision 2** 与 **GPT-6 Luna（GPT Decisions API）** 的同题实测对照，覆盖 **231 题文本决策** 与 **497 题视觉多模态决策**（含 V1–V6 图像理解、单据图文与 Computer Use 定位）。
   - 补跑通过 **`jev-1.16.0` 原生多模态实时验收**：`GET /v1/models`、中文工单文本多问、工位图进度 Choice/Noul 与同图三目标原生 Box 全部 **HTTP 200**，3/3 参考框中心命中（IoU `0.694–0.892`），脱敏记录见 [`jev_live_smoke_20261225.json`](main/MM_多模态决策实验室/data/jev_live_smoke_20261225.json)。
-  - 上线 **[MM 多模态决策实验室](main/MM_多模态决策实验室/README.md)**（`M1_看图`、`M2_文字与单据`、`M2b_ComputerUse`、`M5_综合验收`）与 **[第零章开始之前](site/setup-guide.md)**。
+  - 上线 **[第零章开始之前](main/00_开始之前/README.md)**（含 `.env` 配置、`.env.example` 模板与 `uv / venv / conda` 多环境隔离防翻车指南）及 **[MM 多模态决策实验室](main/MM_多模态决策实验室/README.md)**（`M1_看图`、`M2_文字与单据`、`M2b_ComputerUse`、`M5_综合验收`）。
   - 第 1–2 章、第 6 章与中文参考文档同步至 **Jev 1.16**（新增版本迁移案例 A/B/C、`run_meta.json` 断点续跑指纹校验、促销价与美国区域端点计价解析）；修复第 5 章 `LocalSimulator` 中文全屋灯与状态查询 Bug（#13）及静态站内嵌教程链接。全量 **113 项测试 / 358 子用例**通过。
 - **2026-12-17 · 在线默认版与离线模拟版分离**
   - 前五章 Notebook 全面拆分为**默认精简在线版**（`main/01..05/`，移除替身脚手架、保留真实输出）与**独立离线模拟版**（[`main/offline/`](main/offline/README.md)，28 本，零密钥跑通全部分支）。
@@ -59,7 +59,7 @@
 ## 📚 快速开始
 
 - **在线阅读**：[课程首页](https://datawhalechina.github.io/jev-cookbook/)（课程介绍、十一章导读、多模态实验室与学习路线）
-- **准备与选修**：[第零章开始之前](site/setup-guide.md) · [MM 多模态决策实验室](main/MM_多模态决策实验室/README.md)
+- **准备与选修**：[第零章开始之前](main/00_开始之前/README.md) · [MM 多模态决策实验室](main/MM_多模态决策实验室/README.md)
 - **拓展阅读**：[全部知识库](https://datawhalechina.github.io/jev-cookbook/materials/)（社区工程、研究文章、评测与训练资料，支持站内搜索）
 - **动手学习**：克隆仓库，进入 [`main/`](main/README.md) 配置环境（`./setup_env.sh`）并运行各章 Notebook。
 
@@ -78,7 +78,7 @@
 | 章节 | 关键内容 | 状态 |
 |---|---|---|
 | **第一部分：入门与核心** | | |
-| [第零章 开始之前](site/setup-guide.md) | 学习路线选择、运行环境、会员额度与 API 用量说明 | 导读占位 |
+| [第零章 开始之前](main/00_开始之前/README.md) | 学习路线、`.env` 密钥配置、多环境隔离（uv / venv / conda）与 API 用量说明 | ✅ |
 | [第一章 认识 Jev](main/01_认识Jev/README.md) | Jev 1.16 与 LLM 区别、三原语一次调用、LTSafe 生命周期、校准与赛事指挥台实验 | ✅ |
 | [第二章 核心概念](main/02_核心概念/README.md)（5 册核心 + 2 册选修） | System One、State（含 36k/32k/262k 案例 C）、原语、置信度（含 1.14→1.16 案例 A）、应用构建；选修：图像输入与 Box 定位（Jev 1.14 / 1.16 案例 B） | ✅ |
 | [第三章 架构模式](main/03_架构模式/README.md) | 推测性扇出、置信度门控、复合评分、意图路由 | ✅ |
@@ -98,7 +98,14 @@
 
 - **TypeSafe 中文参考文档**：[文档入口](https://datawhalechina.github.io/jev-cookbook/introduction/)（非官方社区翻译，已同步 `jev-1.16.0` LTSafe / `Box confidence` / `262k` 长上下文头，以[英文原版](https://docs.typesafe.ai)为准）
 - **离线模拟目录**：[`main/offline/`](main/offline/README.md)（第一至五章 28 本零密钥模拟 Notebook）
-- **后续路线图**：统一 `decision_lab` 接口与三家适配器联调、M3 原音 / M4 视频 / 原生 PDF 与 12 工单跨模态验收、第六章原生 Gemini / OpenAI 适配器入库
+
+## 🧭 后续规划与工程生态
+
+- **Jev 工程专用配套库（规划中）**：后续我们将推出一个专门面向 Jev 工程落地的配套库，聚焦决策编排、置信度门控路由、预算与审计记录、离线回放及多模型统一接入，方便你在真实项目里直接联动 Jev 使用；**配套的用法说明与实战案例也会同步写进本教程**。
+- **优秀工程实践持续汇总**：无论是我们在真实项目里踩出的经验，还是社区里出现的优质 Jev 工程实践、架构模式与评测复盘，后续都会持续整理汇总到本项目及[第十一章知识库](main/11_知识库/README.md)。
+- **多模态与跨模型扩展**：按计划推进 `decision_lab` 统一接口与三家适配器联调、M3 原音 / M4 视频 / 原生 PDF 与 12 工单跨模态验收，以及第六章原生 Gemini / OpenAI 适配器入库。
+
+欢迎点一个 **Star / Watch** 持续关注项目更新；如果你也在生产或实验中使用了 Jev，欢迎通过 [Issue / PR](https://github.com/datawhalechina/jev-cookbook/issues) 一起交流共建。
 
 ## 💡 如何学习
 
@@ -108,7 +115,7 @@
 
 **学习路径**：
 
-- **第一次接触**：先看 [第零章开始之前](site/setup-guide.md)，再走通第 `1 → 2 → 3` 章建立完整图景；
+- **第一次接触**：先看 [第零章开始之前](main/00_开始之前/README.md)，再走通第 `1 → 2 → 3` 章建立完整图景；
 - **想动手做应用**：第 4 章按需挑配方跑，第 5 章体验语音/文字指挥 3D 房间，第 7 章拆解真实应用边界；
 - **想比较模型或做多模态**：从 [MM 多模态决策实验室](main/MM_多模态决策实验室/README.md) 进入 [第六章模型评测](main/06_模型评测/README.md)，再探索第 10 章 Laya 本地微调；
 - **想接入自己的 Agent**：聚焦置信度门控与第 9 章 Pi / DSH 集成。

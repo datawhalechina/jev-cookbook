@@ -23,7 +23,11 @@ def test_mainline_and_optional_routes_share_navigation_and_search():
     entries = {entry["p"]: entry["b"] for entry in index}
     assert "会员额度" in entries["course/00"]
     assert "候选点击" in entries["course/mm"]
-    assert 'id="会员额度与-api-用量"' in (DIST / "course/00/index.html").read_text(encoding="utf-8")
+    ch00_html = (DIST / "course/00/index.html").read_text(encoding="utf-8")
+    assert 'id="会员额度与-api-用量"' in ch00_html
+    assert "TYPESAFE_API_KEY" in ch00_html
+    assert ".env" in ch00_html
+    assert "conda" in ch00_html
     assert 'id="视觉决策历史对照"' in (DIST / "course/mm/index.html").read_text(encoding="utf-8")
     assert "MM / 06 / 10" in home
 

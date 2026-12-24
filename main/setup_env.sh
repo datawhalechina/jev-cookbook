@@ -33,6 +33,9 @@ PYVER=$("$VENV/bin/python" -c 'import sys; print(sys.version.split()[0])')
 echo "✅ 环境就绪：main/${VENV}（Python ${PYVER}）"
 echo
 echo "运行笔记本（在 main/ 目录）："
-echo "  export TYPESAFE_API_KEY=你的key          # 可选：第一章至第四章没有密钥时自动改用离线示例"
+echo "  # 完整 .env 配置与多环境说明见：00_开始之前/README.md"
+echo "  export TYPESAFE_API_KEY=你的key"
 echo "  ${VENV}/bin/jupyter lab 01_认识Jev/01_认识Jev.ipynb"
-echo "图像与 Box 两册没有密钥时，先执行 export JEV_RUN_MODE=offline"
+echo
+echo "暂无 API Key 或网络受限时，直接打开离线模拟版："
+echo "  ${VENV}/bin/jupyter lab offline/01_认识Jev/01_认识Jev.ipynb"

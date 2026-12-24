@@ -6,13 +6,15 @@
     "directory": "00_开始之前",
     "stage": "入门与核心",
     "fallback_source": "site/setup-guide.md",
-    "summary": "选择无密钥模拟、Jev 在线实验或历史归档。",
+    "summary": "配置 uv / venv / conda 多环境与 .env 密钥，选择无密钥模拟或在线实验路线。",
     "topics": [
-      "运行环境",
+      "环境配置",
+      ".env 与密钥",
+      "多环境隔离",
       "会员额度",
       "API 用量"
     ],
-    "outcome": "选一条适合自己的学习路线，在对应入口开始实验。"
+    "outcome": "配好独立运行环境与 TYPESAFE_API_KEY，选定路线并跑通第一次连通性检查。"
   },
   {
     "number": "01",
