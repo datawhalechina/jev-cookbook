@@ -1917,8 +1917,10 @@ def render_home():
         rows = []
         for course in (c for c in COURSES if c["stage"] == stage):
             topics = "".join(f'<span>{esc(t)}</span>' for t in course["topics"])
-            rows.append(f'<a class="chapter-row" href="course/{course["number"]}/">'
-                        f'<span class="chapter-number">{course["number"].upper()}</span>'
+            num = course["number"]
+            kind = ' data-kind="special"' if num in {"00", "mm"} else ""
+            rows.append(f'<a class="chapter-row" href="course/{num}/">'
+                        f'<span class="chapter-number"{kind}>{num.upper()}</span>'
                         f'<div><h3>{esc(course["title"])}</h3><p>{esc(course["summary"])}</p></div>'
                         f'<div class="chapter-topics">{topics}</div>'
                         '<span class="chapter-arrow" aria-hidden="true">↗</span></a>')
@@ -1991,7 +1993,7 @@ def render_shell(page, title, body, toc, base):
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{esc(title)} · {SITE_TITLE}</title>
-<meta name="description" content="{esc('Jev Cookbook：Datawhale 十一章中文开源课程，附第零章准备指南与多模态决策实验室。' if is_home else title + ' · Jev Cookbook 中文课程与参考文档')}" />
+<meta name="description" content="{esc('Jev Cookbook：面向 System One 决策模型的开源中文教程与评测库，实测 Jev 1.16、Gemini Decision 2 与 GPT-6 Luna（文本 + 视觉），含多模态实验室与 Laya RLCD 微调。' if is_home else title + ' · Jev Cookbook 中文课程与参考文档')}" />
 <link rel="stylesheet" href="{base}assets/style.css" />
 <link rel="stylesheet" href="{base}assets/course.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23286852'/%3E%3Ctext x='21' y='46' font-size='44' font-family='sans-serif' fill='white'%3EJ%3C/text%3E%3C/svg%3E" />
@@ -2007,6 +2009,7 @@ def render_shell(page, title, body, toc, base):
   </div>
   <div class="top-actions">
     <a class="course-nav-link" href="{base}{'#curriculum' if is_home else ''}">{'课程目录' if is_home else '课程首页'}</a>
+    <a class="course-nav-link" href="{base}course/mm/">多模态</a>
     <a class="course-nav-link" href="{base}introduction/">中文文档</a>
     <a class="course-nav-link" href="{base}materials/">拓展阅读</a>
     <button id="theme-toggle" class="theme-toggle" aria-label="切换深色模式">🌙</button>
