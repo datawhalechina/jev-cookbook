@@ -4,7 +4,7 @@
 
 **状态**是你要求 System One 模型评估的内容。它可以是一条客服消息、一段文字，或你的应用当前的状况。你通过 API 请求的 `state` 字段传入它，同时附上你想要得到答案的问题。
 
-每个请求针对一个或多个问题评估一个状态。所有问题看到的都是同一个状态，并且各自独立评估。你可以在一个请求中混用 [Choice](/primitives/choice)、[Score](/primitives/score) 和 [Noul](/primitives/noul) 问题。支持定位的版本还可加入 [Box](https://docs.typesafe.ai/primitives/box)。
+每个请求针对一个或多个问题评估一个状态。所有问题看到的都是同一个状态，并且各自独立评估。你可以在一个请求中混用 [Choice](/primitives/choice)、[Score](/primitives/score) 和 [Noul](/primitives/noul) 问题。支持定位的版本（`jev-1.14.0+`）还可加入 [Box](/primitives/box)。
 
 ## 状态可以是简单字符串，也可以是结构化 JSON 值
 
@@ -25,7 +25,7 @@ state = "My card was charged twice."
 大多数请求应使用对象，这样状态的每个部分都有一个描述性名称，各部分之间的关系也保持清晰。当用例简单、只需要一段文字时，使用字符串即可。
 
 <Note>
-  状态可用字符串、JSON 对象或数组。支持图像的版本可以引用 PNG/JPEG，含图请求需显式开启图像功能。[图像协议](https://docs.typesafe.ai/images)。音频和视频可先提取文字或关键帧。Jev 的主要训练语言是英语；中日韩文字也可输入，效果应按自己的数据评估——参见[模型](/models#language-support)。
+  状态可用字符串、JSON 对象或数组。支持图像的版本可以引用 PNG/JPEG，含图请求需显式携带请求头 `TypeSafe-Danger-Zone-Images: true`，详见[图像输入（Images）](/images)。音频和视频可先提取文字或关键帧。Jev 的主要训练语言是英语；中日韩文字也可输入，效果应按自己的数据评估——参见[模型](/models#语言支持)。
 </Note>
 
 ```json title="A support conversation as state" theme={null}

@@ -241,6 +241,8 @@ def _related_map():
                           ("notebook", "main/01_认识Jev/01_认识Jev.ipynb", "第 1 章 · 配套笔记本")],
         "concepts/system-one": [("notebook", _CH02 + "01_SystemOne.ipynb", "第 2 章 · System One 实验笔记本")],
         "concepts/state": [("notebook", _CH02 + "02_状态.ipynb", "第 2 章 · 状态实验笔记本")],
+        "images": [("notebook", _CH02 + "06_图像输入.ipynb", "第 2 章 · 图像输入实验笔记本"),
+                   ("chapter", "main/MM_多模态决策实验室/README.md", "MM · 多模态决策实验室")],
         "confidence": [("notebook", _CH02 + "04_置信度.ipynb", "第 2 章 · 置信度实验笔记本")],
         "concepts/how-to-build-with-system-one": [("notebook", _CH02 + "05_应用构建.ipynb", "第 2 章 · 应用构建笔记本")],
     }
@@ -248,8 +250,13 @@ def _related_map():
                      ("primitives/score", "03_原语"), ("primitives/noul", "03_原语"),
                      ("primitives/advanced", "03_原语")):
         R[page] = [("notebook", _CH02 + nb + ".ipynb", "第 2 章 · 原语实验笔记本")]
-    for page in ("patterns", "patterns/fan-out", "patterns/confidence-routing",
-                 "patterns/composite-scoring", "patterns/intent-routing"):
+    R["primitives/box"] = [
+        ("notebook", _CH02 + "07_box定位.ipynb", "第 2 章 · Box 定位实验笔记本"),
+        ("chapter", "main/MM_多模态决策实验室/README.md", "MM · 多模态决策实验室"),
+    ]
+    for page in ("patterns", "patterns/fan-out", "patterns/noul-screen", "patterns/companion-noul",
+                 "patterns/confidence-routing", "patterns/probability-routing",
+                 "patterns/composite-scoring", "patterns/collapse-duplicates", "patterns/intent-routing"):
         R[page] = [("notebook", "main/03_架构模式/01_架构模式.ipynb", "第 3 章 · 架构模式实验笔记本（四种模式全套可运行实验）")]
     for slug, nb in _COOK_NB.items():
         items = [("notebook", "main/04_实战指南/" + nb + ".ipynb", "第 4 章 · " + nb + " 实战笔记本")]
@@ -263,6 +270,8 @@ def _related_map():
     R["models"] = [
         ("notebook", "main/06_模型评测/01_模型评测.ipynb", "第 6 章 · 模型评测笔记本"),
         ("chapter", "main/10_本地模型/README.md", "第 10 章 · 本地模型（Laya）")]
+    R["changelog"] = [("notebook", "main/06_模型评测/01_模型评测.ipynb", "第 6 章 · 模型评测笔记本")]
+    R["model-jaggedness"] = [("notebook", "main/06_模型评测/01_模型评测.ipynb", "第 6 章 · 模型评测笔记本")]
     R["model-jaggedness/jev-1.13"] = [("notebook", "main/06_模型评测/01_模型评测.ipynb", "第 6 章 · 模型评测笔记本")]
     R["agent-skill"] = [("chapter", "main/09_Agent集成/README.md", "第 9 章 · Agent 集成（Pi / DSH 实验）")]
     R["sdk/python"] = [("chapter", "main/09_Agent集成/README.md", "第 9 章 · Agent 集成")]
@@ -276,46 +285,60 @@ RELATED = _related_map()
 with open(os.path.join(SITE, "reading.json"), encoding="utf-8") as reading_file:
     READING = json.load(reading_file)
 
+NAV_SECTIONS = {
+    "课程目录": ("原创实战课程", "course"),
+    "开始": ("中文版 Jev 开发文档", "docs"),
+    "拓展阅读": ("拓展阅读与知识库", "reading"),
+}
+
 NAV = [
     ("课程目录", COURSE_NAV),
     ("开始", [
         ("introduction", "简介"),
         ("introduction/quickstart", "快速开始"),
-        ("introduction/machine-learning-primer", "AI 入门"),
         ("introduction/coding-agents", "Jev 与编码智能体"),
+        ("concepts/use-case-map", "应用场景地图"),
     ]),
     ("核心概念", [
         ("concepts/system-one", "System One"),
         ("concepts/state", "状态（State）"),
+        ("images", "图像输入（Images）"),
+        ("confidence", "置信度（Confidence）"),
         ("concepts/how-to-build-with-system-one", "如何用 TypeSafe 构建"),
-        ("concepts/use-case-map", "应用场景地图"),
+        ("introduction/machine-learning-primer", "AI 入门"),
     ]),
     ("原语（问题类型）", [
         ("primitives", "原语概览"),
         ("primitives/choice", "Choice（选择）"),
         ("primitives/score", "Score（评分）"),
         ("primitives/noul", "Noul（是非判断）"),
+        ("primitives/box", "Box（图像定位）"),
         ("primitives/advanced", "进阶：结构化"),
-    ]),
-    ("置信度", [
-        ("confidence", "置信度（Confidence）"),
     ]),
     ("架构模式", [
         ("patterns", "模式概览"),
         ("patterns/fan-out", "投机式扇出"),
+        ("patterns/noul-screen", "先用 Noul 筛查"),
+        ("patterns/companion-noul", "伴随 Noul"),
         ("patterns/confidence-routing", "置信度门控路由"),
+        ("patterns/probability-routing", "概率阈值路由"),
         ("patterns/composite-scoring", "组合评分"),
-        ("patterns/intent-routing", "意图路由"),
+        ("patterns/collapse-duplicates", "折叠重复项"),
+        ("patterns/intent-routing", "意图路由（旧版归档）"),
     ]),
     ("实战指南", [("cookbooks", "实战指南概览")] + COOKBOOKS),
-    ("示例", [
-        ("demos", "示例概览"),
+    ("框架集成与示例", [
+        ("integrations", "框架集成"),
+        ("demos", "Made with Jev 示例"),
         ("demos/smart-home", "智能家居助手"),
     ]),
-    ("参考", [
-        ("api", "HTTP API 参考"),
+    ("参考与 API", [
         ("models", "模型"),
-        ("model-jaggedness/jev-1.13", "Jev 1.13 已知短板"),
+        ("changelog", "模型变更日志"),
+        ("model-jaggedness", "模型已知短板"),
+        ("model-jaggedness/jev-1.13", "Jev 1.13 短板（归档）"),
+        ("api", "HTTP API 参考"),
+        ("api/regional-endpoints", "区域端点"),
         ("agent-skill", "Agent 技能"),
         ("legal", "法律条款"),
     ]),
@@ -1482,7 +1505,14 @@ def lesson_extract(nb_path):
             src_ = c.get("source", "")
             if isinstance(src_, list):
                 src_ = "".join(src_)
-            html_ = rewrite_lesson_links(render_markdown(src_, Renderer("@lesson")), nb_path)
+            r_md = Renderer("@lesson")
+            src_clean, r_md.fences = extract_fences(src_)
+            rendered = r_md.render_md(src_clean)
+            rendered = _CODE_TOKEN_RE.sub(
+                lambda m: "" if int(m.group(1)) in r_md.used_fences else r_md.fence_html(int(m.group(1))),
+                rendered,
+            )
+            html_ = rewrite_lesson_links(rendered, nb_path)
             item = {"k": "md", "h": html_}
         elif c.get("cell_type") == "code":
             code_src = c.get("source", "")
@@ -1937,6 +1967,7 @@ def render_shell(page, title, body, toc, base):
     is_home = page == "@home"
     is_course = page.startswith("course/")
     is_reading = page == "materials" or page.startswith("materials/")
+    is_ref = not (is_home or is_course or is_reading)
     if page in FLAT_NAV:
         p = FLAT_NAV.index(page)
         prev_page = FLAT_NAV[p - 1] if p > 0 else None
@@ -1947,6 +1978,9 @@ def render_shell(page, title, body, toc, base):
     nav_parts = ['<nav class="sidebar-nav" id="sidebar-nav">']
     nav_parts.append(f'<a class="nav-home" href="{base}">课程首页</a>')
     for gi, (group, items) in enumerate(NAV):
+        if group in NAV_SECTIONS:
+            sec_title, sec_kind = NAV_SECTIONS[group]
+            nav_parts.append(f'<div class="nav-section-label is-{sec_kind}">{esc(sec_title)}</div>')
         has_current = any(ip == page or (is_reading and page.startswith(ip + "/"))
                           for ip, _ in items) or (is_home and gi == 0)
         nav_parts.append(f'<div class="nav-group{" open" if has_current else ""}" data-group="{gi}">')
@@ -1975,6 +2009,13 @@ def render_shell(page, title, body, toc, base):
                      f"<strong>{esc(NAV_LABELS[next_page])}</strong></a>")
     pager.append("</nav>")
 
+    if is_ref:
+        page_title = f'{title} · 中文版 Jev 开发文档 · {SITE_TITLE}'
+        body = (f'<p class="docs-kicker"><a href="{base}introduction/">中文版 Jev 开发文档</a>'
+                f'<span>同步 docs.typesafe.ai · Jev 1.16</span></p>\n' + body)
+    else:
+        page_title = f'{title} · {SITE_TITLE}'
+
     if is_home or is_course:
         footer = (f'Datawhale · Jev Cookbook 开源课程 · '
                   f'<a href="{REPO_URL}/blob/main/LICENSE" target="_blank" rel="noopener">'
@@ -1984,19 +2025,20 @@ def render_shell(page, title, body, toc, base):
                   f'<a href="{base}materials/sources/">来源、版本与许可</a> · '
                   '第三方内容版权归各自作者；观点与数字请对照原始来源核验。')
     else:
-        footer = (f'配套中文参考文档：<a href="{ORIGIN_URL}" target="_blank" rel="noopener">'
-                  'docs.typesafe.ai</a> 的社区翻译，以英文原文为准；内容版权归原作者所有。')
+        footer = (f'中文版 Jev 开发文档：<a href="{ORIGIN_URL}" target="_blank" rel="noopener">'
+                  'docs.typesafe.ai</a> 社区中文翻译（同步至 Jev 1.16），以英文原文为准；内容版权归原作者所有。')
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>{esc(title)} · {SITE_TITLE}</title>
-<meta name="description" content="{esc('Jev Cookbook：面向 System One 决策模型的开源中文教程与评测库，实测 Jev 1.16、Gemini Decision 2 与 GPT-6 Luna（文本 + 视觉），含多模态实验室与 Laya RLCD 微调。' if is_home else title + ' · Jev Cookbook 中文课程与参考文档')}" />
+<title>{esc(page_title)}</title>
+<meta name="description" content="{esc('Jev Cookbook：面向 System One 决策模型的开源中文教程、中文版 Jev 开发文档与多模型评测库，实测 Jev 1.16、Gemini Decision 2 与 GPT-6 Luna（文本 + 视觉）。' if is_home else page_title)}" />
 <link rel="stylesheet" href="{base}assets/style.css" />
 <link rel="stylesheet" href="{base}assets/course.css" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23286852'/%3E%3Ctext x='21' y='46' font-size='44' font-family='sans-serif' fill='white'%3EJ%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='0' fill='%23E551BA'/%3E%3Ctext x='20' y='46' font-size='44' font-family='sans-serif' font-weight='700' fill='white'%3EJ%3C/text%3E%3C/svg%3E" />
+<script>(function(){{try{{var s=localStorage.getItem("tszh-theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.documentElement.classList.add("dark");}}catch(e){{}}}})();</script>
 </head>
 <body class="{'home-page' if is_home else 'course-page' if is_course else 'reading-page' if is_reading else 'reference-page'}">
 <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -2008,10 +2050,10 @@ def render_shell(page, title, body, toc, base):
     <div class="search-results" id="search-results" hidden></div>
   </div>
   <div class="top-actions">
-    <a class="course-nav-link" href="{base}{'#curriculum' if is_home else ''}">{'课程目录' if is_home else '课程首页'}</a>
-    <a class="course-nav-link" href="{base}course/mm/">多模态</a>
-    <a class="course-nav-link" href="{base}introduction/">中文文档</a>
-    <a class="course-nav-link" href="{base}materials/">拓展阅读</a>
+    <a class="course-nav-link{' is-active' if is_home else ''}" href="{base}{'#curriculum' if is_home else ''}">{'课程目录' if is_home else '课程首页'}</a>
+    <a class="course-nav-link{' is-active' if page == 'course/mm' else ''}" href="{base}course/mm/">多模态</a>
+    <a class="course-nav-link{' is-active' if is_ref else ''}" href="{base}introduction/">中文版 Jev 开发文档</a>
+    <a class="course-nav-link{' is-active' if is_reading else ''}" href="{base}materials/">拓展阅读</a>
     <button id="theme-toggle" class="theme-toggle" aria-label="切换深色模式">🌙</button>
     <a class="origin-link" href="{REPO_URL if is_home or is_course or is_reading else ORIGIN_URL}" target="_blank" rel="noopener">{'GitHub' if is_home or is_course or is_reading else '英文原文'} ↗</a>
   </div>

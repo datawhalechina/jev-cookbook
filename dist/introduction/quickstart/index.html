@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>快速开始 · Jev Cookbook</title>
-<meta name="description" content="快速开始 · Jev Cookbook 中文课程与参考文档" />
+<title>快速开始 · 中文版 Jev 开发文档 · Jev Cookbook</title>
+<meta name="description" content="快速开始 · 中文版 Jev 开发文档 · Jev Cookbook" />
 <link rel="stylesheet" href="../../assets/style.css" />
 <link rel="stylesheet" href="../../assets/course.css" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23286852'/%3E%3Ctext x='21' y='46' font-size='44' font-family='sans-serif' fill='white'%3EJ%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='0' fill='%23E551BA'/%3E%3Ctext x='20' y='46' font-size='44' font-family='sans-serif' font-weight='700' fill='white'%3EJ%3C/text%3E%3C/svg%3E" />
+<script>(function(){try{var s=localStorage.getItem("tszh-theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.documentElement.classList.add("dark");}catch(e){}})();</script>
 </head>
 <body class="reference-page">
 <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -21,53 +22,150 @@
   <div class="top-actions">
     <a class="course-nav-link" href="../../">课程首页</a>
     <a class="course-nav-link" href="../../course/mm/">多模态</a>
-    <a class="course-nav-link" href="../../introduction/">中文文档</a>
+    <a class="course-nav-link is-active" href="../../introduction/">中文版 Jev 开发文档</a>
     <a class="course-nav-link" href="../../materials/">拓展阅读</a>
     <button id="theme-toggle" class="theme-toggle" aria-label="切换深色模式">🌙</button>
     <a class="origin-link" href="https://docs.typesafe.ai" target="_blank" rel="noopener">英文原文 ↗</a>
   </div>
 </header>
 <div class="layout">
-  <aside class="sidebar" id="sidebar"><nav class="sidebar-nav" id="sidebar-nav"><a class="nav-home" href="../../">课程首页</a><div class="nav-group" data-group="0"><button class="nav-group-title" type="button">课程目录<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../course/00/">00 · 开始之前</a><a class="nav-item" href="../../course/01/">01 · 认识 Jev</a><a class="nav-item" href="../../course/02/">02 · 核心概念</a><a class="nav-item" href="../../course/03/">03 · 架构模式</a><a class="nav-item" href="../../course/04/">04 · 实战指南</a><a class="nav-item" href="../../course/05/">05 · 智能家居实验</a><a class="nav-item" href="../../course/mm/">MM · 多模态决策实验室</a><a class="nav-item" href="../../course/06/">06 · 模型评测</a><a class="nav-item" href="../../course/07/">07 · 实战应用</a><a class="nav-item" href="../../course/08/">08 · 前沿研究</a><a class="nav-item" href="../../course/09/">09 · Agent 集成</a><a class="nav-item" href="../../course/10/">10 · 本地模型</a><a class="nav-item" href="../../course/11/">11 · 知识库</a></div></div><div class="nav-group open" data-group="1"><button class="nav-group-title" type="button">开始<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../introduction/">简介</a><a class="nav-item current" href="../../introduction/quickstart/">快速开始</a><a class="nav-item" href="../../introduction/machine-learning-primer/">AI 入门</a><a class="nav-item" href="../../introduction/coding-agents/">Jev 与编码智能体</a></div></div><div class="nav-group" data-group="2"><button class="nav-group-title" type="button">核心概念<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../concepts/system-one/">System One</a><a class="nav-item" href="../../concepts/state/">状态（State）</a><a class="nav-item" href="../../concepts/how-to-build-with-system-one/">如何用 TypeSafe 构建</a><a class="nav-item" href="../../concepts/use-case-map/">应用场景地图</a></div></div><div class="nav-group" data-group="3"><button class="nav-group-title" type="button">原语（问题类型）<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../primitives/">原语概览</a><a class="nav-item" href="../../primitives/choice/">Choice（选择）</a><a class="nav-item" href="../../primitives/score/">Score（评分）</a><a class="nav-item" href="../../primitives/noul/">Noul（是非判断）</a><a class="nav-item" href="../../primitives/advanced/">进阶：结构化</a></div></div><div class="nav-group" data-group="4"><button class="nav-group-title" type="button">置信度<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../confidence/">置信度（Confidence）</a></div></div><div class="nav-group" data-group="5"><button class="nav-group-title" type="button">架构模式<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../patterns/">模式概览</a><a class="nav-item" href="../../patterns/fan-out/">投机式扇出</a><a class="nav-item" href="../../patterns/confidence-routing/">置信度门控路由</a><a class="nav-item" href="../../patterns/composite-scoring/">组合评分</a><a class="nav-item" href="../../patterns/intent-routing/">意图路由</a></div></div><div class="nav-group" data-group="6"><button class="nav-group-title" type="button">实战指南<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../cookbooks/">实战指南概览</a><a class="nav-item" href="../../cookbooks/consistency_noul_cookbook/">自一致性：Noul</a><a class="nav-item" href="../../cookbooks/consistency_choice_cookbook/">自一致性：Choice</a><a class="nav-item" href="../../cookbooks/parallel_questions/">并行提问</a><a class="nav-item" href="../../cookbooks/rerank_typesafe/">重排序（Re-ranking）</a><a class="nav-item" href="../../cookbooks/semantic_find/">逐行语义搜索</a><a class="nav-item" href="../../cookbooks/autoformat/">结构恢复</a><a class="nav-item" href="../../cookbooks/function_calling/">函数调用</a><a class="nav-item" href="../../cookbooks/skill_suggestion/">技能推荐</a><a class="nav-item" href="../../cookbooks/entity_alignment/">知识图谱实体对齐</a><a class="nav-item" href="../../cookbooks/classifying_rag_passages/">RAG 段落分类</a><a class="nav-item" href="../../cookbooks/citation_check/">引用核查</a><a class="nav-item" href="../../cookbooks/llm_guardrails/">LLM 防护栏</a><a class="nav-item" href="../../cookbooks/sde_cascade/">SDE 级联</a><a class="nav-item" href="../../cookbooks/date_extraction_cookbook/">日期抽取</a><a class="nav-item" href="../../cookbooks/pre_parsed_value_extraction_cookbook/">预解析值抽取</a><a class="nav-item" href="../../cookbooks/hierarchical_classification/">层级分类</a><a class="nav-item" href="../../cookbooks/autoresearch_feature_discovery/">自动研究特征发现</a><a class="nav-item" href="../../cookbooks/classification_using_confidence/">基于置信度的分类</a></div></div><div class="nav-group" data-group="7"><button class="nav-group-title" type="button">示例<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../demos/">示例概览</a><a class="nav-item" href="../../demos/smart-home/">智能家居助手</a></div></div><div class="nav-group" data-group="8"><button class="nav-group-title" type="button">参考<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../api/">HTTP API 参考</a><a class="nav-item" href="../../models/">模型</a><a class="nav-item" href="../../model-jaggedness/jev-1.13/">Jev 1.13 已知短板</a><a class="nav-item" href="../../agent-skill/">Agent 技能</a><a class="nav-item" href="../../legal/">法律条款</a></div></div><div class="nav-group" data-group="9"><button class="nav-group-title" type="button">客户端 SDK<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../sdk/">SDK 概览</a><a class="nav-item" href="../../sdk/python/">TypeSafe Python SDK</a><a class="nav-item" href="../../sdk/python/usage/">用法</a><a class="nav-item" href="../../sdk/python/changelog/">更新日志</a><a class="nav-item" href="../../sdk/python/api/">API 参考</a><a class="nav-item" href="../../sdk/python/api/clients/async/">异步客户端 AsyncTypeSafeClient</a><a class="nav-item" href="../../sdk/python/api/clients/sync/">同步客户端 TypeSafeClient</a><a class="nav-item" href="../../sdk/python/api/types/questions/">类型：Questions（提问）</a><a class="nav-item" href="../../sdk/python/api/types/responses/">类型：Answers 与响应</a><a class="nav-item" href="../../sdk/python/api/types/common/">通用类型</a><a class="nav-item" href="../../sdk/python/api/retries/">重试策略 RetryPolicy</a><a class="nav-item" href="../../sdk/python/api/exceptions/">异常</a><a class="nav-item" href="../../sdk/python/api/constants/">常量</a><a class="nav-item" href="../../sdk/javascript/">TypeSafe JavaScript SDK</a><a class="nav-item" href="../../sdk/javascript/changelog/">更新日志</a><a class="nav-item" href="../../sdk/javascript/api/">API 参考</a><a class="nav-item" href="../../sdk/javascript/api/classes/APIConnectionError/">类：APIConnectionError</a><a class="nav-item" href="../../sdk/javascript/api/classes/APIError/">类：APIError</a><a class="nav-item" href="../../sdk/javascript/api/classes/APIPromise/">类：APIPromise</a><a class="nav-item" href="../../sdk/javascript/api/classes/APITimeoutError/">类：APITimeoutError</a><a class="nav-item" href="../../sdk/javascript/api/classes/APIUserAbortError/">类：APIUserAbortError</a><a class="nav-item" href="../../sdk/javascript/api/classes/AuthenticationError/">类：AuthenticationError</a><a class="nav-item" href="../../sdk/javascript/api/classes/BadRequestError/">类：BadRequestError</a><a class="nav-item" href="../../sdk/javascript/api/classes/InternalServerError/">类：InternalServerError</a><a class="nav-item" href="../../sdk/javascript/api/classes/NotFoundError/">类：NotFoundError</a><a class="nav-item" href="../../sdk/javascript/api/classes/PermissionDeniedError/">类：PermissionDeniedError</a><a class="nav-item" href="../../sdk/javascript/api/classes/RateLimitError/">类：RateLimitError</a><a class="nav-item" href="../../sdk/javascript/api/classes/TypeSafeClient/">类：TypeSafeClient</a><a class="nav-item" href="../../sdk/javascript/api/classes/TypeSafeError/">类：TypeSafeError</a><a class="nav-item" href="../../sdk/javascript/api/classes/UnprocessableEntityError/">类：UnprocessableEntityError</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/ChoiceQuestion/">接口：ChoiceQuestion</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/ChoiceResponse/">接口：ChoiceResponse</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/Logger/">接口：Logger</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/ModelCard/">接口：ModelCard</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/Models/">接口：Models</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/NoulQuestion/">接口：NoulQuestion</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/NoulResponse/">接口：NoulResponse</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/Questions/">接口：Questions</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/RequestOptions/">接口：RequestOptions</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/RetryPolicy/">接口：RetryPolicy</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/ScoreQuestion/">接口：ScoreQuestion</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/ScoreResponse/">接口：ScoreResponse</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/SystemOneRequest/">接口：SystemOneRequest</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/SystemOneRequestPayload/">接口：SystemOneRequestPayload</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/SystemOneResult/">接口：SystemOneResult</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/TypeSafeClientConfig/">接口：TypeSafeClientConfig</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/Usage/">接口：Usage</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/WithResponse/">接口：WithResponse</a><a class="nav-item" href="../../sdk/javascript/api/functions/choice/">函数：choice()</a><a class="nav-item" href="../../sdk/javascript/api/functions/noul/">函数：noul()</a><a class="nav-item" href="../../sdk/javascript/api/functions/score/">函数：score()</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/ChoiceCriteria/">类型：ChoiceCriteria</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/Description/">类型：Description</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/EntryType/">类型：EntryType</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/EnvVar/">类型：EnvVar</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/Fetch/">类型：Fetch</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/JsonValue/">类型：JsonValue</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/LogLevel/">类型：LogLevel</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/Question/">类型：Question</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/ResultFor/">类型：ResultFor</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/ScoreCriteria/">类型：ScoreCriteria</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/ScoreLegend/">类型：ScoreLegend</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/ScoreOf/">类型：ScoreOf</a><a class="nav-item" href="../../sdk/javascript/api/variables/ENV/">变量：ENV</a><a class="nav-item" href="../../sdk/javascript/api/variables/LOG_LEVELS/">变量：LOG_LEVELS</a><a class="nav-item" href="../../sdk/javascript/api/variables/VERSION/">变量：VERSION</a></div></div><div class="nav-group" data-group="10"><button class="nav-group-title" type="button">拓展阅读<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../materials/">全部知识库</a><a class="nav-item" href="../../materials/sources/">来源、版本与许可</a><a class="nav-item" href="../../materials/01-official-docs-zh/">TypeSafe 官方文档中文翻译</a><a class="nav-item" href="../../materials/02-nanojev/">NanoJev：小型决策模型</a><a class="nav-item" href="../../materials/03-jev-trader/">Jev Trader：交易决策工程</a><a class="nav-item" href="../../materials/04-fast-jev-compaction/">Fast Jev Compaction：上下文压缩</a><a class="nav-item" href="../../materials/05-awesome-jev/">Awesome Jev：生态资料导航</a><a class="nav-item" href="../../materials/06-typesafe-skills/">TypeSafe Skills：代理技能</a><a class="nav-item" href="../../materials/07-jev-ultrafast/">Jev Ultrafast：浏览器决策</a><a class="nav-item" href="../../materials/08-eve-decision-models/">Eve：决策模型研究</a><a class="nav-item" href="../../materials/09-typesafe-sdk-python/">TypeSafe Python SDK</a><a class="nav-item" href="../../materials/10-feishu-research/">Jev 深度研究报告</a><a class="nav-item" href="../../materials/11-typesafe-mario/">TypeSafe Mario：游戏决策案例</a><a class="nav-item" href="../../materials/12-wechat-article/">聊聊 Jev 模型到底是什么</a><a class="nav-item" href="../../materials/13-feishu-cookbook-plan/">Cookbook 规划与技术分析</a><a class="nav-item" href="../../materials/14-feishu-lecture/">Jev 模型应用入门与实践</a><a class="nav-item" href="../../materials/15-jevbench/">JevBench：独立评测基准</a><a class="nav-item" href="../../materials/16-wechat-agent-engineering/">把 Agent 的判断题拆给 Jev</a><a class="nav-item" href="../../materials/17-wechat-silicon-grail/">Jev：在硅基世界掷圣杯</a><a class="nav-item" href="../../materials/rerank-lab/">Jev 能替代 Rerank 模型吗</a><a class="nav-item" href="../../materials/laya-arch/">Laya 决策模型架构解析</a><a class="nav-item" href="../../materials/laya-oss/">Laya 开源发布</a><a class="nav-item" href="../../materials/laya-trend/">Laya 与 Hugging Face 社区</a><a class="nav-item" href="../../materials/22-wechat-cookbook-intro/">Jev Cookbook 中文入门路线</a><a class="nav-item" href="../../materials/clef/">Clef：开源决策模型与 RL 平台</a><a class="nav-item" href="../../materials/polydao/">Jev 工程与置信度路由</a><a class="nav-item" href="../../materials/25-vixhal-gero-rl/">Gero-4B：RL 微调平台</a><a class="nav-item" href="../../materials/26-akshay-jev-judge/">Build a Jev Judge：评审实战</a><a class="nav-item" href="../../materials/27-avichawla-diy-jev/">自己动手做一个本地 Jev</a><a class="nav-item" href="../../materials/28-pg-jev/">pg-jev：在 SQL 中做语义判断</a><a class="nav-item" href="../../materials/29-wechat-startlux-decision/">StartLux 开源决策模型</a><a class="nav-item" href="../../materials/30-wechat-jev-skeptic/">Jev 演示的独立质疑与实测</a><a class="nav-item" href="../../materials/31-avb-choice-invariance/">训练选项顺序不变性</a><a class="nav-item" href="../../materials/32-omarsar-jev-as-judge/">Jev-as-a-Judge：智能体评估</a><a class="nav-item" href="../../materials/33-arena-jev-router-eval/">Arena：Jev Router 独立评测</a><a class="nav-item" href="../../materials/34-unsloth-train-decision-model/">用 Unsloth 训练决策模型</a><a class="nav-item" href="../../materials/laya-model/">Laya：本地接口与微调方案</a><a class="nav-item" href="../../materials/35-llm2jev-paper/">LLM2Jev 论文全译</a><a class="nav-item" href="../../materials/36-llm2jev-code/">LLM2Jev 开源实现</a><a class="nav-item" href="../../materials/37-rsi-jev/">RSI-Jev 自我改进环路</a><a class="nav-item" href="../../materials/38-wechat-jev27b-vl/">JEV-27B-VL 多模态决策模型</a><a class="nav-item" href="../../materials/39-microsoft-decision-1/">Microsoft-Decision-1 官方发布</a><a class="nav-item" href="../../materials/40-embodied-jev/">EmbodiedJev 具身决策工作台</a><a class="nav-item" href="../../materials/41-open-annie-jev-avatar/">Jev 驱动数字人动作</a><a class="nav-item" href="../../materials/42-jev-1-14/">Jev 1.14.0 开「野区」</a><a class="nav-item" href="../../materials/43-hamel-decision-evals/">决策模型评测方法论</a></div></div></nav></aside>
+  <aside class="sidebar" id="sidebar"><nav class="sidebar-nav" id="sidebar-nav"><a class="nav-home" href="../../">课程首页</a><div class="nav-section-label is-course">原创实战课程</div><div class="nav-group" data-group="0"><button class="nav-group-title" type="button">课程目录<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../course/00/">00 · 开始之前</a><a class="nav-item" href="../../course/01/">01 · 认识 Jev</a><a class="nav-item" href="../../course/02/">02 · 核心概念</a><a class="nav-item" href="../../course/03/">03 · 架构模式</a><a class="nav-item" href="../../course/04/">04 · 实战指南</a><a class="nav-item" href="../../course/05/">05 · 智能家居实验</a><a class="nav-item" href="../../course/mm/">MM · 多模态决策实验室</a><a class="nav-item" href="../../course/06/">06 · 模型评测</a><a class="nav-item" href="../../course/07/">07 · 实战应用</a><a class="nav-item" href="../../course/08/">08 · 前沿研究</a><a class="nav-item" href="../../course/09/">09 · Agent 集成</a><a class="nav-item" href="../../course/10/">10 · 本地模型</a><a class="nav-item" href="../../course/11/">11 · 知识库</a></div></div><div class="nav-section-label is-docs">中文版 Jev 开发文档</div><div class="nav-group open" data-group="1"><button class="nav-group-title" type="button">开始<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../introduction/">简介</a><a class="nav-item current" href="../../introduction/quickstart/">快速开始</a><a class="nav-item" href="../../introduction/coding-agents/">Jev 与编码智能体</a><a class="nav-item" href="../../concepts/use-case-map/">应用场景地图</a></div></div><div class="nav-group" data-group="2"><button class="nav-group-title" type="button">核心概念<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../concepts/system-one/">System One</a><a class="nav-item" href="../../concepts/state/">状态（State）</a><a class="nav-item" href="../../images/">图像输入（Images）</a><a class="nav-item" href="../../confidence/">置信度（Confidence）</a><a class="nav-item" href="../../concepts/how-to-build-with-system-one/">如何用 TypeSafe 构建</a><a class="nav-item" href="../../introduction/machine-learning-primer/">AI 入门</a></div></div><div class="nav-group" data-group="3"><button class="nav-group-title" type="button">原语（问题类型）<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../primitives/">原语概览</a><a class="nav-item" href="../../primitives/choice/">Choice（选择）</a><a class="nav-item" href="../../primitives/score/">Score（评分）</a><a class="nav-item" href="../../primitives/noul/">Noul（是非判断）</a><a class="nav-item" href="../../primitives/box/">Box（图像定位）</a><a class="nav-item" href="../../primitives/advanced/">进阶：结构化</a></div></div><div class="nav-group" data-group="4"><button class="nav-group-title" type="button">架构模式<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../patterns/">模式概览</a><a class="nav-item" href="../../patterns/fan-out/">投机式扇出</a><a class="nav-item" href="../../patterns/noul-screen/">先用 Noul 筛查</a><a class="nav-item" href="../../patterns/companion-noul/">伴随 Noul</a><a class="nav-item" href="../../patterns/confidence-routing/">置信度门控路由</a><a class="nav-item" href="../../patterns/probability-routing/">概率阈值路由</a><a class="nav-item" href="../../patterns/composite-scoring/">组合评分</a><a class="nav-item" href="../../patterns/collapse-duplicates/">折叠重复项</a><a class="nav-item" href="../../patterns/intent-routing/">意图路由（旧版归档）</a></div></div><div class="nav-group" data-group="5"><button class="nav-group-title" type="button">实战指南<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../cookbooks/">实战指南概览</a><a class="nav-item" href="../../cookbooks/consistency_noul_cookbook/">自一致性：Noul</a><a class="nav-item" href="../../cookbooks/consistency_choice_cookbook/">自一致性：Choice</a><a class="nav-item" href="../../cookbooks/parallel_questions/">并行提问</a><a class="nav-item" href="../../cookbooks/rerank_typesafe/">重排序（Re-ranking）</a><a class="nav-item" href="../../cookbooks/semantic_find/">逐行语义搜索</a><a class="nav-item" href="../../cookbooks/autoformat/">结构恢复</a><a class="nav-item" href="../../cookbooks/function_calling/">函数调用</a><a class="nav-item" href="../../cookbooks/skill_suggestion/">技能推荐</a><a class="nav-item" href="../../cookbooks/entity_alignment/">知识图谱实体对齐</a><a class="nav-item" href="../../cookbooks/classifying_rag_passages/">RAG 段落分类</a><a class="nav-item" href="../../cookbooks/citation_check/">引用核查</a><a class="nav-item" href="../../cookbooks/llm_guardrails/">LLM 防护栏</a><a class="nav-item" href="../../cookbooks/sde_cascade/">SDE 级联</a><a class="nav-item" href="../../cookbooks/date_extraction_cookbook/">日期抽取</a><a class="nav-item" href="../../cookbooks/pre_parsed_value_extraction_cookbook/">预解析值抽取</a><a class="nav-item" href="../../cookbooks/hierarchical_classification/">层级分类</a><a class="nav-item" href="../../cookbooks/autoresearch_feature_discovery/">自动研究特征发现</a><a class="nav-item" href="../../cookbooks/classification_using_confidence/">基于置信度的分类</a></div></div><div class="nav-group" data-group="6"><button class="nav-group-title" type="button">框架集成与示例<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../integrations/">框架集成</a><a class="nav-item" href="../../demos/">Made with Jev 示例</a><a class="nav-item" href="../../demos/smart-home/">智能家居助手</a></div></div><div class="nav-group" data-group="7"><button class="nav-group-title" type="button">参考与 API<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../models/">模型</a><a class="nav-item" href="../../changelog/">模型变更日志</a><a class="nav-item" href="../../model-jaggedness/">模型已知短板</a><a class="nav-item" href="../../model-jaggedness/jev-1.13/">Jev 1.13 短板（归档）</a><a class="nav-item" href="../../api/">HTTP API 参考</a><a class="nav-item" href="../../api/regional-endpoints/">区域端点</a><a class="nav-item" href="../../agent-skill/">Agent 技能</a><a class="nav-item" href="../../legal/">法律条款</a></div></div><div class="nav-group" data-group="8"><button class="nav-group-title" type="button">客户端 SDK<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../sdk/">SDK 概览</a><a class="nav-item" href="../../sdk/python/">TypeSafe Python SDK</a><a class="nav-item" href="../../sdk/python/usage/">用法</a><a class="nav-item" href="../../sdk/python/changelog/">更新日志</a><a class="nav-item" href="../../sdk/python/api/">API 参考</a><a class="nav-item" href="../../sdk/python/api/clients/async/">异步客户端 AsyncTypeSafeClient</a><a class="nav-item" href="../../sdk/python/api/clients/sync/">同步客户端 TypeSafeClient</a><a class="nav-item" href="../../sdk/python/api/types/questions/">类型：Questions（提问）</a><a class="nav-item" href="../../sdk/python/api/types/responses/">类型：Answers 与响应</a><a class="nav-item" href="../../sdk/python/api/types/common/">通用类型</a><a class="nav-item" href="../../sdk/python/api/retries/">重试策略 RetryPolicy</a><a class="nav-item" href="../../sdk/python/api/exceptions/">异常</a><a class="nav-item" href="../../sdk/python/api/constants/">常量</a><a class="nav-item" href="../../sdk/javascript/">TypeSafe JavaScript SDK</a><a class="nav-item" href="../../sdk/javascript/changelog/">更新日志</a><a class="nav-item" href="../../sdk/javascript/api/">API 参考</a><a class="nav-item" href="../../sdk/javascript/api/classes/APIConnectionError/">类：APIConnectionError</a><a class="nav-item" href="../../sdk/javascript/api/classes/APIError/">类：APIError</a><a class="nav-item" href="../../sdk/javascript/api/classes/APIPromise/">类：APIPromise</a><a class="nav-item" href="../../sdk/javascript/api/classes/APITimeoutError/">类：APITimeoutError</a><a class="nav-item" href="../../sdk/javascript/api/classes/APIUserAbortError/">类：APIUserAbortError</a><a class="nav-item" href="../../sdk/javascript/api/classes/AuthenticationError/">类：AuthenticationError</a><a class="nav-item" href="../../sdk/javascript/api/classes/BadRequestError/">类：BadRequestError</a><a class="nav-item" href="../../sdk/javascript/api/classes/InternalServerError/">类：InternalServerError</a><a class="nav-item" href="../../sdk/javascript/api/classes/NotFoundError/">类：NotFoundError</a><a class="nav-item" href="../../sdk/javascript/api/classes/PermissionDeniedError/">类：PermissionDeniedError</a><a class="nav-item" href="../../sdk/javascript/api/classes/RateLimitError/">类：RateLimitError</a><a class="nav-item" href="../../sdk/javascript/api/classes/TypeSafeClient/">类：TypeSafeClient</a><a class="nav-item" href="../../sdk/javascript/api/classes/TypeSafeError/">类：TypeSafeError</a><a class="nav-item" href="../../sdk/javascript/api/classes/UnprocessableEntityError/">类：UnprocessableEntityError</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/ChoiceQuestion/">接口：ChoiceQuestion</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/ChoiceResponse/">接口：ChoiceResponse</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/Logger/">接口：Logger</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/ModelCard/">接口：ModelCard</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/Models/">接口：Models</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/NoulQuestion/">接口：NoulQuestion</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/NoulResponse/">接口：NoulResponse</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/Questions/">接口：Questions</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/RequestOptions/">接口：RequestOptions</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/RetryPolicy/">接口：RetryPolicy</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/ScoreQuestion/">接口：ScoreQuestion</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/ScoreResponse/">接口：ScoreResponse</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/SystemOneRequest/">接口：SystemOneRequest</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/SystemOneRequestPayload/">接口：SystemOneRequestPayload</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/SystemOneResult/">接口：SystemOneResult</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/TypeSafeClientConfig/">接口：TypeSafeClientConfig</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/Usage/">接口：Usage</a><a class="nav-item" href="../../sdk/javascript/api/interfaces/WithResponse/">接口：WithResponse</a><a class="nav-item" href="../../sdk/javascript/api/functions/choice/">函数：choice()</a><a class="nav-item" href="../../sdk/javascript/api/functions/noul/">函数：noul()</a><a class="nav-item" href="../../sdk/javascript/api/functions/score/">函数：score()</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/ChoiceCriteria/">类型：ChoiceCriteria</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/Description/">类型：Description</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/EntryType/">类型：EntryType</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/EnvVar/">类型：EnvVar</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/Fetch/">类型：Fetch</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/JsonValue/">类型：JsonValue</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/LogLevel/">类型：LogLevel</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/Question/">类型：Question</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/ResultFor/">类型：ResultFor</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/ScoreCriteria/">类型：ScoreCriteria</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/ScoreLegend/">类型：ScoreLegend</a><a class="nav-item" href="../../sdk/javascript/api/type-aliases/ScoreOf/">类型：ScoreOf</a><a class="nav-item" href="../../sdk/javascript/api/variables/ENV/">变量：ENV</a><a class="nav-item" href="../../sdk/javascript/api/variables/LOG_LEVELS/">变量：LOG_LEVELS</a><a class="nav-item" href="../../sdk/javascript/api/variables/VERSION/">变量：VERSION</a></div></div><div class="nav-section-label is-reading">拓展阅读与知识库</div><div class="nav-group" data-group="9"><button class="nav-group-title" type="button">拓展阅读<span class="chev">▾</span></button><div class="nav-items"><a class="nav-item" href="../../materials/">全部知识库</a><a class="nav-item" href="../../materials/sources/">来源、版本与许可</a><a class="nav-item" href="../../materials/01-official-docs-zh/">中文版 Jev 开发文档</a><a class="nav-item" href="../../materials/02-nanojev/">NanoJev：小型决策模型</a><a class="nav-item" href="../../materials/03-jev-trader/">Jev Trader：交易决策工程</a><a class="nav-item" href="../../materials/04-fast-jev-compaction/">Fast Jev Compaction：上下文压缩</a><a class="nav-item" href="../../materials/05-awesome-jev/">Awesome Jev：生态资料导航</a><a class="nav-item" href="../../materials/06-typesafe-skills/">TypeSafe Skills：代理技能</a><a class="nav-item" href="../../materials/07-jev-ultrafast/">Jev Ultrafast：浏览器决策</a><a class="nav-item" href="../../materials/08-eve-decision-models/">Eve：决策模型研究</a><a class="nav-item" href="../../materials/09-typesafe-sdk-python/">TypeSafe Python SDK</a><a class="nav-item" href="../../materials/10-feishu-research/">Jev 深度研究报告</a><a class="nav-item" href="../../materials/11-typesafe-mario/">TypeSafe Mario：游戏决策案例</a><a class="nav-item" href="../../materials/12-wechat-article/">聊聊 Jev 模型到底是什么</a><a class="nav-item" href="../../materials/13-feishu-cookbook-plan/">Cookbook 规划与技术分析</a><a class="nav-item" href="../../materials/14-feishu-lecture/">Jev 模型应用入门与实践</a><a class="nav-item" href="../../materials/15-jevbench/">JevBench：独立评测基准</a><a class="nav-item" href="../../materials/16-wechat-agent-engineering/">把 Agent 的判断题拆给 Jev</a><a class="nav-item" href="../../materials/17-wechat-silicon-grail/">Jev：在硅基世界掷圣杯</a><a class="nav-item" href="../../materials/rerank-lab/">Jev 能替代 Rerank 模型吗</a><a class="nav-item" href="../../materials/laya-arch/">Laya 决策模型架构解析</a><a class="nav-item" href="../../materials/laya-oss/">Laya 开源发布</a><a class="nav-item" href="../../materials/laya-trend/">Laya 与 Hugging Face 社区</a><a class="nav-item" href="../../materials/22-wechat-cookbook-intro/">Jev Cookbook 中文入门路线</a><a class="nav-item" href="../../materials/clef/">Clef：开源决策模型与 RL 平台</a><a class="nav-item" href="../../materials/polydao/">Jev 工程与置信度路由</a><a class="nav-item" href="../../materials/25-vixhal-gero-rl/">Gero-4B：RL 微调平台</a><a class="nav-item" href="../../materials/26-akshay-jev-judge/">Build a Jev Judge：评审实战</a><a class="nav-item" href="../../materials/27-avichawla-diy-jev/">自己动手做一个本地 Jev</a><a class="nav-item" href="../../materials/28-pg-jev/">pg-jev：在 SQL 中做语义判断</a><a class="nav-item" href="../../materials/29-wechat-startlux-decision/">StartLux 开源决策模型</a><a class="nav-item" href="../../materials/30-wechat-jev-skeptic/">Jev 演示的独立质疑与实测</a><a class="nav-item" href="../../materials/31-avb-choice-invariance/">训练选项顺序不变性</a><a class="nav-item" href="../../materials/32-omarsar-jev-as-judge/">Jev-as-a-Judge：智能体评估</a><a class="nav-item" href="../../materials/33-arena-jev-router-eval/">Arena：Jev Router 独立评测</a><a class="nav-item" href="../../materials/34-unsloth-train-decision-model/">用 Unsloth 训练决策模型</a><a class="nav-item" href="../../materials/laya-model/">Laya：本地接口与微调方案</a><a class="nav-item" href="../../materials/35-llm2jev-paper/">LLM2Jev 论文全译</a><a class="nav-item" href="../../materials/36-llm2jev-code/">LLM2Jev 开源实现</a><a class="nav-item" href="../../materials/37-rsi-jev/">RSI-Jev 自我改进环路</a><a class="nav-item" href="../../materials/38-wechat-jev27b-vl/">JEV-27B-VL 多模态决策模型</a><a class="nav-item" href="../../materials/39-microsoft-decision-1/">Microsoft-Decision-1 官方发布</a><a class="nav-item" href="../../materials/40-embodied-jev/">EmbodiedJev 具身决策工作台</a><a class="nav-item" href="../../materials/41-open-annie-jev-avatar/">Jev 驱动数字人动作</a><a class="nav-item" href="../../materials/42-jev-1-14/">Jev 1.14.0 开「野区」</a><a class="nav-item" href="../../materials/43-hamel-decision-evals/">决策模型评测方法论</a></div></div></nav></aside>
   <div class="sidebar-mask" id="sidebar-mask"></div>
   <main class="content" id="main-content"><article class="doc">
+<p class="docs-kicker"><a href="../../introduction/">中文版 Jev 开发文档</a><span>同步 docs.typesafe.ai · Jev 1.16</span></p>
 <h1 id="快速开始">快速开始</h1>
-<p class="page-desc">想直接上手？这里是立即开始所需的全部内容。</p>
-<h2 id="试用playground">试用：Playground</h2>
-<ol><li><p><strong>打开 <a href="https://console.typesafe.ai/playground" target="_blank" rel="noopener">Playground</a></strong> 并登录。</p></li><li><p><strong>粘贴任意文本</strong>作为状态。</p></li></ol>
-<div class="codeblock"><span class="cb-title">state&quot;</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-plaintext">Hi, I&#x27;ve been trying to connect my Stripe account for 3 days and the integration keeps failing. I&#x27;m losing sales. Please help ASAP.</code></pre></div>
-<ol><li><p><strong>添加一个问题。</strong>试试 Noul 问题：<code>&quot;Does this message express urgency?&quot;</code></p></li></ol>
-<div class="codeblock"><span class="cb-title">json</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-json">{
-  &quot;urgency&quot;: {
-    &quot;type&quot;: &quot;noul&quot;,
-    &quot;instructions&quot;: &quot;Does this message express urgency?&quot;
-  }
-}</code></pre></div>
-<ol><li><p><strong>添加更多问题。</strong>在一次调用中混用 Noul、Choice 和 Score，并一次看到所有结果。</p></li></ol>
-<h2 id="调用api">调用：API</h2>
-<ol><li><p>从<a href="https://console.typesafe.ai/keys" target="_blank" rel="noopener">控制台</a><strong>获取你的 API 密钥</strong></p></li><li><p>向 API 端点<strong>发起 POST 请求</strong></p></li><li><p><strong>查看 <a href="../../api/">API 参考</a></strong> 了解所有细节。</p></li></ol>
-<div class="codeblock"><span class="cb-title">http</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-http">POST https://api.typesafe.ai/v1/systemone
-Authorization: Bearer &lt;API_KEY&gt;
-Content-Type: application/json</code></pre></div>
-<h3 id="curl-命令示例">cURL 命令示例</h3>
-<div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">curl -X POST https://api.typesafe.ai/v1/systemone \
+<p class="page-desc">5 分钟上手 Jev。</p>
+<p>本指南涵盖四种使用 Jev（TypeSafe 的 <a href="../../concepts/system-one/">System One 模型</a>）的方式：<a href="#编写代码发起第一个请求">编写代码调用 SDK</a>、<a href="#调用-http-api">直接调用 HTTP API</a>、<a href="#氛围编程agent-技能">使用 Agent 技能氛围编程</a>，以及<a href="#在线试用playground">在浏览器 Playground 在线试用</a>。</p>
+<p>先前往 <a href="https://console.typesafe.ai/keys" target="_blank" rel="noopener">TypeSafe 控制台</a> 获取 API 密钥。</p>
+<h2 id="高效使用-jev-的最小必备知识">高效使用 Jev 的最小必备知识</h2>
+<p>每次调用 Jev 都会发送一个请求，由 <a href="../../concepts/state/">state（状态）</a>（简单字符串或结构化对象，均可包含<a href="../../images/">图像</a>）与一组 <a href="../../primitives/">questions（问题）</a> 组成，并为每个问题返回一个答案：</p>
+<div class="mermaid-frame"><pre class="mermaid-source" hidden>%%{init: {&quot;fontFamily&quot;: &quot;Inter, sans-serif&quot;, &quot;flowchart&quot;: {&quot;rankSpacing&quot;: 35, &quot;wrappingWidth&quot;: 300, &quot;subGraphTitleMargin&quot;: {&quot;top&quot;: 12, &quot;bottom&quot;: 12}}}}%%
+flowchart LR
+    doc[&quot;state&lt;br/&gt;输入文本、对象或图像&quot;]
+    quest[&quot;questions&lt;br/&gt;你想判断的内容&quot;]
+
+    subgraph call[&quot;一次 Jev 调用&quot;]
+        direction LR
+        doc --&gt; api[&quot;TypeSafeClient&lt;br/&gt;.system_one()&quot;]
+        quest --&gt; api
+    end
+
+    api --&gt; ans[&quot;answers&lt;br/&gt;每个问题一个结构化结果&quot;]</pre><div class="mermaid">%%{init: {&quot;fontFamily&quot;: &quot;Inter, sans-serif&quot;, &quot;flowchart&quot;: {&quot;rankSpacing&quot;: 35, &quot;wrappingWidth&quot;: 300, &quot;subGraphTitleMargin&quot;: {&quot;top&quot;: 12, &quot;bottom&quot;: 12}}}}%%
+flowchart LR
+    doc[&quot;state&lt;br/&gt;输入文本、对象或图像&quot;]
+    quest[&quot;questions&lt;br/&gt;你想判断的内容&quot;]
+
+    subgraph call[&quot;一次 Jev 调用&quot;]
+        direction LR
+        doc --&gt; api[&quot;TypeSafeClient&lt;br/&gt;.system_one()&quot;]
+        quest --&gt; api
+    end
+
+    api --&gt; ans[&quot;answers&lt;br/&gt;每个问题一个结构化结果&quot;]</div></div>
+<p>Jev 支持以下四种问题类型（即原语）：</p>
+<div class="table-wrap"><table><thead><tr><th>问题类型</th><th>目标</th><th>返回</th></tr></thead><tbody><tr><td><a href="../../primitives/choice/">Choice</a></td><td>从列表中选择一个选项</td><td><code>choice</code>, <code>probabilities</code>, <code>confidence</code></td></tr><tr><td><a href="../../primitives/score/">Score</a></td><td>按量规为状态打分</td><td><code>score</code>, <code>probabilities</code>, <code>confidence</code></td></tr><tr><td><a href="../../primitives/noul/">Noul</a></td><td>这句话是否为真？</td><td><code>noul</code>（0–1）</td></tr><tr><td><a href="../../primitives/box/">Box</a></td><td>目标在这张图像的哪里？</td><td><code>box</code>（<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>）, <code>confidence</code></td></tr></tbody></table></div>
+<h2 id="氛围编程agent-技能">氛围编程：Agent 技能</h2>
+<p>把 Jev 接入项目最快的方式，是给编码智能体安装 TypeSafe 技能，让它帮你完成集成代码。</p>
+<ol><li><p>使用 Claude Code 插件或 <code>npx skills add typesafe-ai/skills --skill typesafe-ai</code> <strong><a href="../../agent-skill/#安装">安装 TypeSafe 技能</a></strong>。你也可以<a href="https://github.com/typesafe-ai/skills/blob/main/skills/typesafe-ai/SKILL.md" target="_blank" rel="noopener" target="_blank" rel="noopener">在 GitHub 上阅读 SKILL.md</a>。</p></li></ol>
+<div class="tabs"><div class="tab-pane" data-title="Claude Code"><p>在终端中运行以下两条命令：</p>
+<div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">claude plugin marketplace add typesafe-ai/skills
+claude plugin install typesafe@typesafe-ai</code></pre></div></div><div class="tab-pane" data-title="其他 agent"><div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">npx skills add typesafe-ai/skills --skill typesafe-ai</code></pre></div>
+<p>出现提示时选择你的 agent。安装默认只作用于当前项目；添加 <code>-g</code> 可全局安装。</p></div><div class="tab-pane" data-title="复制到你的 agent"><p>把这段提示词粘贴给你的编码 agent：</p>
+<div class="codeblock"><span class="cb-title">wrap</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-text">Install the TypeSafe skill. If you&#x27;re in Claude Code, run <code>claude plugin marketplace add typesafe-ai/skills</code>, then <code>claude plugin install typesafe@typesafe-ai</code>. If you&#x27;re in another agent, run <code>npx skills add typesafe-ai/skills --skill typesafe-ai</code> and select your agent. Use one installation method. You can read the skill directly at https://github.com/typesafe-ai/skills/blob/main/skills/typesafe-ai/SKILL.md (raw: https://raw.githubusercontent.com/typesafe-ai/skills/main/skills/typesafe-ai/SKILL.md). Then use the TypeSafe skill when working on this project.</code></pre></div></div></div>
+<ol><li><p><strong>告诉你的编码 agent</strong> 在构建过程中使用 TypeSafe 技能：</p></li></ol>
+<div class="codeblock"><span class="cb-title">prompt&quot;</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-plaintext">Let&#x27;s build a simple CLI that uses Jev to evaluate a set of supplied texts on multiple dimensions. Use the TypeSafe skill to understand how to use the TypeSafe API and how to structure the system. Ask me questions about what kinds of texts I want to evaluate and on what dimensions.</code></pre></div>
+<div class="callout callout-note"><div class="callout-title"><span class="callout-icon">📝</span>注意</div><div class="callout-body"><p>建议生成并将 TypeSafe API 密钥保存在环境变量中（例如 <code>TYPESAFE_API_KEY</code>）。如果你在本教程中运行 Notebook，也可参考第零章配置 <code>.env</code> 与多环境隔离。</p></div></div>
+<p>更多示例提示词及常见问题（如 agent 未触发技能）请参见 <a href="../../agent-skill/">Agent 技能</a> 页面。</p>
+<h2 id="编写代码发起第一个请求">编写代码：发起第一个请求</h2>
+<p>以下展示如何在常用语言中调用 Jev。Python、JavaScript 和 TypeScript 示例使用官方 SDK；Bash 示例直接调用 HTTP API。</p>
+<p>先创建工作目录并设置 API 密钥（Bash 适用于 macOS、Linux 或 Windows WSL）：</p>
+<div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">mkdir typesafe-quickstart
+cd typesafe-quickstart
+export TYPESAFE_API_KEY=&quot;your-api-key&quot;</code></pre></div>
+<p>下面的示例发送一条客服工单，并在一次请求中同时向 Jev 提出三个问题：应由哪个团队处理、客户的沮丧程度，以及是否紧急。</p>
+<div class="tabs"><div class="tab-pane" data-title="Python"><p>需要 Python 3.10 或更高版本。使用 <code>pip</code> 或 <code>uv</code> 安装 SDK：</p>
+<div class="codeblock"><span class="cb-title">pip</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">python3 -m venv .venv
+.venv/bin/pip install typesafe-sdk</code></pre></div>
+<div class="codeblock"><span class="cb-title">uv</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">uv init --bare
+uv add typesafe-sdk</code></pre></div>
+<p>保存为 <code>route_ticket.py</code>：</p>
+<div class="codeblock"><span class="cb-title">python</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-python">from typesafe_sdk import Choice, Noul, Score, TypeSafeClient
+
+ticket = &quot;Our API integration started returning 500 errors on every request about 20 minutes ago, and we can&#x27;t process any customer orders until this is fixed.&quot;
+
+with TypeSafeClient(model=&quot;jev-latest&quot;) as client:  # 自动读取 TYPESAFE_API_KEY
+    response = client.system_one(
+        state=ticket,
+        questions={
+            &quot;department&quot;: Choice(
+                instructions=&quot;Which team should handle this&quot;,
+                criteria={
+                    &quot;billing&quot;: &quot;Payment or subscription issues&quot;,
+                    &quot;technical&quot;: &quot;Bugs or integration problems&quot;,
+                    &quot;sales&quot;: &quot;Pricing or account questions&quot;,
+                },
+            ),
+            &quot;frustration&quot;: Score(
+                instructions=&quot;How frustrated the customer appears&quot;,
+                criteria=[
+                    &quot;Calm, just stating facts&quot;,
+                    &quot;Frustrated but civil&quot;,
+                    &quot;Very angry, strong language&quot;,
+                ],
+            ),
+            &quot;is_urgent&quot;: Noul(
+                instructions=&quot;The message conveys urgency or time-sensitivity&quot;,
+            ),
+        },
+    )
+
+print(response.choices[&quot;department&quot;].choice)
+print(response.scores[&quot;frustration&quot;].score)
+print(response.nouls[&quot;is_urgent&quot;].noul)</code></pre></div>
+<p>运行：</p>
+<div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">.venv/bin/python route_ticket.py</code></pre></div></div><div class="tab-pane" data-title="JavaScript / TypeScript"><p>JavaScript 需要 Node.js 22+；直接运行 TypeScript 需要 Node.js 22.18+。安装 SDK 并设为 ES 模块：</p>
+<div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">npm install @typesafe-ai/sdk
+npm pkg set type=module</code></pre></div>
+<p>保存为 <code>route_ticket.ts</code>（或 <code>.js</code>）：</p>
+<div class="codeblock"><span class="cb-title">typescript</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-typescript">import { choice, noul, score, TypeSafeClient } from &quot;@typesafe-ai/sdk&quot;;
+
+const ticket = &quot;Our API integration started returning 500 errors on every request about 20 minutes ago, and we can&#x27;t process any customer orders until this is fixed.&quot;;
+
+const client = new TypeSafeClient({ defaultModel: &quot;jev-latest&quot; }); // 自动读取 TYPESAFE_API_KEY
+const response = await client.systemOne({
+  state: ticket,
+  questions: {
+    department: choice(&quot;Which team should handle this&quot;, {
+      billing: &quot;Payment or subscription issues&quot;,
+      technical: &quot;Bugs or integration problems&quot;,
+      sales: &quot;Pricing or account questions&quot;,
+    }),
+    frustration: score(&quot;How frustrated the customer appears&quot;, [
+      &quot;Calm, just stating facts&quot;,
+      &quot;Frustrated but civil&quot;,
+      &quot;Very angry, strong language&quot;,
+    ]),
+    is_urgent: noul(&quot;The message conveys urgency or time-sensitivity&quot;),
+  },
+});
+
+console.log(response.answers.department.choice);
+console.log(response.answers.frustration.score);
+console.log(response.answers.is_urgent.noul);</code></pre></div>
+<p>运行：</p>
+<div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">node route_ticket.ts</code></pre></div>
+<p>TypeScript 会根据你的问题自动推断答案类型，例如 <code>response.answers.department.choice</code> 的类型为 <code>&quot;billing&quot; | &quot;technical&quot; | &quot;sales&quot;</code>。</p></div><div class="tab-pane" data-title="Bash (cURL)"><p>需要 curl 7.76 或更高版本。保存为 <code>route_ticket.sh</code>：</p>
+<div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">#!/usr/bin/env bash
+set -euo pipefail
+: &quot;${TYPESAFE_API_KEY:?Set TYPESAFE_API_KEY first.}&quot;
+
+curl --fail-with-body --silent --show-error \
+  https://api.typesafe.ai/v1/systemone \
   -H &quot;Authorization: Bearer $TYPESAFE_API_KEY&quot; \
   -H &quot;Content-Type: application/json&quot; \
-  -d @- &lt;&lt;&#x27;EOF&#x27;
-  {
-    &quot;state&quot;: &quot;Hi, I&#x27;ve been trying to connect my Stripe account for 3 days and the integration keeps failing. I&#x27;m losing sales. Please help ASAP.&quot;,
-    &quot;model&quot;: &quot;jev-latest&quot;,
-    &quot;questions&quot;: {
-      &quot;urgency&quot;: {
-        &quot;type&quot;: &quot;noul&quot;,
-        &quot;instructions&quot;: &quot;Does this message express urgency?&quot;
-      }
-    }
-  }
-EOF</code></pre></div>
-<h3 id="请求体">请求体</h3>
-<div class="codeblock"><span class="cb-title">json</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-json">{
-  &quot;state&quot;: &quot;Hi, I&#x27;ve been trying to connect my Stripe account for 3 days and the integration keeps failing. I&#x27;m losing sales. Please help ASAP.&quot;,
+  --data-binary @- &lt;&lt;&#x27;JSON&#x27;
+{
+  &quot;state&quot;: &quot;Our API integration started returning 500 errors on every request about 20 minutes ago, and we can&#x27;t process any customer orders until this is fixed.&quot;,
   &quot;model&quot;: &quot;jev-latest&quot;,
   &quot;questions&quot;: {
     &quot;department&quot;: {
@@ -93,97 +191,76 @@ EOF</code></pre></div>
       &quot;instructions&quot;: &quot;The message conveys urgency or time-sensitivity&quot;
     }
   }
-}</code></pre></div>
-<h3 id="响应体">响应体</h3>
-<div class="codeblock"><span class="cb-title">json</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-json">{
-  &quot;model&quot;: &quot;jev-1.13.0&quot;,
+}
+JSON</code></pre></div>
+<p>运行：</p>
+<div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">bash route_ticket.sh</code></pre></div></div></div>
+<p>Jev 会针对同一状态并行评估每个问题，并按你提供的 ID 返回结果：<code>choice</code> 是团队标签，<code>score</code> 是三级沮丧量规上的位置（0–2），<code>noul</code> 是紧迫性的概率（0–1）。</p>
+<p>Python、JavaScript 和 TypeScript 示例会打印这三个值：</p>
+<div class="codeblock"><span class="cb-title">示例输出</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-text">technical
+0.59
+0.99</code></pre></div>
+<p>Bash 示例会输出单行原始 JSON。不同 Jev 版本的具体概率与置信度数值可能有所差异，固定阈值场景建议显式指定带版本 ID（如 <code>jev-1.16.0</code>），详见<a href="../../models/#固定模型版本">模型</a>。</p>
+<h2 id="调用-http-api">调用 HTTP API</h2>
+<p>上述语言示例均调用同一个端点：</p>
+<div class="codeblock"><span class="cb-title">http</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-http">POST https://api.typesafe.ai/v1/systemone
+Authorization: Bearer &lt;API_KEY&gt;
+Content-Type: application/json</code></pre></div>
+<details class="accordion"><summary>查看格式化原始响应示例（jev-1.16.0）<span class="chev">▾</span></summary><div class="details-body"><div class="codeblock"><span class="cb-title">json</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-json">{
+  &quot;model&quot;: &quot;jev-1.16.0&quot;,
   &quot;answers&quot;: {
     &quot;department&quot;: {
       &quot;type&quot;: &quot;choice&quot;,
       &quot;choice&quot;: &quot;technical&quot;,
-      &quot;confidence&quot;: 0.78,
+      &quot;confidence&quot;: 1.0,
       &quot;probabilities&quot;: {
-        &quot;technical&quot;: 0.85,
-        &quot;sales&quot;: 0.0,
-        &quot;billing&quot;: 0.15
+        &quot;billing&quot;: 0.0,
+        &quot;technical&quot;: 1.0,
+        &quot;sales&quot;: 0.0
       }
     },
     &quot;frustration&quot;: {
       &quot;type&quot;: &quot;score&quot;,
-      &quot;score&quot;: 1.0,
-      &quot;confidence&quot;: 1.0,
+      &quot;score&quot;: 0.59,
+      &quot;confidence&quot;: 0.38,
       &quot;legend&quot;: {
         &quot;0&quot;: &quot;Calm, just stating facts&quot;,
         &quot;1&quot;: &quot;Frustrated but civil&quot;,
         &quot;2&quot;: &quot;Very angry, strong language&quot;
       },
       &quot;probabilities&quot;: {
-        &quot;0&quot;: 0.0,
-        &quot;1&quot;: 1.0,
+        &quot;0&quot;: 0.41,
+        &quot;1&quot;: 0.59,
         &quot;2&quot;: 0.0
       }
     },
     &quot;is_urgent&quot;: {
       &quot;type&quot;: &quot;noul&quot;,
-      &quot;noul&quot;: 1.0
+      &quot;noul&quot;: 0.99
     }
   },
   &quot;usage&quot;: {
-    &quot;input_tokens&quot;: 392,
-    &quot;output_tokens&quot;: 65
+    &quot;input_tokens&quot;: 428,
+    &quot;output_tokens&quot;: 73
   }
 }</code></pre></div>
-<p>所有细节请参见 <a href="../../api/">API 参考</a>。</p>
-<h2 id="编码python-sdk">编码：Python SDK</h2>
-<ol><li><p><strong>安装 SDK</strong>（需要 Python &gt;= 3.10）。</p></li></ol>
-<div class="codeblock"><span class="cb-title">pip&quot;</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">pip install typesafe-sdk</code></pre></div>
-<div class="codeblock"><span class="cb-title">uv&quot;</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">uv add typesafe-sdk</code></pre></div>
-<ol><li><p><strong>使用 SDK。</strong>客户端会从环境变量读取 <code>TYPESAFE_API_KEY</code>，并默认调用 <code>jev-latest</code>。</p></li></ol>
-<div class="codeblock"><span class="cb-title">python</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-python">from typesafe_sdk import Choice, Noul, Score, TypeSafeClient
-
-client = TypeSafeClient()
-
-ticket = &quot;Hi, I&#x27;ve been trying to connect my Stripe account for 3 days and the integration keeps failing. I&#x27;m losing sales. Please help ASAP.&quot;
-
-response = client.system_one(
-    state=ticket,
-    questions={
-        &quot;department&quot;: Choice(
-            instructions=&quot;Which team should handle this&quot;,
-            criteria={
-                &quot;billing&quot;: &quot;Payment or subscription issues&quot;,
-                &quot;technical&quot;: &quot;Bugs or integration problems&quot;,
-                &quot;sales&quot;: &quot;Pricing or account questions&quot;,
-            },
-        ),
-        &quot;frustration&quot;: Score(
-            instructions=&quot;How frustrated the customer appears&quot;,
-            criteria=[
-                &quot;Calm, just stating facts&quot;,
-                &quot;Frustrated but civil&quot;,
-                &quot;Very angry, strong language&quot;,
-            ],
-        ),
-        &quot;is_urgent&quot;: Noul(
-            instructions=&quot;The message conveys urgency or time-sensitivity&quot;,
-        ),
-    },
-)
-
-print(response.answers[&quot;department&quot;].choice)  # &quot;technical&quot;
-print(response.answers[&quot;frustration&quot;].score)  # 1.0
-print(response.answers[&quot;is_urgent&quot;].noul)     # 1.0</code></pre></div>
-<p>安装选项和详细用法参见<a href="../../sdk/">客户端 SDK</a>。</p>
-<h2 id="氛围编程agent-技能">氛围编程：agent 技能</h2>
-<ol><li><p>使用 Claude Code 插件或 <code>npx skills add typesafe-ai/skills --skill typesafe-ai</code> 来<strong><a href="../../agent-skill/#安装">安装 TypeSafe 技能</a></strong>。你也可以<a href="https://github.com/typesafe-ai/skills/blob/main/skills/typesafe-ai/SKILL.md" target="_blank" rel="noopener" target="_blank" rel="noopener">在 GitHub 上阅读 SKILL.md</a>。</p></li></ol>
-<div class="tabs"><div class="tab-pane" data-title="Claude Code"><p>在终端中运行以下两条命令：</p>
-<div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">claude plugin marketplace add typesafe-ai/skills
-claude plugin install typesafe@typesafe-ai</code></pre></div></div><div class="tab-pane" data-title="其他 agent"><div class="codeblock"><span class="cb-title">bash</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-bash">npx skills add typesafe-ai/skills --skill typesafe-ai</code></pre></div>
-<p>出现提示时选择你的 agent。安装默认只作用于当前项目；添加 <code>-g</code> 可全局安装。</p></div><div class="tab-pane" data-title="复制到你的 agent"><p>把这段提示词粘贴给你的编码 agent：</p>
-<div class="codeblock"><span class="cb-title">wrap</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-text">Install the TypeSafe skill. If you&#x27;re in Claude Code, run <code>claude plugin marketplace add typesafe-ai/skills</code>, then <code>claude plugin install typesafe@typesafe-ai</code>. If you&#x27;re in another agent, run <code>npx skills add typesafe-ai/skills --skill typesafe-ai</code> and select your agent. Use one installation method. You can read the skill directly at https://github.com/typesafe-ai/skills/blob/main/skills/typesafe-ai/SKILL.md (raw: https://raw.githubusercontent.com/typesafe-ai/skills/main/skills/typesafe-ai/SKILL.md). Then use the TypeSafe skill when working on this project.</code></pre></div></div></div>
-<ol><li><p><strong>告诉你的编码 agent</strong> 在构建过程中使用 TypeSafe 技能！</p></li></ol>
-<div class="codeblock"><span class="cb-title">prompt&quot;</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-plaintext">Let&#x27;s build a simple CLI that uses the TypeSafe API to evaluate a set of supplied documents on multiple dimensions. Use the TypeSafe skill to understand how to use the TypeSafe API and how to structure the system. Ask me questions about what kinds of documents I want to evaluate and on what dimensions.</code></pre></div>
-<p>更多细节请参见 <a href="../../agent-skill/">Agent Skill</a> 页面。</p>
+<p>注：上述数值结构来自官方快速开始示例（原响应基于 <code>jev-1.14.0</code>），生产场景请以实际返回的 <code>model</code> 字段与概率为准。</p></div></details>
+<p>完整的请求字段、问题类型与答案类型请参见 <a href="../../api/">API 参考</a>；安装、重试策略和类型化用法请参见<a href="../../sdk/">客户端 SDK</a>。</p>
+<h2 id="在线试用playground">在线试用：Playground</h2>
+<p>无需写代码，直接在浏览器里试用 Jev：</p>
+<ol><li><p><strong>打开 <a href="https://console.typesafe.ai/playground" target="_blank" rel="noopener">Playground</a></strong> 并登录。</p></li><li><p><strong>粘贴任意文本</strong>作为状态。</p></li></ol>
+<div class="codeblock"><span class="cb-title">state&quot;</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-plaintext">Our API integration started returning 500 errors on every request about 20 minutes ago, and we can&#x27;t process any customer orders until this is fixed.</code></pre></div>
+<ol><li><p><strong>添加一个问题。</strong>试试 Noul 问题：<code>&quot;Does this message express urgency?&quot;</code></p></li></ol>
+<div class="codeblock"><span class="cb-title">json</span><button class="cb-copy" type="button" aria-label="复制代码">复制</button><pre><code class="language-json">{
+  &quot;urgency&quot;: {
+    &quot;type&quot;: &quot;noul&quot;,
+    &quot;instructions&quot;: &quot;Does this message express urgency?&quot;
+  }
+}</code></pre></div>
+<ol><li><p><strong>添加更多问题。</strong>在一次调用中混用 Noul、Choice 和 Score，并一次查看所有结果。</p></li></ol>
+<h2 id="后续步骤">后续步骤</h2>
+<p>即使你已经很熟悉 LLM，把原语组合成更大的可靠系统仍需要练习。<a href="../machine-learning-primer/">AI 入门</a>解释了为什么 Jev 返回校准概率而不是生成文本，以及这如何改变你的构建方式。</p>
+<p>建议继续阅读 <a href="../../primitives/">原语（问题）</a>、<a href="../../concepts/use-case-map/">应用场景地图</a>、<a href="../../sdk/python/usage/">错误与重试</a> 和 <a href="../../cookbooks/parallel_questions/">并行问题实战指南</a>。</p>
 <section class="lab">
   <div class="lab-title">🔬 交互实验室</div>
   <div class="lab-hint">改一改 state 或问题再运行，观察概率与置信度如何变化。默认运行<b>本地演示</b>（离线可用、
@@ -210,10 +287,10 @@ claude plugin install typesafe@typesafe-ai</code></pre></div></div><div class="t
 </section>
 <script type="application/json" id="lab-config">{"state": "你好，我上周四下的订单（#98423）被重复扣了两次款，请尽快帮我处理。", "questions": {"billing": {"type": "noul", "instructions": "这条消息是否与账单或扣款问题有关？"}, "tone": {"type": "choice", "instructions": "用户的语气如何？", "criteria": {"calm": "平静、就事论事", "angry": "不满、着急"}}, "urgency": {"type": "score", "instructions": "这条消息的紧急程度", "criteria": ["可以等几天再处理", "本周内应处理", "需要立刻处理"]}}}</script>
   </article>
-<nav class="pager"><a class="pager-prev" href="../../introduction/"><span>上一篇</span><strong>简介</strong></a><a class="pager-next" href="../../introduction/machine-learning-primer/"><span>下一篇</span><strong>AI 入门</strong></a></nav>
-  <footer class="site-footer">配套中文参考文档：<a href="https://docs.typesafe.ai" target="_blank" rel="noopener">docs.typesafe.ai</a> 的社区翻译，以英文原文为准；内容版权归原作者所有。</footer>
+<nav class="pager"><a class="pager-prev" href="../../introduction/"><span>上一篇</span><strong>简介</strong></a><a class="pager-next" href="../../introduction/coding-agents/"><span>下一篇</span><strong>Jev 与编码智能体</strong></a></nav>
+  <footer class="site-footer">中文版 Jev 开发文档：<a href="https://docs.typesafe.ai" target="_blank" rel="noopener">docs.typesafe.ai</a> 社区中文翻译（同步至 Jev 1.16），以英文原文为准；内容版权归原作者所有。</footer>
   </main>
-<aside class="toc"><div class="toc-title">本页内容</div><a class="toc-item toc-l2" href="#试用playground">试用：Playground</a><a class="toc-item toc-l2" href="#调用api">调用：API</a><a class="toc-item toc-l3" href="#curl-命令示例">cURL 命令示例</a><a class="toc-item toc-l3" href="#请求体">请求体</a><a class="toc-item toc-l3" href="#响应体">响应体</a><a class="toc-item toc-l2" href="#编码python-sdk">编码：Python SDK</a><a class="toc-item toc-l2" href="#氛围编程agent-技能">氛围编程：agent 技能</a></aside>
+<aside class="toc"><div class="toc-title">本页内容</div><a class="toc-item toc-l2" href="#高效使用-jev-的最小必备知识">高效使用 Jev 的最小必备知识</a><a class="toc-item toc-l2" href="#氛围编程agent-技能">氛围编程：Agent 技能</a><a class="toc-item toc-l2" href="#编写代码发起第一个请求">编写代码：发起第一个请求</a><a class="toc-item toc-l2" href="#调用-http-api">调用 HTTP API</a><a class="toc-item toc-l2" href="#在线试用playground">在线试用：Playground</a><a class="toc-item toc-l2" href="#后续步骤">后续步骤</a></aside>
 </div>
 <script src="../../assets/search-index.js"></script>
 <script src="../../assets/lz-string.js"></script>

@@ -2,9 +2,9 @@
   {
     "directory": "01-official-docs-zh",
     "slug": "01-official-docs-zh",
-    "title": "TypeSafe 官方文档中文翻译",
+    "title": "中文版 Jev 开发文档",
     "group": "基础与资料导航",
-    "summary": "System One、三种原语、架构模式、API 与 SDK 文档。"
+    "summary": "System One、四种原语（含 Box / 图像）、架构模式、框架集成、API 与 SDK 中文文档。"
   },
   {
     "directory": "02-nanojev",

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" role="img" aria-labelledby="title desc">
+  <title id="title">System One 图像请求结构解剖图</title>
+  <desc id="desc">请求体中 state、instructions 和 criteria 三个位置通过引用字符串指向顶层 assets 映射中的图像资源。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E551BA"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="760" height="390" fill="#FFFFFF"/>
+
+  <!-- Title Bar -->
+  <rect x="20" y="16" width="720" height="30" fill="#111111"/>
+  <text x="34" y="36" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#FFFFFF">POST /v1/systemone</text>
+  <rect x="502" y="21" width="226" height="20" fill="#E551BA"/>
+  <text x="615" y="35" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">TypeSafe-Danger-Zone-Images: true</text>
+
+  <!-- Left panel: JSON body -->
+  <rect x="20" y="54" width="420" height="316" fill="#F9F5F8" stroke="#111111" stroke-width="1.5"/>
+  <text x="36" y="78" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#565255">REQUEST BODY（请求体中的引用键）</text>
+  <line x1="20" y1="88" x2="440" y2="88" stroke="#E5E0E4" stroke-width="1"/>
+
+  <!-- Block 1: state -->
+  <rect x="36" y="102" width="388" height="62" fill="#FFFFFF" stroke="#D5D0D3" stroke-width="1"/>
+  <rect x="36" y="102" width="4" height="62" fill="#E551BA"/>
+  <text x="50" y="122" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B8258E">state</text>
+  <text x="108" y="122" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#767275">被评估的图像</text>
+  <text x="50" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#111111">{ "photo": </text>
+  <rect x="132" y="131" width="144" height="22" fill="#FDF2FA" stroke="#E551BA" stroke-width="1"/>
+  <text x="204" y="146" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B8258E">"img-door-01"</text>
+  <text x="284" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#111111">}</text>
+
+  <!-- Block 2: instructions -->
+  <rect x="36" y="180" width="388" height="72" fill="#FFFFFF" stroke="#D5D0D3" stroke-width="1"/>
+  <rect x="36" y="180" width="4" height="72" fill="#E551BA"/>
+  <text x="50" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B8258E">questions.same_person.instructions</text>
+  <text x="50" y="220" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#767275">在问题说明中放入参考图</text>
+  <text x="50" y="241" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#111111">"photo 中的人与 </text>
+  <rect x="166" y="226" width="150" height="21" fill="#FDF2FA" stroke="#E551BA" stroke-width="1"/>
+  <text x="241" y="241" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B8258E">img-badge-02</text>
+  <text x="322" y="241" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#111111"> 是同一人?"</text>
+
+  <!-- Block 3: criteria -->
+  <rect x="36" y="268" width="388" height="84" fill="#FFFFFF" stroke="#D5D0D3" stroke-width="1"/>
+  <rect x="36" y="268" width="4" height="84" fill="#E551BA"/>
+  <text x="50" y="288" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B8258E">questions.gesture.criteria</text>
+  <text x="50" y="308" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#767275">在选项标准中放入示例图</text>
+  <text x="50" y="334" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#111111">"thumbs_up": </text>
+  <rect x="148" y="319" width="150" height="21" fill="#FDF2FA" stroke="#E551BA" stroke-width="1"/>
+  <text x="223" y="334" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B8258E">"img-thumb-03"</text>
+
+  <!-- Right panel: top-level assets map -->
+  <rect x="498" y="54" width="242" height="316" fill="#FDF2FA" stroke="#111111" stroke-width="1.5"/>
+  <text x="514" y="78" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#B8258E">assets（顶层资产表，各传一次）</text>
+  <line x1="498" y1="88" x2="740" y2="88" stroke="#E5E0E4" stroke-width="1"/>
+
+  <!-- Asset 1 -->
+  <rect x="514" y="102" width="210" height="62" fill="#FFFFFF" stroke="#D5D0D3" stroke-width="1"/>
+  <rect x="514" y="102" width="4" height="62" fill="#E551BA"/>
+  <text x="528" y="123" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#111111">"img-door-01"</text>
+  <text x="528" y="142" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#565255">type: "image" · part/base64</text>
+  <text x="528" y="156" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" fill="#B8258E">door.jpg（PNG / JPEG）</text>
+
+  <!-- Asset 2 -->
+  <rect x="514" y="185" width="210" height="62" fill="#FFFFFF" stroke="#D5D0D3" stroke-width="1"/>
+  <rect x="514" y="185" width="4" height="62" fill="#E551BA"/>
+  <text x="528" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#111111">"img-badge-02"</text>
+  <text x="528" y="225" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#565255">type: "image" · part/base64</text>
+  <text x="528" y="239" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" fill="#B8258E">badge.jpg（PNG / JPEG）</text>
+
+  <!-- Asset 3 -->
+  <rect x="514" y="274" width="210" height="62" fill="#FFFFFF" stroke="#D5D0D3" stroke-width="1"/>
+  <rect x="514" y="274" width="4" height="62" fill="#E551BA"/>
+  <text x="528" y="295" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#111111">"img-thumb-03"</text>
+  <text x="528" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#565255">type: "image" · part/base64</text>
+  <text x="528" y="328" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" fill="#B8258E">thumb.jpg（PNG / JPEG）</text>
+
+  <!-- Connecting arrows -->
+  <line x1="424" y1="133" x2="510" y2="133" stroke="#E551BA" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="424" y1="216" x2="510" y2="216" stroke="#E551BA" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="424" y1="305" x2="510" y2="305" stroke="#E551BA" stroke-width="1.8" marker-end="url(#arrow)"/>
+</svg>

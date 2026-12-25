@@ -27,6 +27,12 @@
        ```
      </Tab>
    </Tabs>
+
+   支持的可选扩展（例如 `typesafe-sdk[http2]`）：
+
+   * `http2`：启用 HTTP/2 支持
+   * `pil`：支持直接传入 Pillow 图像（`Image.from_pil(...)`）
+   * `zstd`：在 Python 3.13 及更早版本上启用请求体 zstd 压缩
 2. 在你的环境中设置 `TYPESAFE_API_KEY`（在[此处](https://console.typesafe.ai/)创建）
 3. 调用 System One API：
 
@@ -91,7 +97,12 @@
    </Tabs>
 
 <h2 id="usage">
-  用法
+  后续步骤
 </h2>
 
-更多信息请参阅[使用指南](/sdk/python/usage)。
+访问[使用指南](/sdk/python/usage)了解：
+
+* 如何选择 System One 模型（及固定版本 ID）
+* 如何附加媒体/图像资产（详见[图像输入（Images）](/images)）
+* 如何使用类型化 `system_one` 响应（`response.nouls` / `choices` / `scores` / `boxes`）
+* 如何配置重试策略与性能优化

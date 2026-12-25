@@ -77,7 +77,38 @@
     s.src = "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js";
     s.onload = function () {
       try {
-        window.mermaid.initialize({ startOnLoad: false, theme: root.classList.contains("dark") ? "dark" : "default" });
+        var dark = root.classList.contains("dark");
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: "base",
+          themeVariables: dark ? {
+            darkMode: true,
+            background: "#0D0A0F",
+            primaryColor: "#1D191C",
+            primaryTextColor: "#F9F6F9",
+            primaryBorderColor: "#E551BA",
+            secondaryColor: "#241F24",
+            tertiaryColor: "#161119",
+            lineColor: "#A5A0A4",
+            edgeLabelBackground: "#1D191C",
+            clusterBkg: "rgba(229,81,186,0.08)",
+            clusterBorder: "#E551BA",
+            fontFamily: "Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif"
+          } : {
+            darkMode: false,
+            background: "#FFFFFF",
+            primaryColor: "#FFFFFF",
+            primaryTextColor: "#111111",
+            primaryBorderColor: "#27272A",
+            secondaryColor: "#F9F5F8",
+            tertiaryColor: "#F5F0F3",
+            lineColor: "#565255",
+            edgeLabelBackground: "#FFFFFF",
+            clusterBkg: "rgba(229,81,186,0.06)",
+            clusterBorder: "#E551BA",
+            fontFamily: "Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif"
+          }
+        });
         window.mermaid.run({ nodes: mermaidBlocks }).then(function () { mermaidDone = true; }).catch(fallback);
       } catch (e) { fallback(); }
     };

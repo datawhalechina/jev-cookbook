@@ -231,14 +231,14 @@ export function TypesafeExample({example, display, title}) {
     </div>;
 }
 
-TypeSafe 的原语是你在代码中组合的小型、类型化构建块。它们成对出现：一个问题定义了 [System One 模型](/concepts/system-one)要对某个[状态](/concepts/state)做出的一项判断，而它的答案则是返回的那个类型化值。你在代码中组合这些答案来做出决策。Choice、Score、Noul 是课程入门使用的三种基础类型。Jev 1.14 起可在启用图像功能后用 Box 做定位。
+TypeSafe 的原语是你在代码中组合的小型、类型化构建块。它们成对出现：一个问题定义了 [System One 模型](/concepts/system-one)要对某个[状态](/concepts/state)做出的一项判断，而它的答案则是返回的那个类型化值。你在代码中组合这些答案来做出决策。四种问题类型各自返回不同形状的答案；[Box](/primitives/box) 自 Jev 1.14 起可在启用图像请求头后使用。
 
-| 类型                         | 它回答什么              | 返回                                             |
-| ---------------------------- | ----------------------- | ------------------------------------------------ |
-| [Choice](/primitives/choice) | 这些选项中的哪一个？    | `choice`, `probabilities`, `confidence`          |
-| [Score](/primitives/score)   | 哪个级别？              | `score`, `legend`, `probabilities`, `confidence` |
-| [Noul](/primitives/noul)     | 这是否为真？            | `noul`（0 到 1）                                 |
-| [Box](https://docs.typesafe.ai/primitives/box) | 目标在图像的哪里？ | `box`（归一化四边坐标）, `confidence` |
+| 类型                         | 它回答什么              | 返回                                                                 |
+| ---------------------------- | ----------------------- | -------------------------------------------------------------------- |
+| [Choice](/primitives/choice) | 这些选项中的哪一个？    | `choice`, `probabilities`, `confidence`                              |
+| [Score](/primitives/score)   | 哪个级别？              | `score`, `legend`, `probabilities`, `confidence`                     |
+| [Noul](/primitives/noul)     | 这是否为真？            | `noul`（0 到 1）                                                     |
+| [Box](/primitives/box)       | 目标在图像的哪里？      | `box`（`top`, `bottom`, `left`, `right` 归一化坐标）, `confidence`   |
 
 你可以只问一个问题，也可以一次发送多个。请求中的每个问题都看到相同的状态，被独立评估，并以你选择的 ID 返回一个类型化答案。
 
@@ -253,8 +253,8 @@ System One 模型是为快速、聚焦的判断而构建的。请只要求那些
 每个问题都有一个 ID、一个 `type` 和 `instructions`。Choice 和 Score 问题还接受 `criteria`，它为 Choice 问题定义选项，或为 Score 定义级别。Noul 问题接受 `criteria` 作为对"是"与"否"含义的可选澄清。
 
 * ID。你自己选定的键，例如 `refund_requested`。它在响应中标识该答案。
-* `type`。`choice`、`score` 或 `noul` 之一。
-* `instructions`。你要就状态提出的问题。这是放置你的评估逻辑的地方。把它写成清晰、具体的问题，或写成供模型判断的陈述。对大多数问题来说，一个字符串就足够了。它也可以是对象或数组，这样可以把问题放在一个字段里、把它引用的数据放在其他字段里；参见[在问题中使用结构](/concepts/how-to-build-with-system-one#use-structure-in-the-questions)。
+* `type`。`choice`、`score`、`noul` 或 `box` 之一。
+* `instructions`。你要就状态提出的问题。这是放置你的评估逻辑的地方。把它写成清晰、具体的问题，或写成供模型判断的陈述。对大多数问题来说，一个字符串就足够了。它也可以是对象或数组，这样可以把问题放在一个字段里、把它引用的数据放在其他字段里；参见[进阶：结构化](/primitives/advanced)。
 * `criteria`。可能的答案：Choice 问题是一个选项映射，Score 是一个有序的级别列表，Noul 是对"是"与"否"的可选描述。每种问题类型的页面会介绍其结构。
 
 下面这个问题询问客户是否请求了退款：
@@ -277,7 +277,7 @@ questions = {
 
 选择与所需答案形状匹配的类型。
 
-* **Choice** 适用于答案是已知选项集合之一、且选项之间没有顺序的情况：把工单路由到某个部门、分类文档类型、检测编程语言。给出完整的选项列表，当列表可能无法覆盖所有输入时，添加一个 `other` 或 `none of the above` 选项。
+* **Choice** 适用于答案是已知选项集合之一、且选项之间没有顺序的情况：把工单路由到某个部门、分类文档类型、检测编程语言。给出完整的选项列表；由于 Choice 总是会选中一个选项，当列表可能无法覆盖所有输入时，建议在同一请求中加入[伴随 Noul](/patterns/companion-noul) 判断「是否存在匹配项」，官方实测这通常优于会和真实选项争夺概率的 `other` / `none of the above` 选项。
 
 * **Score** 适用于答案落在一个连续谱上、且你能描述该谱上每个点含义的情况：bug 严重程度、客户沮丧程度、技能水平。级别由你定义，模型返回沿这些级别的位置。
 
@@ -302,6 +302,7 @@ questions = {
 | Choice | `choice`, `probabilities`, `confidence`          | `choice` 是被选中的选项。`probabilities` 是所有选项上的分布。`confidence` 概括了该分布的尖锐程度。                                                                   |
 | Score  | `score`, `legend`, `probabilities`, `confidence` | `score` 是沿你定义的级别的位置，可能落在其中两级之间。`legend` 按编号重复列出级别。`probabilities` 是各级别上的分布。                                                |
 | Noul   | `noul`                                           | 答案为"是"的概率。接近 1 表示强烈的"是"，接近 0 表示强烈的"否"，接近 0.5 表示不确定。Noul 没有单独的 `confidence`。                                                 |
+| Box    | `box`, `confidence`                              | `box` 包含归一化四边坐标（`top`、`bottom`、`left`、`right`，范围 0–1）。由于 Box 总会返回一个框，建议配合一个询问目标是否存在的 [Noul](/primitives/noul) 使用。 |
 
 这些答案的两个特性使它们可以组合：
 
@@ -438,17 +439,23 @@ print(response.answers["frustration"].score)
 
 ### 提出推测性问题
 
-把你代码可能需要的每个问题都提出来，包括那些答案只对部分输入才有意义的问题，让代码决定使用哪些答案。如果一张工单最终不是缺陷报告，就忽略严重程度答案。我们称之为[推测性扇出](/patterns/fan-out)模式。[并行问题实战指南](/cookbooks/parallel_questions)展示了把 13 个问题合并到一次调用中比 13 次单独调用便宜 11.5 倍、快 9.6 倍，而答案没有任何变化。
+把你代码可能需要的每个问题都提出来，包括那些答案只对部分输入才有意义的问题，让代码决定使用哪些答案。如果一张工单最终不是缺陷报告，就忽略严重程度答案。我们称之为[推测性扇出](/patterns/fan-out)模式。[并行问题实战指南](/cookbooks/parallel_questions)展示了把 13 个问题合并到一次调用中比 13 次单独调用便宜 12.2 倍、快 11.8 倍，而答案没有任何变化。
 
 <Tip>
   编码智能体比人更容易陷入一次调用只问一个问题的习惯。[TypeSafe 智能体技能](/agent-skill#installation)会指示你的智能体在每次调用中放入多个问题，包括那些只对部分输入才有意义的问题。
 </Tip>
 
+### 一次最多可以提出多少个问题
+
+请求中的问题数量没有单独的硬性上限。真正的限制是请求的 token 体积：它必须同时满足模型的[单请求上下文与单问题上下文](/models#上下文长度)。
+
+当问题相对 `state` 很短时，大部分上下文由 `state` 占据。如果全部问题塞不进同一个请求，可以把它们拆到多个请求中并复用同一个 `state`。
+
 ### 把复杂判断拆分成多个问题
 
 依赖于多个方面的判断，最好按每个方面拆成一个问题。在你的代码中组合答案，并按相对重要性为每个答案赋予一个权重。权重由你决定。当组合结果与团队会做出的决定不符时，在代码中修改权重并重新运行。增加问题几乎不会改变响应时间，因为它们在同一个请求内并行运行。拆分的代价只是少量额外的问题 token。
 
-例如，工单优先级可以由三个 Score 问题构成：bug 有多严重、客户有多沮丧、报告给工程师提供了多少可用信息。Score 页面在[把复杂判断拆分为多个 Score](/primitives/score#splitting-a-complex-judgment-into-several-scores) 中完整讲解了这一请求以及归一化并加权答案的代码。这种技术称为[复合评分](/patterns/composite-scoring)模式。
+例如，工单优先级可以由三个 Score 问题构成：bug 有多严重、客户有多沮丧、报告给工程师提供了多少可用信息。Score 页面在[把复杂判断拆分为多个 Score](/primitives/score#将复杂判断拆分为多个-score-问题) 中完整讲解了这一请求以及归一化并加权答案的代码。这种技术称为[复合评分](/patterns/composite-scoring)模式。
 
 ### 当一个问题依赖另一个问题时
 
@@ -460,7 +467,7 @@ print(response.answers["frustration"].score)
 
 ## 下一步
 
-<Columns cols={3}>
+<Columns cols={4}>
   <Card title="Choice" href="/primitives/choice" icon="list">
     从固定列表中选择一个选项。
   </Card>
@@ -472,6 +479,10 @@ print(response.answers["frustration"].score)
   <Card title="Noul" href="/primitives/noul" icon="circle-check">
     获取一个陈述为真的概率。
   </Card>
+
+  <Card title="Box" href="/primitives/box" icon="search">
+    在图像中定位目标的归一化边界框。
+  </Card>
 </Columns>
 
-要了解这些原语如何组合成系统架构，请前往[模式](/patterns)。
+需要发送图像时，请阅读[图像输入（Images）](/images)；要了解这些原语如何组合成系统架构，请前往[模式](/patterns)。

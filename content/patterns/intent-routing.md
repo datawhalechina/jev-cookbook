@@ -2,6 +2,10 @@
 
 > 对传入请求进行分类，并将每个请求路由到最优的处理器：确定性逻辑、专家 LLM，或人工。
 
+<Note>
+  **文档归档说明：** 官方最新文档已将本页内容重组为[概率阈值路由](/patterns/probability-routing)和[置信度门控路由](/patterns/confidence-routing)。本页保留以兼容教程第 3 章，建议同时阅读新版模式页面。
+</Note>
+
 export function TypesafeExample({example, display, title}) {
   const keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
   function compressToEncodedURIComponent(input) {
