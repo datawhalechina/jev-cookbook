@@ -2037,7 +2037,7 @@ def render_shell(page, title, body, toc, base):
 <meta name="description" content="{esc('Jev Cookbook：面向 System One 决策模型的开源中文教程、中文版 Jev 开发文档与多模型评测库，实测 Jev 1.16、Gemini Decision 2 与 GPT-6 Luna（文本 + 视觉）。' if is_home else page_title)}" />
 <link rel="stylesheet" href="{base}assets/style.css" />
 <link rel="stylesheet" href="{base}assets/course.css" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='0' fill='%23E551BA'/%3E%3Ctext x='20' y='46' font-size='44' font-family='sans-serif' font-weight='700' fill='white'%3EJ%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='0' fill='%232589E6'/%3E%3Ctext x='20' y='46' font-size='44' font-family='sans-serif' font-weight='700' fill='white'%3EJ%3C/text%3E%3C/svg%3E" />
 <script>(function(){{try{{var s=localStorage.getItem("tszh-theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.documentElement.classList.add("dark");}}catch(e){{}}}})();</script>
 </head>
 <body class="{'home-page' if is_home else 'course-page' if is_course else 'reading-page' if is_reading else 'reference-page'}">

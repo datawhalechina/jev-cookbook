@@ -1,10 +1,10 @@
-/* 课程首页、章节导读与统一 TypeSafe 编辑风外观 */
+/* 课程首页、章节导读与统一 Jev Logo 蓝色编辑风外观 */
 .brand-mark {
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 0;
-  color: #fff; background: #e551ba;
+  color: #fff; background: #2589e6;
   font: 700 16px/1 var(--sans);
 }
-html.dark .brand-mark { background: #e551ba; color: #fff; }
+html.dark .brand-mark { background: #2589e6; color: #fff; }
 .course-nav-link {
   color: var(--text-soft); font-size: 13px; font-weight: 500; white-space: nowrap;
   padding: 4px 0; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s;
@@ -35,23 +35,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .course-breadcrumb { font-size: 12px; font-family: var(--mono); color: var(--text-faint); margin-bottom: 10px; }
 .course-breadcrumb a { color: var(--primary-ink); }
 
-/* ---------- 首页布局与背景（柔和粉蓝云雾顶部，呼应 typesafe.ai） ---------- */
+/* ---------- 首页布局与背景（柔和天蓝与钴蓝顶部氛围，呼应 Jev Logo） ---------- */
 .home-page {
   background-color: var(--bg);
   background-image:
-    linear-gradient(to bottom, rgba(255, 255, 255, .15) 0px, rgba(255, 255, 255, .72) 210px, var(--bg) 380px),
-    radial-gradient(620px 260px at 8% 0%, rgba(229, 81, 186, .34), transparent 72%),
-    radial-gradient(560px 250px at 50% 0%, rgba(120, 185, 220, .34), transparent 74%),
-    radial-gradient(620px 260px at 92% 0%, rgba(243, 134, 161, .36), transparent 72%);
+    linear-gradient(to bottom, rgba(255, 255, 255, .12) 0px, rgba(255, 255, 255, .72) 210px, var(--bg) 380px),
+    radial-gradient(640px 260px at 10% 0%, rgba(37, 137, 230, .24), transparent 72%),
+    radial-gradient(580px 250px at 52% 0%, rgba(116, 185, 227, .32), transparent 74%),
+    radial-gradient(600px 260px at 92% 0%, rgba(39, 92, 157, .18), transparent 72%);
   background-size: 100% 380px;
   background-repeat: no-repeat;
 }
 html.dark .home-page {
   background-image:
-    linear-gradient(to bottom, rgba(13, 10, 15, .12) 0px, rgba(13, 10, 15, .76) 220px, var(--bg) 390px),
-    radial-gradient(620px 260px at 8% 0%, rgba(229, 81, 186, .28), transparent 72%),
-    radial-gradient(560px 250px at 50% 0%, rgba(120, 185, 220, .20), transparent 74%),
-    radial-gradient(620px 260px at 92% 0%, rgba(243, 134, 161, .24), transparent 72%);
+    linear-gradient(to bottom, rgba(7, 16, 30, .14) 0px, rgba(7, 16, 30, .78) 220px, var(--bg) 390px),
+    radial-gradient(640px 260px at 10% 0%, rgba(37, 137, 230, .28), transparent 72%),
+    radial-gradient(580px 250px at 52% 0%, rgba(116, 185, 227, .18), transparent 74%),
+    radial-gradient(600px 260px at 92% 0%, rgba(39, 92, 157, .22), transparent 72%);
 }
 
 .home-page .sidebar { display: none; }
@@ -87,10 +87,11 @@ html.dark .home-page {
 }
 .hero-badge:hover { border-color: var(--primary); background: var(--bg-soft); }
 .badge-dot { width: 7px; height: 7px; border-radius: 0; background: var(--primary); flex: none; }
-.course-home h1 { font-size: clamp(38px, 4.6vw, 58px); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; color: #3d3d3d; }
-html.dark .course-home h1 { color: #f9f6f9; }
+.course-home h1 { font-size: clamp(38px, 4.6vw, 58px); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; color: #02214f; }
+html.dark .course-home h1 { color: #eff6fc; }
 .hero-accent { color: var(--primary); }
 .accent-dot { color: var(--primary); }
+html.dark .hero-accent, html.dark .accent-dot { color: #63b6ff; }
 .course-home .hero-lead { font-size: 15.5px; line-height: 1.85; color: var(--text-soft); max-width: 560px; margin-top: 22px; }
 .course-home .hero-lead strong { color: var(--text); font-weight: 650; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 28px 0 18px; }
@@ -101,41 +102,41 @@ html.dark .course-home h1 { color: #f9f6f9; }
   transition: border-color .15s, background .15s, color .15s;
 }
 .course-button.primary {
-  background: #e551ba; border-color: #e551ba; color: #ffffff;
+  background: #2589e6; border-color: #2589e6; color: #ffffff;
 }
-.course-button.primary:hover { background: #c7369d; border-color: #c7369d; color: #ffffff; }
+.course-button.primary:hover { background: #1772c9; border-color: #1772c9; color: #ffffff; }
 .course-button.secondary {
-  background: #ffffff; border-color: #111111; color: #111111;
+  background: #ffffff; border-color: #02214f; color: #02214f;
 }
-.course-button.secondary:hover { border-color: #e551ba; color: #b8258e; background: #fdf2fa; }
+.course-button.secondary:hover { border-color: #2589e6; color: #1366c2; background: #ebf4fd; }
 html.dark .course-button.secondary {
-  background: #1d191c; border-color: #454144; color: #f9f6f9;
+  background: #132238; border-color: #2e486e; color: #eff6fc;
 }
-html.dark .course-button.secondary:hover { border-color: #e551ba; color: #f68ad6; background: rgba(229, 81, 186, .14); }
+html.dark .course-button.secondary:hover { border-color: #2589e6; color: #63b6ff; background: rgba(37, 137, 230, .16); }
 .course-button.ghost { border-color: transparent; background: transparent; color: var(--text-soft); padding: 10px 10px; }
 .course-button.ghost:hover { color: var(--primary-ink); }
 .course-home .hero-note { color: var(--text-faint); font-size: 12.5px; line-height: 1.7; }
 
-/* ---------- 右侧流程卡（随浅深主题一致切换的 TypeSafe 编辑窗） ---------- */
+/* ---------- 右侧流程卡（随浅深主题一致切换的 Jev 蓝色编辑窗） ---------- */
 .decision-map {
   padding: 0 0 18px; border-radius: 0;
   background: var(--bg-card);
-  border: 1px solid #1e1e1e;
-  border-top: 3px solid var(--primary);
+  border: 1px solid #02214f;
+  border-top: 3px solid #2589e6;
   color: var(--text);
 }
-html.dark .decision-map { border-color: var(--border-strong); border-top-color: var(--primary); }
+html.dark .decision-map { border-color: var(--border-strong); border-top-color: #2589e6; }
 .map-chrome {
   display: flex; align-items: center; gap: 10px;
   padding: 11px 18px; margin-bottom: 16px;
   background: var(--bg-soft); border-bottom: 1px solid var(--border);
 }
 .map-dots { display: flex; gap: 5px; }
-.map-dots i { width: 8px; height: 8px; border-radius: 0; background: #1e1e1e; display: block; }
-.map-dots i:first-child { background: #f386a1; }
-.map-dots i:nth-child(2) { background: #e551ba; }
-.map-dots i:nth-child(3) { background: #1e1e1e; }
-html.dark .map-dots i:nth-child(3) { background: #b5aeb3; }
+.map-dots i { width: 8px; height: 8px; border-radius: 0; background: #02214f; display: block; }
+.map-dots i:first-child { background: #74b9e3; }
+.map-dots i:nth-child(2) { background: #2589e6; }
+.map-dots i:nth-child(3) { background: #02214f; }
+html.dark .map-dots i:nth-child(3) { background: #a4b8cf; }
 .map-endpoint { font: 12px var(--mono); color: var(--text-soft); }
 .map-chip {
   margin-left: auto; font: 700 10.5px var(--mono); letter-spacing: .06em;
@@ -161,7 +162,7 @@ html.dark .map-dots i:nth-child(3) { background: #b5aeb3; }
 }
 .map-model-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .map-model-head strong { font-size: 19px; color: var(--text); letter-spacing: -.02em; }
-.map-lts { font: 700 10.5px var(--mono); color: #ffffff; background: #e551ba; padding: 2px 7px; border-radius: 0; }
+.map-lts { font: 700 10.5px var(--mono); color: #ffffff; background: #2589e6; padding: 2px 7px; border-radius: 0; }
 .map-primitives { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .map-primitives span {
   font: 700 11.5px var(--mono); color: var(--text);
@@ -228,12 +229,12 @@ html.dark .map-dots i:nth-child(3) { background: #b5aeb3; }
 .pill-lts { font-style: normal; font: 700 10px var(--mono); color: #fff; background: var(--primary); padding: 1px 5px; border-radius: 0; margin-left: 5px; vertical-align: middle; }
 .bench-track { grid-column: 1; height: 8px; border-radius: 0; background: var(--bg-code); overflow: hidden; }
 .bench-fill { height: 100%; border-radius: 0; }
-.bench-fill.is-jev { background: #e551ba; }
-.bench-fill.is-gemini { background: #6ea8d8; }
-.bench-fill.is-gpt { background: #565255; }
-.bench-fill.is-jev-old { background: #f386a1; }
-html.dark .bench-fill.is-gemini { background: #78b9dc; }
-html.dark .bench-fill.is-gpt { background: #8a8489; }
+.bench-fill.is-jev { background: #2589e6; }
+.bench-fill.is-gemini { background: #0ea5a4; }
+.bench-fill.is-gpt { background: #46586e; }
+.bench-fill.is-jev-old { background: #74b9e3; }
+html.dark .bench-fill.is-gemini { background: #2dd4bf; }
+html.dark .bench-fill.is-gpt { background: #7890ac; }
 .bench-val { grid-column: 2; grid-row: 1 / span 2; font: 700 15.5px var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
 .bench-note { font-size: 12.5px; color: var(--text-faint); line-height: 1.65; margin-top: auto; padding-top: 10px; }
 .bench-smoke-strip {
@@ -319,9 +320,9 @@ html.dark .bench-fill.is-gpt { background: #8a8489; }
   padding: 24px; border-radius: 0;
   background: var(--bg-card); border: 1px solid var(--border);
 }
-.roadmap-card.is-done { border-top: 3px solid #1e1e1e; }
-html.dark .roadmap-card.is-done { border-top-color: #f9f6f9; }
-.roadmap-card.is-next { border-top: 3px solid #e551ba; }
+.roadmap-card.is-done { border-top: 3px solid #02214f; }
+html.dark .roadmap-card.is-done { border-top-color: #eff6fc; }
+.roadmap-card.is-next { border-top: 3px solid #2589e6; }
 .roadmap-card h3 { font-size: 17.5px; margin-bottom: 14px; }
 .roadmap-card ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 11px; }
 .roadmap-card li { position: relative; padding-left: 22px; font-size: 13.8px; line-height: 1.7; color: var(--text-soft); }
@@ -388,29 +389,29 @@ html.dark .roadmap-card.is-done { border-top-color: #f9f6f9; }
 .reading-missing-media { display: inline-block; color: var(--text-soft); font-size: 13px; overflow-wrap: anywhere; }
 .reading-snapshot-note { font-size: 13px; color: var(--text-soft); padding: 14px 18px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 0; }
 
-/* ---------- 收尾 CTA（随浅深主题一致的粉雾编辑带） ---------- */
+/* ---------- 收尾 CTA（随浅深主题一致的浅蓝/深海蓝编辑带） ---------- */
 .course-closing {
   display: flex; justify-content: space-between; align-items: center; gap: 28px;
   margin: 46px 0 40px; padding: 32px 36px; border-radius: 0;
-  background: linear-gradient(115deg, #fdf2fa 0%, #f9f5f8 58%, #f3f7fb 100%);
-  border: 1px solid #1e1e1e; border-top: 3px solid #e551ba;
-  color: #111111;
+  background: linear-gradient(115deg, #ebf4fd 0%, #f4f8fc 58%, #f8fcfd 100%);
+  border: 1px solid #02214f; border-top: 3px solid #2589e6;
+  color: #0b1f3a;
 }
-.course-closing .eyebrow { color: #b8258e; margin-bottom: 8px; }
-.course-closing h2 { color: #1e1e1e; font-size: 26px; margin-bottom: 8px; }
-.course-closing p { color: #565255; font-size: 14.5px; max-width: 560px; line-height: 1.7; }
-.course-closing .course-button.primary { background: #1e1e1e; border-color: #1e1e1e; color: #ffffff; white-space: nowrap; }
-.course-closing .course-button.primary:hover { background: #e551ba; border-color: #e551ba; color: #ffffff; }
+.course-closing .eyebrow { color: #1366c2; margin-bottom: 8px; }
+.course-closing h2 { color: #02214f; font-size: 26px; margin-bottom: 8px; }
+.course-closing p { color: #46586e; font-size: 14.5px; max-width: 560px; line-height: 1.7; }
+.course-closing .course-button.primary { background: #02214f; border-color: #02214f; color: #ffffff; white-space: nowrap; }
+.course-closing .course-button.primary:hover { background: #2589e6; border-color: #2589e6; color: #ffffff; }
 html.dark .course-closing {
-  background: linear-gradient(115deg, #1d141d 0%, #161119 60%, #141923 100%);
-  border: 1px solid #454144; border-top: 3px solid #e551ba;
-  color: #f9f6f9;
+  background: linear-gradient(115deg, #0d1c33 0%, #0d192b 60%, #0a1526 100%);
+  border: 1px solid #2e486e; border-top: 3px solid #2589e6;
+  color: #eff6fc;
 }
-html.dark .course-closing .eyebrow { color: #f68ad6; }
+html.dark .course-closing .eyebrow { color: #63b6ff; }
 html.dark .course-closing h2 { color: #ffffff; }
-html.dark .course-closing p { color: #b5aeb3; }
-html.dark .course-closing .course-button.primary { background: #e551ba; border-color: #e551ba; color: #ffffff; }
-html.dark .course-closing .course-button.primary:hover { background: #c7369d; border-color: #c7369d; }
+html.dark .course-closing p { color: #a4b8cf; }
+html.dark .course-closing .course-button.primary { background: #2589e6; border-color: #2589e6; color: #ffffff; }
+html.dark .course-closing .course-button.primary:hover { background: #3b9df5; border-color: #3b9df5; }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 1120px) {

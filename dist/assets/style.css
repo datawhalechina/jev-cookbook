@@ -1,23 +1,24 @@
-/* 中文版 Jev 开发文档与课程 — 官方 TypeSafe 配色与锐利编辑风样式 */
+/* 中文版 Jev 开发文档与课程 — Jev Logo 蓝色系（钴蓝 #2589E6 + 深海蓝 #02214F）锐利编辑风样式 */
 :root {
   --bg: #ffffff;
   --bg-card: #ffffff;
-  --bg-soft: #f9f5f8;
-  --bg-code: #f5f0f3;
-  --text: #111111;
-  --text-soft: #565255;
-  --text-faint: #767275;
-  --border: #e5e0e4;
-  --border-strong: #d5d0d3;
-  --primary: #e551ba;
-  --primary-ink: #b8258e;
-  --primary-hover: #c7369d;
-  --primary-soft: #fdf2fa;
-  --accent-pink: #f386a1;
+  --bg-soft: #f4f8fc;
+  --bg-code: #edf3f9;
+  --text: #0b1f3a;
+  --text-soft: #46586e;
+  --text-faint: #6b7e94;
+  --border: #dce6f0;
+  --border-strong: #c5d5e6;
+  --primary: #2589e6;
+  --primary-ink: #1366c2;
+  --primary-hover: #1772c9;
+  --primary-soft: #ebf4fd;
+  --accent-sky: #74b9e3;
+  --accent-navy: #02214f;
   --accent-green: #03aa5c;
-  --accent-teal: #09aea1;
-  --code-text: #1d191c;
-  --shadow: 0 12px 32px rgba(17, 12, 15, .08);
+  --accent-teal: #0ea5a4;
+  --code-text: #02214f;
+  --shadow: 0 12px 32px rgba(2, 33, 79, .08);
   --radius: 0px;
   --sidebar-w: 292px;
   --toc-w: 236px;
@@ -26,23 +27,24 @@
 }
 
 html.dark {
-  --bg: #0d0a0f;
-  --bg-card: #161119;
-  --bg-soft: #1d191c;
-  --bg-code: #241f24;
-  --text: #f9f6f9;
-  --text-soft: #b5aeb3;
-  --text-faint: #8a8489;
-  --border: #2e282d;
-  --border-strong: #454144;
-  --primary: #e551ba;
-  --primary-ink: #f68ad6;
-  --primary-hover: #f26aca;
-  --primary-soft: rgba(229, 81, 186, .14);
-  --accent-pink: #f386a1;
+  --bg: #07101e;
+  --bg-card: #0d192b;
+  --bg-soft: #132238;
+  --bg-code: #182a44;
+  --text: #eff6fc;
+  --text-soft: #a4b8cf;
+  --text-faint: #7890ac;
+  --border: #213654;
+  --border-strong: #2e486e;
+  --primary: #2589e6;
+  --primary-ink: #63b6ff;
+  --primary-hover: #3b9df5;
+  --primary-soft: rgba(37, 137, 230, .16);
+  --accent-sky: #74b9e3;
+  --accent-navy: #eff6fc;
   --accent-green: #4ade80;
   --accent-teal: #2dd4bf;
-  --code-text: #f2ecf1;
+  --code-text: #e4effa;
   --shadow: 0 14px 38px rgba(0, 0, 0, .55);
 }
 
@@ -187,8 +189,8 @@ html.dark img.only-dark { display: block; }
 .docs-kicker a:hover { text-decoration: underline; }
 .docs-kicker span { color: var(--text-faint); font-weight: 500; }
 
-.doc h1 { font-size: clamp(30px, 3.6vw, 42px); line-height: 1.15; margin: 4px 0 14px; font-weight: 600; letter-spacing: -.03em; color: #1e1e1e; }
-html.dark .doc h1 { color: var(--text); opacity: .92; }
+.doc h1 { font-size: clamp(30px, 3.6vw, 42px); line-height: 1.15; margin: 4px 0 14px; font-weight: 600; letter-spacing: -.03em; color: #02214f; }
+html.dark .doc h1 { color: var(--text); opacity: .94; }
 .doc h2 { font-size: 22px; margin: 42px 0 14px; font-weight: 650; letter-spacing: -.015em; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
 .doc h3 { font-size: 17.5px; margin: 30px 0 10px; font-weight: 650; }
 .doc h4 { font-size: 15.5px; margin: 22px 0 8px; }
@@ -265,7 +267,7 @@ tr:nth-child(even) td { background: color-mix(in srgb, var(--bg-soft) 45%, trans
 html.dark .callout-note { background: #131c33; border-color: #263a6b; border-left-color: #60a5fa; color: #dbeafe; }
 html.dark .callout-note a { color: #93c5fd; }
 html.dark .callout-warning { background: #261f0d; border-color: #5c4813; border-left-color: #facc15; color: #fef9c3; }
-html.dark .callout-info { background: #1a161b; border-color: #3a3339; border-left-color: #a5a0a4; color: #e5e0e4; }
+html.dark .callout-info { background: #101d30; border-color: #253c5c; border-left-color: #a4b8cf; color: #e4effa; }
 html.dark .callout-tip, html.dark .callout-check { background: #0e2418; border-color: #1e5235; border-left-color: #4ade80; color: #dcfce7; }
 
 .tabs { margin: 18px 0; border: 1px solid var(--border); border-radius: 0; overflow: hidden; }
@@ -329,9 +331,9 @@ details[open] summary .chev { transform: rotate(180deg); }
 .param-type { font-family: var(--mono); font-size: 12px; color: var(--text-soft); background: var(--bg-code); padding: 1px 6px; border: 1px solid var(--border); }
 .param-required {
   font-size: 10.5px; font-weight: 700; font-family: var(--mono); letter-spacing: .04em;
-  color: #f9f6f9; background: #111111; border-radius: 0; padding: 2px 7px;
+  color: #eff6fc; background: #02214f; border-radius: 0; padding: 2px 7px;
 }
-html.dark .param-required { color: #111111; background: rgba(249, 246, 249, .85); }
+html.dark .param-required { color: #02214f; background: rgba(239, 246, 252, .88); }
 .param-body { padding: 6px 14px 12px; font-size: 14.5px; }
 .param-body > :first-child { margin-top: 6px; }
 .param-body > :last-child { margin-bottom: 0; }
@@ -380,7 +382,7 @@ html.dark .param-required { color: #111111; background: rgba(249, 246, 249, .85)
     box-shadow: var(--shadow);
   }
   .sidebar.open { transform: translateX(0); }
-  .sidebar-mask { display: none; position: fixed; inset: 60px 0 0 0; background: rgba(13, 10, 15, .52); z-index: 55; }
+  .sidebar-mask { display: none; position: fixed; inset: 60px 0 0 0; background: rgba(7, 16, 30, .55); z-index: 55; }
   .sidebar-mask.show { display: block; }
   .content { padding: 26px 20px 50px; }
   .pager { flex-direction: column; }
@@ -393,7 +395,7 @@ html.dark .param-required { color: #111111; background: rgba(249, 246, 249, .85)
 .mermaid-frame .mermaid svg { max-width: 100%; height: auto; }
 .mermaid-frame .mermaid-source { margin: 0; padding: 14px 16px; font-family: var(--mono); font-size: 13px; color: var(--code-text); white-space: pre; }
 
-/* ---------- 交互实验室（统一 TypeSafe 品红体系） ---------- */
+/* ---------- 交互实验室（统一 Jev Logo 钴蓝体系） ---------- */
 .lab {
   margin: 40px 0 8px; border: 1px solid var(--border-strong); border-top: 2px solid var(--primary);
   border-radius: 0; overflow: hidden; background: var(--bg-card);
@@ -413,10 +415,10 @@ html.dark .param-required { color: #111111; background: rgba(249, 246, 249, .85)
 .lab-q-edit .lab-q-id { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
 .lab-q-edit input { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 0; background: var(--bg); color: var(--text); font-size: 13px; font-family: var(--sans); }
 .lab-type-tag { display: inline-block; font-size: 10.5px; font-weight: 700; font-family: var(--mono); padding: 1px 7px; border-radius: 0; letter-spacing: .03em; border: 1px solid transparent; }
-.lab-type-tag.choice { background: #fdf2fa; color: #a42d71; border-color: rgba(229, 81, 186, .35); }
+.lab-type-tag.choice { background: #ebf4fd; color: #1366c2; border-color: rgba(37, 137, 230, .35); }
 .lab-type-tag.score { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
 .lab-type-tag.noul { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
-html.dark .lab-type-tag.choice { background: rgba(229, 81, 186, .16); color: #f68ad6; border-color: rgba(229, 81, 186, .4); }
+html.dark .lab-type-tag.choice { background: rgba(37, 137, 230, .18); color: #63b6ff; border-color: rgba(37, 137, 230, .4); }
 html.dark .lab-type-tag.score { background: #0e2418; color: #4ade80; border-color: #1e5235; }
 html.dark .lab-type-tag.noul { background: #131c33; color: #93c5fd; border-color: #263a6b; }
 .lab-right { padding: 14px 18px; display: flex; flex-direction: column; }
@@ -441,14 +443,14 @@ html.dark .lab-type-tag.noul { background: #131c33; color: #93c5fd; border-color
 .lab-bar-label { font-size: 12px; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); }
 .lab-bar-row.top .lab-bar-label { color: var(--text); font-weight: 700; }
 .lab-bar-track { height: 8px; background: var(--bg-code); border-radius: 0; overflow: hidden; }
-.lab-bar-fill { height: 100%; background: var(--accent-pink); border-radius: 0; transition: width .35s ease; }
+.lab-bar-fill { height: 100%; background: var(--accent-sky); border-radius: 0; transition: width .35s ease; }
 .lab-bar-row.top .lab-bar-fill { background: var(--primary); }
 .lab-bar-val { font-size: 11.5px; font-family: var(--mono); color: var(--text-faint); text-align: right; font-variant-numeric: tabular-nums; }
 .lab-score-big { font-size: 15px; margin-bottom: 8px; }
 .lab-score-big b { font-size: 20px; color: var(--primary-ink); font-family: var(--mono); }
 .lab-legend-note { font-size: 11.5px; color: var(--text-faint); }
 .lab-noul-meter { position: relative; height: 22px; background: var(--bg-code); border: 1px solid var(--border); border-radius: 0; overflow: hidden; margin: 6px 0 8px; }
-.lab-noul-fill { height: 100%; background: linear-gradient(90deg, var(--accent-pink), var(--primary)); border-radius: 0; transition: width .35s ease; }
+.lab-noul-fill { height: 100%; background: linear-gradient(90deg, var(--accent-sky), var(--primary)); border-radius: 0; transition: width .35s ease; }
 .lab-noul-num { position: absolute; right: 10px; top: 0; line-height: 20px; font-size: 12px; font-family: var(--mono); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; text-shadow: 0 0 4px var(--bg); }
 .lab-noul-verdict { font-size: 12.5px; color: var(--text-soft); }
 .lab-error { border: 1px solid #fef08a; border-left: 3px solid #854d0e; background: #fefce8; color: #713f12; border-radius: 0; padding: 10px 14px; font-size: 13px; }
@@ -460,10 +462,10 @@ html.dark .lab-error { background: #261f0d; border-color: #5c4813; border-left-c
 .related-list { display: flex; flex-direction: column; gap: 7px; }
 .related-item { display: flex; align-items: baseline; gap: 10px; font-size: 14px; }
 .related-badge { flex: none; font-size: 10.5px; font-weight: 700; font-family: var(--mono); padding: 2px 8px; border-radius: 0; letter-spacing: .03em; border: 1px solid transparent; }
-.related-badge.notebook { background: #fdf2fa; color: #a42d71; border-color: rgba(229, 81, 186, .35); }
+.related-badge.notebook { background: #ebf4fd; color: #1366c2; border-color: rgba(37, 137, 230, .35); }
 .related-badge.article { background: #eff6ff; color: #065a91; border-color: #bfdbfe; }
 .related-badge.chapter { background: #f0fdf4; color: #245b08; border-color: #bbf7d0; }
-html.dark .related-badge.notebook { background: rgba(229, 81, 186, .16); color: #f68ad6; border-color: rgba(229, 81, 186, .4); }
+html.dark .related-badge.notebook { background: rgba(37, 137, 230, .18); color: #63b6ff; border-color: rgba(37, 137, 230, .4); }
 html.dark .related-badge.article { background: #131c33; color: #93c5fd; border-color: #263a6b; }
 html.dark .related-badge.chapter { background: #0e2418; color: #4ade80; border-color: #1e5235; }
 .related-item a { color: var(--primary-ink); }
@@ -475,7 +477,7 @@ html.dark .related-badge.chapter { background: #0e2418; color: #4ade80; border-c
 .lab-copy-py { float: right; cursor: pointer; border: 1px solid currentColor; background: transparent;
   color: inherit; border-radius: 0; font-size: 11px; padding: 2px 10px; font-family: var(--mono); }
 
-/* ---------- 内嵌教程（lesson：统一 TypeSafe 品红体系） ---------- */
+/* ---------- 内嵌教程（lesson：统一 Jev Logo 钴蓝体系） ---------- */
 .lesson { margin: 32px 0 0; border: 1px solid var(--border-strong); border-top: 2px solid var(--primary); border-radius: 0; overflow: hidden; background: var(--bg-card); }
 .lesson-head { padding: 14px 18px 12px; background: var(--bg-soft); border-bottom: 1px solid var(--border); }
 .lesson-title { font-weight: 750; font-size: 15.5px; color: var(--text); margin-bottom: 4px; }
